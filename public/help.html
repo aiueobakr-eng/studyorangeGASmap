@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ヘルプ - StudyOrange Plus</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root {
+    --orange: #FF6F00;
+    --orange-light: #FFF3E0;
+    --orange-mid: #FFB300;
+    --text: #2D1A0E;
+    --gray: #6B7280;
+    --border: #E5E7EB;
+    --bg: #FAFAFA;
+    --white: #FFFFFF;
+    --code-bg: #F3F4F6;
+    --green: #059669;
+    --blue: #2563EB;
+    --pink: #DB2777;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* ─── HEADER ─── */
+  .site-header {
+    background: linear-gradient(135deg, #FF6F00 0%, #FF8F00 100%);
+    padding: 20px 24px;
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 2px 12px rgba(255,111,0,0.25);
+  }
+  .site-header a {
+    color: rgba(255,255,255,0.85);
+    text-decoration: none;
+    font-size: 13px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .site-header a:hover { color: white; }
+  .site-header h1 {
+    color: white;
+    font-size: 17px;
+    font-weight: 700;
+    flex: 1;
+    text-align: center;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 16px 80px;
+  }
+
+  /* ─── TOC ─── */
+  .toc {
+    background: white;
+    border: 2px solid var(--orange-light);
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin: 28px 0;
+    box-shadow: 0 2px 8px rgba(255,111,0,0.07);
+  }
+  .toc-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gray);
+    letter-spacing: 0.06em;
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .toc ol {
+    list-style: none;
+    counter-reset: toc-counter;
+  }
+  .toc ol li {
+    counter-increment: toc-counter;
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px dotted var(--border);
+  }
+  .toc ol li:last-child { border-bottom: none; }
+  .toc ol li::before {
+    content: counter(toc-counter);
+    background: var(--orange);
+    color: white;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .toc a {
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .toc a:hover { color: var(--orange); }
+
+  /* ─── SECTION ─── */
+  .section {
+    background: white;
+    border-radius: 20px;
+    padding: 32px 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    border: 1px solid var(--border);
+  }
+  .section-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--orange-light);
+  }
+  .section-num {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--orange), var(--orange-mid));
+    color: white;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .section-title {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  /* ─── FEATURE CARD ─── */
+  .feature {
+    margin-bottom: 28px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .feature:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .feature-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .feature-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .icon-orange { background: #FFF3E0; color: var(--orange); }
+  .icon-blue   { background: #EFF6FF; color: var(--blue); }
+  .icon-green  { background: #ECFDF5; color: var(--green); }
+  .icon-pink   { background: #FDF2F8; color: var(--pink); }
+  .icon-gray   { background: #F3F4F6; color: #374151; }
+  .icon-purple { background: #F5F3FF; color: #7C3AED; }
+
+  .feature-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .feature-badge {
+    font-size: 10px;
+    font-weight: 700;
+    background: var(--orange-light);
+    color: var(--orange);
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+  .feature-desc {
+    font-size: 14px;
+    color: #4B5563;
+    line-height: 1.75;
+    margin-bottom: 10px;
+  }
+
+  /* ─── CODE / TAG ─── */
+  code {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-family: 'SF Mono', 'Fira Mono', monospace;
+    font-size: 12.5px;
+    color: #DC2626;
+  }
+  .tag-example {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin: 8px 0;
+    font-family: 'SF Mono', 'Fira Mono', monospace;
+    font-size: 12px;
+    color: #1D4ED8;
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+  .result-example {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin: 8px 0;
+    font-size: 13px;
+    background: white;
+    line-height: 1.7;
+  }
+
+  /* ─── DEMO BOXES ─── */
+  .demo-check {
+    border: 2px solid #F5C518;
+    border-radius: 10px;
+    padding: 14px 14px 10px;
+    background: #FFFDE7;
+    position: relative;
+    margin: 8px 0;
+  }
+  .demo-check-label {
+    position: absolute; top: -11px; left: 12px;
+    background: #F5C518; color: #5a3e00;
+    font-size: 11px; font-weight: 700;
+    padding: 1px 8px; border-radius: 20px;
+  }
+  .demo-point {
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 14px 14px 10px;
+    background: #F9F9F9;
+    position: relative;
+    margin: 8px 0;
+  }
+  .demo-point-label {
+    position: absolute; top: -11px; left: 12px;
+    background: #FF8F00; color: white;
+    font-size: 11px; font-weight: 700;
+    padding: 1px 8px; border-radius: 20px;
+  }
+  .demo-step-row {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .demo-step-row:last-child { border-bottom: none; }
+  .demo-step-circle {
+    width: 34px; height: 34px; min-width: 34px;
+    border: 2px solid #555; border-radius: 50%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .demo-step-label { font-size: 7px; font-weight: 700; color: #555; }
+  .demo-step-num   { font-size: 13px; font-weight: 700; color: #555; line-height: 1; }
+  .demo-step-text  { font-size: 13px; padding-top: 6px; }
+
+  .demo-con {
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 8px 0;
+  }
+  .demo-con-title {
+    font-size: 11px; font-weight: 700; color: #555;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #eee;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .demo-con-item {
+    display: flex; align-items: center; gap: 6px;
+    padding: 4px 2px;
+    font-size: 13px; color: #333;
+    border-bottom: 1px dotted #ddd;
+  }
+  .demo-con-item:last-child { border-bottom: none; }
+
+  .demo-an {
+    background: linear-gradient(135deg, #1a237e, #7b1fa2);
+    color: white;
+    border-radius: 4px;
+    padding: 8px 16px;
+    font-weight: 700;
+    font-size: 14px;
+    margin: 8px 0;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .demo-an-num {
+    background: rgba(255,255,255,0.25);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 10px;
+  }
+
+  /* ─── TYPE CARDS ─── */
+  .type-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 12px 0;
+  }
+  @media (max-width: 480px) { .type-grid { grid-template-columns: 1fr; } }
+  .type-card {
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    background: white;
+  }
+  .type-card.active { border-color: var(--orange); background: var(--orange-light); }
+  .type-card-title {
+    font-size: 14px; font-weight: 700;
+    margin-bottom: 6px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .type-card-desc { font-size: 12.5px; color: var(--gray); line-height: 1.6; }
+  .type-badge {
+    font-size: 10px; font-weight: 700;
+    padding: 2px 6px; border-radius: 4px;
+  }
+  .badge-teal   { background: #CCFBF1; color: #0F766E; }
+  .badge-blue   { background: #DBEAFE; color: #1D4ED8; }
+  .badge-orange { background: #FFF3E0; color: var(--orange); }
+
+  /* ─── LEVEL GRID ─── */
+  .level-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .level-row:last-child { border-bottom: none; }
+  .level-dot {
+    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+  }
+  .level-name { font-weight: 600; width: 60px; flex-shrink: 0; }
+  .level-desc { color: var(--gray); }
+
+  /* ─── TIP BOX ─── */
+  .tip {
+    background: #EFF6FF;
+    border-left: 3px solid var(--blue);
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #1E40AF;
+    margin: 12px 0;
+    line-height: 1.65;
+  }
+  .tip i { margin-right: 5px; }
+
+  /* ─── IMAGE GUIDE ─── */
+  .img-guide {
+    background: #F0FDF4;
+    border: 1.5px solid #86EFAC;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin: 12px 0;
+  }
+  .img-guide-title {
+    font-size: 13px; font-weight: 700;
+    color: var(--green); margin-bottom: 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .img-guide-step {
+    display: flex; align-items: flex-start; gap: 10px;
+    margin-bottom: 7px; font-size: 13px; color: #374151;
+  }
+  .img-guide-step-num {
+    background: var(--green); color: white;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    font-size: 10px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  h4 { font-size: 14px; font-weight: 700; margin: 16px 0 8px; color: var(--text); }
+</style>
+</head>
+<body>
+
+<div class="site-header">
+  <a href="index.html"><i class="fa-solid fa-arrow-left"></i></a>
+  <h1>投稿機能ヘルプ</h1>
+  <span style="width:32px;"></span>
+</div>
+
+<div class="container">
+
+  <!-- TOC -->
+  <div class="toc">
+    <div class="toc-title"><i class="fa-regular fa-file-lines" style="color:var(--orange)"></i> 目次</div>
+    <ol>
+      <li><a href="#section1">ツールバーの全機能</a></li>
+      <li><a href="#section2">投稿の種類</a></li>
+      <li><a href="#section3">詳細設定について</a></li>
+      <li><a href="#section4">その他</a></li>
+    </ol>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION 1: ツールバー
+  ══════════════════════════════════════ -->
+  <div class="section" id="section1">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div class="section-title">ツールバーの全機能</div>
+    </div>
+
+    <!-- ツールの並び替え -->
+    <div class="feature">
+      <div class="feature-header">
+        <div class="feature-icon icon-gray"><i class="fa-solid fa-wrench"></i></div>
+        <span class="feature-name">ツールの並び替え</span>
+      </div>
+      <p class="feature-desc">
+        ツールバー上部の「スパナ」アイコンをタップすると、ツールバーのアイコンの並び順を好きなように変更できます。よく使うツールを左側に配置しておくと便利です。
+      </p>
+    </div>
+
+    <!-- 画像 -->
+    <div class="feature">
+      <div class="feature-header">
+        <div class="feature-icon icon-orange"><i class="fa-solid fa-camera"></i></div>
+        <span class="feature-name">画像の追加</span>
+      </div>
+      <p class="feature-desc">
+        カメラアイコンをタップすると画像パネルが開きます。最大<strong>10枚</strong>まで添付可能。追加した画像はサイズ調整スライダーで1〜5段階の大きさに変更できます。
+      </p>
+      <div class="tip"><i class="fa-solid fa-lightbulb"></i>画像パネルの「文字を読み取る」ボタン（A）で、画像内の文字をAIが自動抽出して本文に挿入します。</div>
+      <div class="tip"><i class="fa-solid fa-info-circle"></i>本文中に画像を配置するには、画像パネルの「↓」ボタンを押すと <code>{{image:1:size:3}}</code> のタグが挿入されます。</div>
+    </div>
+
+    <!-- アイコン -->
+    <div class="feature">
+      <div class="feature-header">
+        <div class="feature-icon icon-purple"><i class="fa-solid fa-user-astronaut"></i></div>
+        <span class="feature-name">アイコン・吹き出し</span>
+      </div>
+      <p class="feature-desc">
+        キャラクターのアイコンと吹き出しで、まるで会話するような解説が作れます。「アイコン」ボタンからキャラクターフォルダを作成し、画像を登録すると使えます。
+      </p>
+      <div class="tag-example">{{icon1.0}} ここにセリフを入力</div>
+      <p class="feature-desc" style="font-size:12.5px;color:var(--gray);">
+        <code>1</code> はフォルダ番号、<code>0</code> は画像番号。フォルダ内に複数の差分画像を登録できます。
+      </p>
+    </div>
+
+    <!-- 文字サイズ -->
+    <div class="feature">
+      <div class="feature-header">
+        <div class="feature-icon icon-gray"><i class="fa-solid fa-font"></i></div>
+        <span class="feature-name">文字サイズ</span>
+      </div>
+      <p class="feature-desc">
+        小・中・大の3段階で文字の大きさを変えられます。変えたい文字を選択してからボタンを押してください。
+      </p>
+    </div>
+
+    <!-- 文字色 -->
+    <div class="feature">
+      <div class="feature-header">
+        <div class="feature-icon icon-orange"><i class="fa-solid fa-palette"></i></div>
+        <span class="feature-name">文字色</span>
+      </div>
+      <p class="feature-desc">
+        ブラウン・赤・青の3色から文字色を変えられます。変えたい文字を選択してからボタンを押してください。
+      </p>
+    </div>
+
+    <!-- 蛍光ペン -->
+    <div class="feature">
+      <div class="feature-header">
+        <div class="feature-icon icon-pink"><i class="fa-solid fa-highlighter"></i></div>
+        <span class="feature-name">蛍光ペン</span>
+        <span class="feature-badge">ピンク・青・緑</span>
+      </div>
+      <p class="feature-desc">
+        テキストを選択してからボタンを押すと背景色がつきます。ピンク・青・緑の3色から選べます。
+      </p>
+      <div class="tip"><i class="fa-solid fa-circle-info"></i>使い方：文字を選択 → 蛍光ペンボタンをタップ。すでに色がついている部分を選択して同じボタンを押すと解除できます。</div>
+    </div>
+
+    <!-- リンク -->
+    <div class="feature">
+      <div class="feature-header">
+        <div class="feature-icon icon-blue"><i class="fa-solid fa-link"></i></div>
+        <span class="feature-name">リンク（転送）</span>
+      </div>
+      <p class="feature-desc">
+        本文内でタップするとページ内の別の場所にジャンプするリンクを作れます。「リンク」ボタンを2回押して、元とジャンプ先を指定します。
+      </p>
+      <div class="tag-example">{{転送元1:ここをタップ}}
+{{転送先1:ここに着く}}</div>
+    </div>
+
+    <!-- 開閉ボックス -->
+    <div class="feature">
+      <div class="feature-header">
+        <div class="feature-icon icon-orange"><i class="fa-solid fa-chevron-down"></i></div>
+        <span class="feature-name">開閉ボックス</span>
+      </div>
+      <p class="feature-desc">
+        タップで開閉できる折りたたみボックスです。ヒントや補足情報を隠しておくのに便利です。
+      </p>
+      <div class="tag-example">{{▲タイトル|ここに内容を入力}}</div>
+    </div>
+
+    <!-- 目次 (CON) -->
+    <div class="feature">
+      <div class="feature-header">
+        <div class="feature-icon icon-blue"><i class="fa-regular fa-file-lines"></i></div>
+        <span class="feature-name">目次 (CON)</span>
+      </div>
+      <p class="feature-desc">
+        記事の冒頭に目次ボックスを作れます。各項目をタップするとANセクション見出しの場所にジャンプします。
+      </p>
+      <div class="tag-example">{{CON|ドモルガンの法則,証明の手順,まとめ}}</div>
+      <div class="demo-con">
+        <div class="demo-con-title"><i class="fa-regular fa-file-lines"></i> Contents</div>
+        <div class="demo-con-item"><span style="font-size:11px;">▶</span><span style="color:#aaa;font-size:11px;">1</span><span>ドモルガンの法則</span></div>
+        <div class="demo-con-item"><span style="font-size:11px;">▶</span><span style="color:#aaa;font-size:11px;">2</span><span>証明の手順</span></div>
+        <div class="demo-con-item"><span style="font-size:11px;">▶</span><span style="color:#aaa;font-size:11px;">3</span><span>まとめ</span></div>
+      </div>
+    </div>
+
+    <!-- セクション見出し (AN) -->
+    <div class="feature">
+      <div class="feature-header">
+        <div class="feature-icon icon-purple"><i class="fa-solid fa-heading"></i></div>
+        <span class="feature-name">セクション見出し (AN)</span>
+      </div>
+      <p class="feature-desc">
+        目次と連動する見出しです。<code>{{AN1}}</code> と書くと、CONタグの1番目の項目名が見出しとして表示されます。目次からジャンプ先になります。
+      </p>
+      <div class="tag-example">{{AN1}}</div>
+      <div class="demo-an"><span class="demo-an-num">1</span> ドモルガンの法則</div>
+    </div>
+
+    <!-- チェックボックス (CH) -->
+    <div class="feature">
+      <div class="feature-header">
+        <div class="feature-icon icon-orange" style="background:#FFFDE7;color:#B7791F;"><i class="fa-solid fa-check"></i></div>
+        <span class="feature-name">チェックボックス (CH)</span>
+      </div>
+      <p class="feature-desc">
+        黄色の枠線が付いたチェックボックス風のボックスです。まとめや確認事項を整理するのに使えます。
+      </p>
+      <div class="tag-example">{{CH|ここに内容を入力}}</div>
+      <div class="demo-check">
+        <span class="demo-check-label">✓ check</span>
+        <p style="font-size:13px;margin-top:4px;">ここに内容が入ります。</p>
+      </div>
+    </div>
+
+    <!-- ポイント (PO) -->
+    <div class="feature">
+      <div class="feature-header">
+        <div class="feature-icon icon-orange"><i class="fa-solid fa-lightbulb"></i></div>
+        <span class="feature-name">ポイントボックス (PO)</span>
+      </div>
+      <p class="feature-desc">
+        グレーの枠線に電球アイコンが付いた、ポイントや要点を強調するボックスです。
+      </p>
+      <div class="tag-example">{{PO|ここにポイントを入力}}</div>
+      <div class="demo-point">
+        <span class="demo-point-label">💡 points</span>
+        <p style="font-size:13px;margin-top:4px;">ここにポイントの内容が入ります。</p>
+      </div>
+    </div>
+
+    <!-- ステップ (ST) -->
+    <div class="feature">
+      <div class="feature-header">
+        <div class="feature-icon icon-gray"><i class="fa-solid fa-list-ol"></i></div>
+        <span class="feature-name">STEPリスト (ST)</span>
+      </div>
+      <p class="feature-desc">
+        手順を番号付きのステップで表示します。カンマ <code>,</code> で区切ると自動的にSTEP1・STEP2と番号が付きます。
+      </p>
+      <div class="tag-example">{{ST|問題文を読む,方針を立てる,計算する}}</div>
+      <div style="margin:8px 0;">
+        <div class="demo-step-row">
+          <div class="demo-step-circle"><span class="demo-step-label">STEP</span><span class="demo-step-num">1</span></div>
+          <div class="demo-step-text">問題文を読む</div>
+        </div>
+        <div class="demo-step-row">
+          <div class="demo-step-circle"><span class="demo-step-label">STEP</span><span class="demo-step-num">2</span></div>
+          <div class="demo-step-text">方針を立てる</div>
+        </div>
+        <div class="demo-step-row">
+          <div class="demo-step-circle"><span class="demo-step-label">STEP</span><span class="demo-step-num">3</span></div>
+          <div class="demo-step-text">計算する</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 問題 (Q) -->
+    <div class="feature">
+      <div class="feature-header">
+        <div class="feature-icon" style="background: #F5F3FF; color: #7C3AED;"><i class="fa-solid fa-book-open-reader"></i></div>
+        <span class="feature-name">問題ボックス (Q)</span>
+      </div>
+      <p class="feature-desc">
+        紫色の枠線が付いた、問題文を提示するためのボックスです。読者に問題を明確に伝えたいときに使います。
+      </p>
+      <div class="tag-example">{{q|ここに問題文を入力}}</div>
+    </div>
+
+    <!-- ページ区切り -->
+    <div class="feature">
+      <div class="feature-header">
+        <div class="feature-icon icon-blue"><i class="fa-solid fa-file-circle-plus"></i></div>
+        <span class="feature-name">ページ区切り</span>
+      </div>
+      <p class="feature-desc">
+        長い記事を複数ページに分割できます。<strong>最大5ページ</strong>まで対応。1ページあたり300文字以上入力してからボタンを押す必要があります。
+      </p>
+      <div class="tag-example">{{page1}}</div>
+      <div class="tip"><i class="fa-solid fa-circle-info"></i>ページを使うと読者は「次へ」「前へ」ボタンでページをめくって読めます。</div>
+    </div>
+
+    <!-- YouTube -->
+    <div class="feature">
+      <div class="feature-header">
+        <div class="feature-icon" style="background:#FEE2E2;color:#DC2626;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;"><i class="fa-brands fa-youtube"></i></div>
+        <span class="feature-name">YouTube 埋め込み</span>
+      </div>
+      <p class="feature-desc">
+        YouTubeのURLをそのまま本文に貼り付けると、動画プレイヤーとして埋め込まれます。特別な操作は不要です。
+      </p>
+      <div class="tag-example">https://www.youtube.com/watch?v=xxxxxxxxx</div>
+    </div>
+
+    <!-- 数式 -->
+    <div class="feature">
+      <div class="feature-header">
+        <div class="feature-icon icon-blue"><span style="font-size:13px;font-weight:700;">∑</span></div>
+        <span class="feature-name">数式 (KaTeX)</span>
+      </div>
+      <p class="feature-desc">
+        <code>$</code> で囲むとTeX形式の数式が美しく表示されます。
+      </p>
+      <div class="tag-example">$x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$</div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION 4: その他
+  ══════════════════════════════════════ -->
+  <div class="section" id="section4">
+    <div class="section-header">
+      <div class="section-num
+  <!-- ══════════════════════════════════════
+       SECTION 2: 投稿の種類
+  ══════════════════════════════════════ -->
+  <div class="section" id="section2">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div class="section-title">投稿の種類</div>
+    </div>
+
+    <p class="feature-desc" style="margin-bottom:20px;">
+      詳細設定の「投稿タイプ」から3種類を選べます。それぞれ必要な情報が異なります。
+    </p>
+
+    <div class="type-grid">
+      <div class="type-card active">
+        <div class="type-card-title">
+          <i class="fa-solid fa-pen" style="color:var(--orange);font-size:13px;"></i>
+          問題ブログ
+          <span class="type-badge badge-orange">デフォルト</span>
+        </div>
+        <p class="type-card-desc">一般的な解説・問題・議論の記事。タイトルと本文だけで投稿できます。</p>
+      </div>
+      <div class="type-card">
+        <div class="type-card-title">
+          <i class="fa-solid fa-book-open" style="color:var(--blue);font-size:13px;"></i>
+          問題集
+          <span class="type-badge badge-blue">参考書連携</span>
+        </div>
+        <p class="type-card-desc">問題集の特定の問題について解説する記事。問題集名・ページ数・問題番号が必須です。</p>
+      </div>
+      <div class="type-card" style="grid-column:1/-1;">
+        <div class="type-card-title">
+          <i class="fa-solid fa-school" style="color:var(--green);font-size:13px;"></i>
+          過去問
+          <span class="type-badge badge-teal">入試対策</span>
+        </div>
+        <p class="type-card-desc">入試や模試の過去問の解説記事。学校名と年度の入力が必須です（例：東大 2024年 前期）。</p>
+      </div>
+    </div>
+
+    <h4>投稿スタイル</h4>
+    <p class="feature-desc">同じタイプでも2種類のスタイルが選べます。</p>
+    <div class="level-row"><div class="level-dot" style="background:#0F766E;"></div><div class="level-name">解説</div><div class="level-desc">問題の解き方・概念の説明など、教える形式の投稿</div></div>
+    <div class="level-row"><div class="level-dot" style="background:#EA580C;"></div><div class="level-name">議論</div><div class="level-desc">意見を聞く・考え方を共有する・ディスカッション形式の投稿</div></div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION 3: 詳細設定
+  ══════════════════════════════════════ -->
+  <div class="section" id="section3">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div class="section-title">詳細設定について</div>
+    </div>
+
+    <p class="feature-desc" style="margin-bottom:20px;">
+      右上の「⋮」ボタンから詳細設定を開けます。投稿前に確認しておきましょう。
+    </p>
+
+    <!-- 対象学年 -->
+    <div class="feature">
+      <div class="feature-header">
+        <div class="feature-icon icon-orange"><i class="fa-solid fa-user-graduate"></i></div>
+        <span class="feature-name">対象学年</span>
+      </div>
+      <div class="level-row"><div class="level-dot" style="background:#F59E0B;"></div><div class="level-name">小学生</div><div class="level-desc">算数・理科・社会などの小学校範囲</div></div>
+      <div class="level-row"><div class="level-dot" style="background:#22C55E;"></div><div class="level-name">中学生</div><div class="level-desc">数学・英語・社会などの中学校範囲</div></div>
+      <div class="level-row"><div class="level-dot" style="background:#3B82F6;"></div><div class="level-name">高校生</div><div class="level-desc">数学・物理・英語などの高校範囲</div></div>
+    </div>
+
+    <!-- 問題レベル -->
+    <div class="feature">
+      <div class="feature-header">
+        <div class="feature-icon icon-orange"><i class="fa-solid fa-chart-line"></i></div>
+        <span class="feature-name">問題レベル・偏差値</span>
+      </div>
+      <p class="feature-desc">
+        問題の難しさを設定します。偏差値の目安として表示されます。
+      </p>
+      <div class="level-row"><div class="level-dot" style="background:#22C55E;"></div><div class="level-name">基礎</div><div class="level-desc">SS30程度 — 基本的な問題</div></div>
+      <div class="level-row"><div class="level-dot" style="background:#3B82F6;"></div><div class="level-name">普通</div><div class="level-desc">SS50程度 — 標準的な問題</div></div>
+      <div class="level-row"><div class="level-dot" style="background:#F97316;"></div><div class="level-name">応用</div><div class="level-desc">SS55程度 — やや難しい問題</div></div>
+      <div class="level-row"><div class="level-dot" style="background:#EF4444;"></div><div class="level-name">難問</div><div class="level-desc">SS65程度 — 難しい問題</div></div>
+      <div class="level-row"><div class="level-dot" style="background:#9CA3AF;"></div><div class="level-name">∅</div><div class="level-desc">レベル表示なし</div></div>
+      <div class="level-row"><div class="level-dot" style="background:#1F2937;"></div><div class="level-name">カスタム</div><div class="level-desc">スライダーで偏差値を30〜80の範囲で自由設定</div></div>
+    </div>
+
+    <!-- ハッシュタグ -->
+    <div class="feature">
+      <div class="feature-header">
+        <div class="feature-icon icon-orange"><i class="fa-solid fa-hashtag"></i></div>
+        <span class="feature-name">ハッシュタグ</span>
+      </div>
+      <p class="feature-desc">
+        タグを設定すると検索しやすくなります。最大<strong>15個</strong>まで追加可能。入力してEnterまたは「追加」ボタンで登録します。
+      </p>
+      <div class="tip"><i class="fa-solid fa-circle-info"></i>投稿一覧でハッシュタグをタップすると、同じタグの投稿だけ絞り込み表示できます。</div>
+    </div>
+
+    <!-- プレビュー -->
+    <div class="feature">
+      <div class="feature-header">
+        <div class="feature-icon icon-blue"><i class="fa-solid fa-eye"></i></div>
+        <span class="feature-name">プレビュー</span>
+      </div>
+      <p class="feature-desc">
+        「▶ プレビュー」ボタンを押すと、実際に投稿された時と同じ見た目で確認できます。CON・AN・CH・POなどのタグも全てレンダリングされた状態で確認できます。
+      </p>
+    </div>
+
+    <!-- 投稿前確認 -->
+    <div class="feature">
+      <div class="feature-header">
+        <div class="feature-icon icon-green"><i class="fa-solid fa-clipboard-check"></i></div>
+        <span class="feature-name">投稿前の確認ダイアログ</span>
+      </div>
+      <p class="feature-desc">
+        「公開する」ボタンを押すと、設定内容の確認ダイアログが表示されます。タイプ・スタイル・対象学年・レベル・ハッシュタグを最終確認してからOKを押すと投稿されます。
+      </p>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+// スムーズスクロール
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+</script>
+</body>
+</html>fjli@

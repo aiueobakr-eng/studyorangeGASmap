@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Studytips - 学習百科事典</title>
+    <link rel="icon" type="image/png" href="icon.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.google.com/recaptcha/api.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsdiff/5.1.0/diff.min.js"></script>
+    <style>
+        :root {
+            --primary: #C2410C;
+            --primary-hover: #9A3412;
+            --bg-color: #F9FAFB;
+            --text-main: #111827;
+            --text-muted: #6B7280;
+            --border-color: #E5E7EB;
+        }
+        body { 
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif; 
+            background-color: var(--bg-color); 
+            color: var(--text-main); 
+            line-height: 1.6; 
+            overscroll-behavior-y: none; 
+        }
+        
+        /* 百科事典風のデザイン設定 */
+        .dic-header { border-bottom: 1px solid var(--border-color); padding-bottom: 16px; margin-bottom: 24px; }
+        .dic-yomi { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 4px; }
+        .dic-title { font-size: 2rem; font-weight: bold; color: var(--text-main); margin: 0; line-height: 1.3; }
+        .dic-meta { font-size: 0.8rem; color: var(--text-muted); display: flex; gap: 16px; margin-top: 12px; }
+        
+        .dic-content { line-height: 1.8; font-size: 1rem; color: #333; }
+        /* 見出し（h1, h2）はシンプルな下線 */
+        .dic-content h1, .dic-content h2 { border-bottom: 2px solid var(--border-color); padding-bottom: 6px; font-size: 1.4rem; font-weight: bold; margin: 32px 0 16px; }
+        .dic-content b { font-weight: bold; }
+
+        /* 英単語モード (weblio / 英辞郎 風デザイン) */
+        .english-mode .dic-title {
+            font-size: 2.5rem;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            letter-spacing: 0.02em;
+            color: var(--primary);
+        }
+        .english-mode.dic-content h1, .english-mode.dic-content h2 {
+            border-bottom: none;
+            border-left: 4px solid var(--primary);
+            background-color: #F3F4F6;
+            padding: 8px 12px;
+            font-size: 1.15rem;
+            font-weight: bold;
+            margin: 28px 0 12px;
+            border-radius: 0 4px 4px 0;
+            color: #1F2937;
+        }
+        
+        /* 内部リンクのデザイン */
+        .dic-content a.dic-link { color: var(--primary); text-decoration: none; cursor: pointer; }
+        .dic-content a.dic-link:hover { text-decoration: underline; }
+        
+        /* 記事リスト用デザイン */
+        .word-card { display: flex; flex-direction: column; padding: 12px 0; border-bottom: 1px solid var(--border-color); cursor: pointer; background: transparent; }
+        .word-card:hover .word-card-title { color: var(--primary-hover); text-decoration: underline; }
+        .word-card-title { font-weight: bold; color: var(--primary); font-size: 1.1rem; margin-bottom: 4px; }
+        .word-card-meta { font-size: 0.75rem; color: var(--text-muted); display: flex; gap: 12px; }
+
+        /* 検索ボックス */
+        .search-box { background: #fff; border: 1.5px solid var(--border-color); border-radius: 6px; display: flex; overflow: hidden; transition: border-color 0.2s; }
+        .search-box:focus-within { border-color: var(--primary); }
+        .search-box input { flex: 1; border: none; outline: none; background: transparent; color: var(--text-main); }
+        .search-box button { background: var(--primary); color: #fff; border: none; font-weight: bold; cursor: pointer; transition: background 0.2s; display: flex; align-items: center; justify-content: center; }
+        .search-box button:hover { background: var(--primary-hover); }
+
+        /* ボタン汎用 */
+        .btn-edit { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); padding: 6px 12px; border-radius: 4px; font-size: 0.85rem; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: background 0.2s; }
+        .btn-edit:hover { background: #f9fafb; }
+        .btn-primary { background: var(--primary); color: #fff; padding: 8px 16px; border-radius: 4px; font-weight: bold; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: background 0.2s; }
+        .btn-primary:hover { background: var(--primary-hover); }
+
+        /* ツールバーや追加記法のスタイル */
+        [contenteditable]:empty:before { content: attr(placeholder); color: var(--text-muted); pointer-events: none; display: block; }
+        .con-box { background: #fff; border: 1px solid var(--border-color); border-radius: 6px; padding: 16px 20px; margin: 14px 0; }
+        .con-box-title { font-size: 0.85rem; font-weight: bold; color: #555; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #eee; padding-bottom: 7px; }
+        .con-item { display: flex; align-items: center; gap: 7px; padding: 5px 4px; cursor: pointer; font-size: 0.9rem; color: #333; border-bottom: 1px dotted #ddd; transition: color 0.2s; }
+        .con-item:last-child { border-bottom: none; }
+        .con-item:hover { color: var(--primary); }
+        .con-item-num { color: #aaa; font-size: 0.75rem; min-width: 18px; }
+        .an-section-header { background: var(--primary); color: white; padding: 6px 12px; border-radius: 4px; margin: 24px 0 12px 0; font-weight: bold; font-size: 1rem; display: inline-flex; align-items: center; gap: 8px; }
+        .an-section-num { background: rgba(255,255,255,0.3); font-size: 0.75rem; font-weight: bold; padding: 2px 6px; border-radius: 4px; }
+
+        /* Wiki風アコーディオン (H2) */
+        .accordion-header { cursor: pointer; user-select: none; }
+        .accordion-header:hover { color: var(--primary-hover); }
+        .accordion-icon { display: inline-block; width: 1.2em; text-align: center; color: var(--primary); font-size: 0.8em; margin-right: 4px; }
+        .accordion-content { display: none; }
+        .accordion-content.open { display: block; animation: fadeIn 0.2s ease-out; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out; }
+
+        /* 丸いチェックボックスのスタイル */
+        .circle-check {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 1.1rem;
+            height: 1.1rem;
+            border: 2px solid #D1D5DB;
+            border-radius: 50%;
+            outline: none;
+            cursor: pointer;
+            position: relative;
+            background-color: #fff;
+            transition: all 0.2s;
+        }
+        .circle-check:checked {
+            background-color: #F97316;
+            border-color: #F97316;
+        }
+        .circle-check:checked::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 0.4rem;
+            height: 0.4rem;
+            background-color: white;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ヘッダー -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 shrink-0">
+                <button id="header-back-btn" onclick="showListView()" class="hidden text-gray-500 hover:text-orange-700" title="辞書ホームへ戻る"><i class="fa-solid fa-arrow-left text-lg"></i></button>
+                <h1 class="font-bold text-xl cursor-pointer tracking-tight whitespace-nowrap" onclick="showListView()" style="color: var(--primary);">Studytips</h1>
+            </div>
+            
+            <!-- PC用検索バー（新規記事作成の横） -->
+            <div class="flex-1 max-w-sm hidden sm:block ml-auto">
+                <div class="search-box">
+                    <input type="text" id="header-search-input" placeholder="辞書を検索..." class="py-1.5 px-3 text-sm" oninput="filterWords(this.value);">
+                    <button class="py-1.5 px-4 text-sm" onclick="filterWords(document.getElementById('header-search-input').value)"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3 shrink-0">
+                <button onclick="openEditView()" class="btn-primary text-sm shadow-sm hidden sm:flex"><i class="fa-solid fa-pen"></i> 新規記事作成</button>
+                <button onclick="openEditView()" class="btn-primary text-sm shadow-sm sm:hidden"><i class="fa-solid fa-pen"></i></button>
+                <button id="header-login-btn" onclick="showLoginModal()" class="text-sm font-bold text-gray-600 hover:text-orange-700 whitespace-nowrap">ログイン</button>
+                <div id="header-user-info" class="hidden flex items-center gap-2">
+                    <span id="header-user-name" class="text-sm font-bold text-gray-700 whitespace-nowrap truncate max-w-[100px]"></span>
+                    <button onclick="signOutUser()" class="text-xs text-red-500 hover:underline whitespace-nowrap"><i class="fa-solid fa-right-from-bracket"></i></button>
+                </div>
+            </div>
+        </div>
+        <!-- モバイル用検索バー -->
+        <div class="sm:hidden px-4 pb-3">
+            <div class="search-box">
+                <input type="text" id="mobile-search-input" placeholder="辞書を検索..." class="py-1.5 px-3 text-sm" oninput="filterWords(this.value);">
+                <button class="py-1.5 px-4 text-sm" onclick="filterWords(document.getElementById('mobile-search-input').value)"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="w-full max-w-5xl mx-auto p-4 md:p-6 flex flex-col min-h-screen relative">
+        
+        <!-- ★ 一覧・検索画面 -->
+        <div id="view-list" class="block animate-fade-in bg-white p-6 md:p-8 border border-gray-200 shadow-sm rounded-sm">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold mb-2 text-gray-800">学習百科事典 Studytips</h2>
+                <p class="text-sm text-gray-500">皆で作る学習・勉強用語の辞典サイトです。</p>
+            </div>
+            
+            <div class="flex justify-between items-center mb-4 border-b-2 border-gray-800 pb-2">
+                <h2 class="font-bold text-lg text-gray-800">最近更新された記事</h2>
+            </div>
+            
+            <div id="word-list" class="space-y-0">
+                <div class="text-center py-10 text-gray-400 text-sm">読み込み中...</div>
+            </div>
+        </div>
+
+        <!-- ★ 記事詳細画面 -->
+        <div id="view-detail" class="hidden animate-fade-in bg-white p-6 md:p-10 border border-gray-200 shadow-sm min-h-screen rounded-sm">
+            <div class="dic-header">
+                <div class="flex justify-between items-start gap-4">
+                    <div class="flex-1">
+                        <h1 class="dic-title" id="detail-title"></h1>
+                        <div class="dic-yomi mt-2" id="detail-yomi"></div>
+                        <div id="detail-genre-container" class="mt-2 hidden flex flex-wrap gap-2 items-center"></div>
+                        <div id="detail-pos-container" class="mt-2 hidden flex flex-wrap gap-3 items-center">
+                            <span id="detail-pos" class="inline-block border border-gray-400 text-gray-600 text-xs px-2 py-0.5 rounded font-bold bg-gray-50 hidden"></span>
+                            <span id="detail-base-word" class="text-xs text-gray-600 hidden"></span>
+                            <span id="detail-conjugation" class="text-xs text-gray-600 hidden"></span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-2 shrink-0">
+                        <button onclick="openHistoryModal(currentWordId)" class="btn-edit shrink-0"><i class="fa-solid fa-clock-rotate-left text-gray-400"></i> 編集履歴</button>
+                        <button onclick="openEditView(currentWordId)" class="btn-edit shrink-0"><i class="fa-solid fa-pen-to-square text-orange-500"></i> 編集する</button>
+                    </div>
+                </div>
+                <div class="dic-meta mt-3">
+                    <span title="最終更新日時"><i class="fa-solid fa-clock"></i> <span id="detail-updated"></span></span>
+                    <span title="最終更新者"><i class="fa-solid fa-user-pen"></i> <span id="detail-author"></span></span>
+                </div>
+            </div>
+            
+            <div id="detail-content" class="dic-content mt-8 pb-10">
+                <!-- 記事本文がここにレンダリングされます -->
+            </div>
+        </div>
+
+        <!-- ★ 記事編集・作成画面 -->
+        <div id="view-edit" class="hidden flex-col h-full animate-fade-in bg-white p-6 md:p-8 border border-gray-200 shadow-sm min-h-screen rounded-sm">
+            <div class="flex justify-between items-center mb-6 border-b border-gray-200 pb-4">
+                <h2 class="font-bold text-gray-800 text-xl" id="edit-heading">記事の編集</h2>
+                <div class="flex gap-2">
+                    <button onclick="cancelEdit()" class="btn-edit">キャンセル</button>
+                    <button onclick="saveArticle()" id="btn-save-article" class="btn-primary">保存する</button>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-6 flex-1">
+                <div>
+                    <label id="edit-title-label" class="block text-sm font-bold text-gray-700 mb-1">記事タイトル <span class="text-red-500">*</span></label>
+                    <p id="edit-title-hint" class="text-xs text-gray-500 mb-2 hidden"></p>
+                    <input type="text" id="edit-title" class="w-full px-3 py-2 border border-gray-300 rounded focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none font-bold text-lg" placeholder="例：ドモルガンの法則">
+                </div>
+                <div>
+                    <label id="edit-yomi-label" class="block text-sm font-bold text-gray-700 mb-2">よみがな</label>
+                    <input type="text" id="edit-yomi" class="w-full px-3 py-2 border border-gray-300 rounded focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none text-sm" placeholder="例：どもるがんのほうそく">
+                </div>
+                <div id="edit-pos-container" class="hidden">
+                    <label class="block text-sm font-bold text-gray-700 mb-2">品詞</label>
+                    <input type="text" id="edit-pos" class="w-full px-3 py-2 border border-gray-300 rounded focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none text-sm" placeholder="例：名詞、他動詞">
+                </div>
+                <div id="edit-english-extras" class="hidden flex-col gap-4 mt-4">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">活用元 <span class="text-xs font-normal text-gray-500">(任意)</span></label>
+                        <input type="text" id="edit-base-word" class="w-full px-3 py-2 border border-gray-300 rounded focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none text-sm" placeholder="例：buy">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">活用形 <span class="text-xs font-normal text-gray-500">(任意)</span></label>
+                        <input type="text" id="edit-conjugation" class="w-full px-3 py-2 border border-gray-300 rounded focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none text-sm" placeholder="例：buy/bought/bought">
+                    </div>
+                </div>
+                <div id="edit-genre-container" class="mt-4">
+                    <label class="block text-sm font-bold text-gray-700 mb-2">ジャンル（最大3つ）</label>
+                    <div class="flex items-center gap-2 mb-2">
+                        <select id="genre-select" class="px-3 py-2 border border-gray-300 rounded focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none text-sm bg-white cursor-pointer h-[38px] flex-1 max-w-xs" onchange="addDicGenreFromSelect()"></select>
+                    </div>
+                    <div class="flex gap-2 pb-1 no-scrollbar flex-wrap min-h-[28px]" id="dic-genre-container"></div>
+                </div>
+                <div class="mt-2">
+                    <label class="block text-sm font-bold text-gray-700 mb-2">編集内容の要約 <span class="text-red-500">*</span> <span class="text-xs font-normal text-gray-500">(24文字以内)</span></label>
+                    <input type="text" id="edit-summary" maxlength="24" class="w-full px-3 py-2 border border-gray-300 rounded focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none text-sm" placeholder="例：誤字の修正、例文の追加など">
+                </div>
+                
+                <div class="bg-gray-50 p-4 rounded border border-gray-200 text-sm text-gray-700 leading-relaxed">
+                    <b class="text-gray-900"><i class="fa-solid fa-circle-info"></i> エディタの使い方</b><br>
+                    <ul class="list-disc pl-5 mt-2 space-y-1">
+                        <li>ツールバーから「見出し(H1)」などの装飾が可能です。</li>
+                        <li><code>[[用語]]</code> : 他の記事への自動リンク</li>
+                        <li>「目次」や「AN」ボタンを使うと、ページ内ジャンプが作れます。</li>
+                    </ul>
+                </div>
+
+                <div class="flex-1 flex flex-col min-h-[400px]">
+                    <div class="flex justify-between items-end mb-2">
+                        <label class="block text-sm font-bold text-gray-700">本文 <span class="text-red-500">*</span></label>
+                        <div class="flex items-center gap-2">
+                            <select id="template-select" onchange="applyTemplate()" class="text-xs border border-gray-300 rounded px-2 py-1 outline-none focus:border-orange-500 text-gray-600 font-bold bg-white cursor-pointer h-[30px]">
+                                <option value="">テンプレート未選択</option>
+                                <option value="standard">標準</option>
+                                <option value="english">英単語</option>
+                            </select>
+                            <button onclick="togglePreview()" id="btn-preview" class="btn-edit" style="height: 30px;"><i class="fa-solid fa-eye"></i> 閲覧</button>
+                        </div>
+                    </div>
+                    <div id="editor-container" class="flex-1 flex flex-col border border-gray-300 rounded focus-within:border-orange-600 focus-within:ring-1 focus-within:ring-orange-600 overflow-hidden">
+                    
+                    <!-- 辞書用ツールバー -->
+                    <div id="dic-toolbar" class="flex-none bg-gray-50 border-b border-gray-300 p-1.5 flex items-center gap-2 overflow-x-auto">
+                        <div class="flex items-center gap-1 border-r border-gray-300 pr-2 shrink-0">
+                            <button type="button" onclick="execCmd('formatBlock', 'H1')" class="p-1.5 hover:bg-gray-200 rounded text-sm font-bold" title="見出し">H1</button>
+                            <button type="button" onclick="execCmd('bold')" class="p-1.5 hover:bg-gray-200 rounded text-sm font-bold" title="太字"><i class="fa-solid fa-bold"></i></button>
+                        </div>
+                        <div class="flex items-center gap-2 border-r border-gray-300 pr-2 shrink-0">
+                            <button type="button" onclick="execCmd('foreColor', '#333333')" class="w-5 h-5 rounded-full border border-gray-400 bg-[#333333]" title="黒"></button>
+                            <button type="button" onclick="execCmd('foreColor', '#DC2626')" class="w-5 h-5 rounded-full border border-gray-400 bg-[#DC2626]" title="赤"></button>
+                            <button type="button" onclick="execCmd('foreColor', '#2563EB')" class="w-5 h-5 rounded-full border border-gray-400 bg-[#2563EB]" title="青"></button>
+                        </div>
+                        <div class="flex items-center gap-2 border-r border-gray-300 pr-2 shrink-0">
+                            <button type="button" onclick="insertHighlight('pink')" class="w-6 h-6 rounded bg-pink-100 border border-pink-200 text-pink-600 flex items-center justify-center hover:bg-pink-200" title="ピンク蛍光ペン"><i class="fa-solid fa-highlighter text-[10px]"></i></button>
+                            <button type="button" onclick="insertHighlight('yellow')" class="w-6 h-6 rounded bg-yellow-100 border border-yellow-200 text-yellow-600 flex items-center justify-center hover:bg-yellow-200" title="黄蛍光ペン"><i class="fa-solid fa-highlighter text-[10px]"></i></button>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="insertDicLink()" class="px-2 py-1.5 hover:bg-gray-200 rounded text-xs font-bold text-gray-600 flex items-center gap-1" title="他の記事へのリンク"><i class="fa-solid fa-link"></i> リンク</button>
+                            <button type="button" onclick="insertDicCon()" class="px-2 py-1.5 hover:bg-gray-200 rounded text-xs font-bold text-blue-600 flex items-center gap-1" title="目次"><i class="fa-regular fa-file-lines"></i> 目次</button>
+                            <button type="button" onclick="insertDicAn()" class="px-2 py-1.5 hover:bg-gray-200 rounded text-xs font-bold text-purple-600 flex items-center gap-1" title="見出しアンカー"><i class="fa-solid fa-heading"></i> AN</button>
+                        </div>
+                    </div>
+                    
+                    <div id="edit-content" contenteditable="true" class="flex-1 p-4 outline-none text-base leading-relaxed dic-content bg-white overflow-y-auto" placeholder="記事の解説を入力..."></div>
+                    </div>
+                    <div id="preview-container" class="hidden flex-1 border border-gray-300 rounded p-6 bg-white overflow-y-auto dic-content"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ログイン必須モーダル -->
+    <div id="login-modal" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-sm rounded shadow-xl p-8 text-center animate-fade-in">
+            <div class="w-16 h-16 bg-orange-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fa-solid fa-book-open text-orange-500 text-2xl"></i>
+            </div>
+            <h3 class="font-bold text-lg text-gray-800 mb-2">ログインが必要です</h3>
+            <p class="text-sm text-gray-500 mb-6">記事の作成・編集には<br>Googleアカウントでのログインが必要です。</p>
+            <div class="flex flex-col gap-3">
+                <button onclick="signIn()" class="w-full bg-orange-500 text-white font-bold py-3 rounded hover:bg-orange-600 transition-colors flex items-center justify-center gap-2"><i class="fab fa-google"></i> Googleでログイン</button>
+                <button onclick="closeLoginModal()" class="w-full py-2 text-gray-500 hover:bg-gray-100 rounded text-sm font-bold">キャンセル</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 編集履歴モーダル -->
+    <div id="history-modal" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-lg rounded shadow-xl flex flex-col max-h-[80vh] animate-fade-in">
+            <div class="p-4 border-b flex justify-between items-center bg-gray-50">
+                <div class="flex items-center gap-3">
+                    <h3 class="font-bold text-gray-800"><i class="fa-solid fa-clock-rotate-left mr-2 text-gray-500"></i>編集履歴</h3>
+                    <button id="btn-enter-compare" onclick="toggleCompareMode()" class="bg-gray-200 text-gray-500 hover:bg-gray-300 px-3 py-1 rounded text-xs font-bold transition-colors">比較する</button>
+                </div>
+                <button onclick="closeHistoryModal()" class="text-gray-500 hover:text-gray-800 text-xl">&times;</button>
+            </div>
+            <div id="compare-instruction-area" class="hidden px-4 pt-3 pb-3 border-b text-sm text-gray-700 bg-white justify-between items-center">
+                <span>比較対象を2個選んでください。</span>
+                <button id="btn-exec-compare" onclick="compareSelectedHistory()" class="btn-primary text-xs px-4 py-2 opacity-50 cursor-not-allowed" disabled>比較を実行</button>
+            </div>
+            <div id="history-list" class="p-4 overflow-y-auto flex-1 space-y-3 bg-white"></div>
+        </div>
+    </div>
+    
+    <!-- 差分表示モーダル -->
+    <div id="diff-modal" class="fixed inset-0 z-[60] bg-black/50 hidden items-center justify-center backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-5xl rounded shadow-xl flex flex-col max-h-[90vh] animate-fade-in">
+            <div class="p-4 border-b flex justify-between items-center bg-gray-50">
+                <h3 class="font-bold text-gray-800"><i class="fa-solid fa-code-compare mr-2 text-gray-500"></i>変更内容の差分</h3>
+                <button onclick="closeDiffModal()" class="text-gray-500 hover:text-gray-800 text-xl">&times;</button>
+            </div>
+            <div class="p-4 overflow-y-auto flex-1 bg-gray-100 flex flex-col md:flex-row gap-4">
+                <div class="flex-1 bg-white p-4 rounded border border-gray-200 overflow-y-auto">
+                    <h4 class="text-sm font-bold text-gray-500 mb-2 border-b pb-1" id="diff-old-title">古いバージョン</h4>
+                    <div id="diff-content-old" class="text-sm whitespace-pre-wrap break-all leading-relaxed font-sans"></div>
+                </div>
+                <div class="flex-1 bg-white p-4 rounded border border-gray-200 overflow-y-auto">
+                    <h4 class="text-sm font-bold text-gray-500 mb-2 border-b pb-1" id="diff-new-title">新しいバージョン</h4>
+                    <div id="diff-content-new" class="text-sm whitespace-pre-wrap break-all leading-relaxed font-sans"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 通知 -->
+    <div id="toast-container" class="fixed top-14 right-4 z-[90] flex flex-col gap-2 pointer-events-none"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app-check.js";
+import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, updateDoc, Timestamp, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDZxmTb1uQOutxzhyrkgQc_8rHcrqmGnFU",
+    authDomain: "skyseed-7ea9c.firebaseapp.com",
+    projectId: "skyseed-7ea9c",
+    storageBucket: "skyseed-7ea9c.firebasestorage.app",
+    messagingSenderId: "137778308922",
+    appId: "1:137778308922:web:2cf39b48dfc0e3eb345203",
+    measurementId: "G-MPHNSYR821"
+};
+const APP_ROOM_ID = 'study-orange-default';
+
+const app = initializeApp(firebaseConfig);
+
+const RECAPTCHA_SITE_KEY = '6LfPmpMsAAAAAKM0_9440ZZ_oU7YxHkTr7DPQCis';
+if (RECAPTCHA_SITE_KEY !== 'YOUR_RECAPTCHA_V3_SITE_KEY') {
+    initializeAppCheck(app, { provider: new ReCaptchaV3Provider(RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true });
+}
+
+const auth = getAuth(app);
+const db = getFirestore(app);
+const googleProvider = new GoogleAuthProvider();
+
+let currentUser = null;
+let dictionaryWords = [];
+window.currentWordId = null;
+
+// =====================
+// Toast & Utilities
+// =====================
+window.showToast = (msg, type = 'info') => {
+    const container = document.getElementById('toast-container');
+    const el = document.createElement('div');
+    el.className = `px-4 py-3 rounded shadow-lg text-sm font-bold pointer-events-auto ${type === 'error' ? 'bg-red-600' : type === 'success' ? 'bg-blue-600' : 'bg-gray-800'} text-white animate-fade-in`;
+    el.innerHTML = msg;
+    container.appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+};
+
+const DIC_GENRES_LIST = ['英語', '算数', '数学', '国語', '理科', '社会', '物理', '化学', '古文', '公民', '家庭科', '保健体育', '難関学校', '標準学校', '底辺学校'];
+let dicSelectedGenres = [];
+
+window.addDicGenreFromSelect = () => {
+    const select = document.getElementById('genre-select');
+    const val = select.value;
+    if (!val) return;
+    if (dicSelectedGenres.length >= 3) {
+        showToast('ジャンルは最大3つまでです', 'error');
+        select.value = '';
+        return;
+    }
+    if (dicSelectedGenres.includes(val)) {
+        showToast('既に追加されています', 'info');
+        select.value = '';
+        return;
+    }
+    dicSelectedGenres.push(val);
+    select.value = '';
+    renderDicGenreBadges();
+};
+
+window.removeDicGenre = (index) => {
+    dicSelectedGenres.splice(index, 1);
+    renderDicGenreBadges();
+};
+
+window.renderDicGenreBadges = () => {
+    const container = document.getElementById('dic-genre-container');
+    if (!container) return;
+    if (dicSelectedGenres.length === 0) {
+        container.innerHTML = '<span class="text-xs text-gray-400">ジャンルが選択されていません</span>';
+    } else {
+        container.innerHTML = dicSelectedGenres.map((genre, i) => `<span class="inline-flex items-center gap-1 bg-orange-50 border border-orange-200 text-orange-700 text-xs font-bold px-2 py-1 rounded">${escHtml(genre)} <button type="button" onclick="removeDicGenre(${i})" class="text-orange-400 hover:text-red-500 leading-none ml-1">×</button></span>`).join('');
+    }
+};
+
+window.populateGenreSelect = () => {
+    const select = document.getElementById('genre-select');
+    if (!select) return;
+    select.innerHTML = '<option value="">ジャンルを選択...</option>' + DIC_GENRES_LIST.map(g => `<option value="${g}">${g}</option>`).join('');
+};
+
+function formatDate(ts) {
+    if (!ts) return '日付不明';
+    const d = ts.toDate ? ts.toDate() : new Date(ts.seconds * 1000);
+    return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+function escHtml(str) {
+    return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+window.setupAccordion = (container) => {
+    if (!container) return;
+    container.querySelectorAll('.accordion-header').forEach(header => {
+        header.addEventListener('click', function() {
+            const content = this.nextElementSibling;
+            if (content && content.classList.contains('accordion-content')) {
+                content.classList.toggle('open');
+                const icon = this.querySelector('.accordion-icon');
+                if (icon) {
+                    icon.textContent = content.classList.contains('open') ? '▼' : '▶';
+                }
+            }
+        });
+    });
+};
+
+// =====================
+// Diff & History Utilities
+// =====================
+window.htmlToPlainText = (html) => {
+    if (!html) return '';
+    let text = html.replace(/<br\s*[\/]?>/gi, "\n")
+                   .replace(/<\/p>/gi, "\n")
+                   .replace(/<\/h[1-6]>/gi, "\n")
+                   .replace(/<\/div>/gi, "\n")
+                   .replace(/<li[^>]*>/gi, "\n・");
+    const tmp = document.createElement('div');
+    tmp.innerHTML = text;
+    return (tmp.textContent || tmp.innerText || '').replace(/\n\s*\n/g, '\n\n').trim();
+};
+
+window.handleDiffCheck = () => {
+    const checks = document.querySelectorAll('input[name="diff-check"]:checked');
+    const btn = document.getElementById('btn-exec-compare');
+    if (checks.length === 2) {
+        btn.disabled = false;
+        btn.classList.remove('opacity-50', 'cursor-not-allowed');
+    } else {
+        btn.disabled = true;
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+    }
+    
+    document.querySelectorAll('input[name="diff-check"]').forEach(cb => {
+        if (!cb.checked && checks.length >= 2) {
+            cb.disabled = true;
+        } else {
+            cb.disabled = false;
+        }
+    });
+};
+
+window.toggleCompareMode = () => {
+    window.isCompareMode = !window.isCompareMode;
+    const instructionArea = document.getElementById('compare-instruction-area');
+    const btnCompare = document.getElementById('btn-enter-compare');
+    const checkboxes = document.querySelectorAll('.diff-checkbox');
+    
+    if (window.isCompareMode) {
+        instructionArea.classList.remove('hidden');
+        instructionArea.classList.add('flex');
+        btnCompare.textContent = 'キャンセル';
+        btnCompare.classList.add('bg-orange-100', 'text-orange-600');
+        btnCompare.classList.remove('bg-gray-200', 'text-gray-500');
+        checkboxes.forEach(cb => {
+            cb.classList.remove('hidden');
+            cb.checked = false;
+            cb.disabled = false;
+        });
+        handleDiffCheck(); // 状態リセット
+    } else {
+        instructionArea.classList.add('hidden');
+        instructionArea.classList.remove('flex');
+        btnCompare.textContent = '比較する';
+        btnCompare.classList.remove('bg-orange-100', 'text-orange-600');
+        btnCompare.classList.add('bg-gray-200', 'text-gray-500');
+        checkboxes.forEach(cb => cb.classList.add('hidden'));
+    }
+};
+
+window.handleHistoryCardClick = (event, wordId, index) => {
+    if (window.isCompareMode) {
+        // 比較モード時：項目をクリックしてもチェックボックスをトグルする
+        if (event.target.tagName.toLowerCase() !== 'input') {
+            const cb = event.currentTarget.querySelector('input[type="checkbox"]');
+            if (cb && !cb.disabled) {
+                cb.checked = !cb.checked;
+                handleDiffCheck();
+            }
+        }
+    } else {
+        // 比較モードではない時：そのバージョンと直前のバージョンを比較
+        openDiffModal(wordId, index, index + 1);
+    }
+};
+
+window.compareSelectedHistory = () => {
+    const checks = Array.from(document.querySelectorAll('input[name="diff-check"]:checked')).map(cb => parseInt(cb.value));
+    if (checks.length !== 2) return;
+    
+    const indexNew = Math.min(checks[0], checks[1]); // インデックスが小さい方が新しい
+    const indexOld = Math.max(checks[0], checks[1]); // インデックスが大きい方が古い
+    
+    openDiffModal(window.diffTargetWordId, indexNew, indexOld);
+};
+
+window.openDiffModal = (wordId, indexNew, indexOld) => {
+    const word = dictionaryWords.find(w => w.id === wordId);
+    if (!word || !word.editHistory || !word.editHistory[indexNew]) return;
+    
+    const newHist = word.editHistory[indexNew];
+    const oldHist = word.editHistory[indexOld] || { updatedAt: newHist.updatedAt, updatedByName: '（新規作成前）', content: '' }; 
+    
+    document.getElementById('diff-old-title').textContent = `古いバージョン (${formatDate(oldHist.updatedAt)}) - ${escHtml(oldHist.updatedByName || '不明')}`;
+    document.getElementById('diff-new-title').textContent = `新しいバージョン (${formatDate(newHist.updatedAt)}) - ${escHtml(newHist.updatedByName || '不明')}`;
+    
+    if (newHist.content === undefined) {
+        document.getElementById('diff-content-old').innerHTML = '<div class="text-center py-8 text-gray-500">データがありません</div>';
+        document.getElementById('diff-content-new').innerHTML = '<div class="text-center py-8 text-gray-500">データがありません</div>';
+    } else {
+        const newText = window.htmlToPlainText(newHist.content);
+        const oldText = window.htmlToPlainText(oldHist.content || '');
+        const diff = typeof Diff !== 'undefined' ? Diff.diffChars(oldText, newText) : [];
+        
+        let oldHtml = '';
+        let newHtml = '';
+        
+        if (diff.length > 0) {
+            diff.forEach(part => {
+                const escapedVal = escHtml(part.value);
+                if (part.added) {
+                    newHtml += `<span class="bg-green-200 text-green-900 font-bold px-0.5 rounded">${escapedVal}</span>`;
+                } else if (part.removed) {
+                    oldHtml += `<span class="bg-red-200 text-red-900 font-bold px-0.5 rounded">${escapedVal}</span>`;
+                } else {
+                    oldHtml += `<span class="text-gray-800">${escapedVal}</span>`;
+                    newHtml += `<span class="text-gray-800">${escapedVal}</span>`;
+                }
+            });
+        } else {
+             oldHtml = '<span class="text-gray-500">テキストの変更はありません。</span>';
+             newHtml = '<span class="text-gray-500">テキストの変更はありません。</span>';
+        }
+        
+        document.getElementById('diff-content-old').innerHTML = oldHtml;
+        document.getElementById('diff-content-new').innerHTML = newHtml;
+    }
+    document.getElementById('diff-modal').classList.remove('hidden');
+    document.getElementById('diff-modal').classList.add('flex');
+};
+
+window.closeDiffModal = () => {
+    document.getElementById('diff-modal').classList.add('hidden');
+    document.getElementById('diff-modal').classList.remove('flex');
+};
+
+// =====================
+// エディタツールバー用機能
+// =====================
+window.execCmd = (c, v) => {
+    document.execCommand(c, false, v);
+};
+window.insertHighlight = (color) => {
+    const colorMap = { pink: '#fce7f3', yellow: '#fef08a' };
+    const editor = document.getElementById('edit-content');
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) {
+        showToast('テキストを選択してから押してください', 'info');
+        editor.focus(); return;
+    }
+    if (!editor.contains(sel.getRangeAt(0).commonAncestorContainer)) { editor.focus(); return; }
+    document.execCommand('hiliteColor', false, colorMap[color]);
+    editor.focus();
+};
+window.insertDicLink = () => insertTextAtCursor(`[[用語]]`);
+window.insertDicCon = () => insertTextAtCursor(`\n{{CON|見出し1,見出し2,見出し3}}\n`);
+window.insertDicAn = () => insertTextAtCursor(`\n{{AN1}}\n`);
+
+function insertTextAtCursor(text) {
+    const editor = document.getElementById('edit-content');
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) {
+        sel.getRangeAt(0).insertNode(document.createTextNode(text));
+    } else {
+        editor.innerHTML += text;
+    }
+}
+window.scrollToDicAnchor = (n) => {
+    const target = document.getElementById('an-anchor-' + n);
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+};
+
+let isPreviewMode = false;
+window.togglePreview = () => {
+    isPreviewMode = !isPreviewMode;
+    const editorContainer = document.getElementById('editor-container');
+    const previewContainer = document.getElementById('preview-container');
+    const btnPreview = document.getElementById('btn-preview');
+    
+    if (isPreviewMode) {
+        editorContainer.classList.add('hidden');
+        previewContainer.classList.remove('hidden');
+        btnPreview.innerHTML = '<i class="fa-solid fa-pencil"></i> 編集';
+        
+        const rawHtml = document.getElementById('edit-content').innerHTML;
+        const title = document.getElementById('edit-title').value || '名称未設定';
+        const yomi = document.getElementById('edit-yomi').value || '';
+        const pos = document.getElementById('edit-pos') ? document.getElementById('edit-pos').value : '';
+        const baseWord = document.getElementById('edit-base-word') ? document.getElementById('edit-base-word').value : '';
+        const conjugation = document.getElementById('edit-conjugation') ? document.getElementById('edit-conjugation').value : '';
+        
+        let headerHtml = '';
+        if (window.currentArticleType === 'english') {
+            headerHtml = `
+                <div class="mb-6 border-b border-gray-200 pb-4">
+                    <div class="dic-title font-bold text-gray-800 mb-1" style="color: var(--primary); font-family: 'Helvetica Neue', Arial, sans-serif;">${escHtml(title)}とは</div>
+                    ${yomi ? `<div class="text-sm text-gray-500 mt-2">発音記号(${escHtml(yomi)})</div>` : ''}
+                    ${(pos || baseWord || conjugation) ? `
+                    <div class="mt-2 flex flex-wrap gap-3 items-center">
+                        ${pos ? `<span class="inline-block border border-gray-400 text-gray-600 text-xs px-2 py-0.5 rounded font-bold bg-gray-50">${escHtml(pos)}</span>` : ''}
+                        ${baseWord ? `<span class="text-xs text-gray-600">活用元: <b>${escHtml(baseWord)}</b></span>` : ''}
+                        ${conjugation ? `<span class="text-xs text-gray-600">活用形: ${escHtml(conjugation)}</span>` : ''}
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+        } else {
+            headerHtml = `
+                <div class="mb-6 border-b border-gray-200 pb-4">
+                    <h1 class="text-2xl font-bold text-gray-800 mb-1">${escHtml(title)}</h1>
+                    ${yomi ? `<div class="text-sm text-gray-500 mt-2">${escHtml(yomi)}</div>` : ''}
+                </div>
+            `;
+        }
+        let html = rawHtml
+            .replace(/\[\[(.*?)\]\]/g, '<a class="dic-link" onclick="searchAndOpen(\'$1\')">$1</a>')
+            .replace(/\{\{CON\|([^}]*)\}\}/g, (match, items) => {
+                const labels = items.split(',').map(s => s.trim()).filter(Boolean);
+                const rows = labels.map((label, i) => `<div class="con-item" onclick="scrollToDicAnchor(${i+1})"><span style="color:#333;font-size:0.72rem;">&#9658;</span><span class="con-item-num">${i+1}</span><span>${label}</span></div>`).join('');
+                return `<div class="con-box"><div class="con-box-title"><i class="fa-regular fa-file-lines"></i> 目次</div>${rows}</div>`;
+            })
+            .replace(/\{\{AN(\d+)\}\}/g, (match, num) => {
+                return `<div class="an-section-header" id="an-anchor-${num}"><span class="an-section-num">${num}</span></div>`;
+            });
+        previewContainer.innerHTML = headerHtml + html;
+        
+        if (window.currentArticleType === 'english') {
+            previewContainer.classList.add('english-mode');
+        } else {
+            previewContainer.classList.remove('english-mode');
+        }
+    } else {
+        editorContainer.classList.remove('hidden');
+        previewContainer.classList.add('hidden');
+        btnPreview.innerHTML = '<i class="fa-solid fa-eye"></i> 閲覧';
+    }
+};
+
+// =====================
+// Template
+// =====================
+window.currentArticleType = 'standard';
+
+window.applyTemplate = () => {
+    const select = document.getElementById('template-select');
+    const type = select.value;
+    if (!type) return;
+
+    const editor = document.getElementById('edit-content');
+    const currentHtml = editor.innerHTML.trim();
+    
+    if (currentHtml !== '' && currentHtml !== '<br>') {
+        if (!confirm('テンプレートを適用すると、現在の編集内容がすべて消去され上書きされます。\nよろしいですか？')) {
+            select.value = window.currentArticleType || 'standard';
+            return;
+        }
+    }
+
+    let templateHtml = '';
+    window.currentArticleType = type;
+
+    if (type === 'standard') {
+        templateHtml = `<h1>概要</h1><p><br></p><h1>関連投稿記事</h1><p><br></p><h1>関連タグ</h1><p><br></p><h1>カテゴリー</h1><p><br></p>`;
+        window.setFormLabels('standard');
+    } else if (type === 'english') {
+        templateHtml = `<h1>日本語訳</h1><p><br></p><h1>現在形/過去形/過去分詞形</h1><p><br></p><h1>英検レベルと習う学年</h1><p><br></p><h1>概要</h1><p><br></p><h1>語源</h1><p><br></p><h1>覚え方</h1><p><br></p><h1>例文</h1><p><br></p><h1>関連投稿記事</h1><p><br></p>`;
+        window.setFormLabels('english');
+    }
+    
+    editor.innerHTML = templateHtml;
+    showToast('テンプレートを適用しました', 'success');
+};
+
+window.setFormLabels = (type) => {
+    const titleLabel = document.getElementById('edit-title-label');
+    const titleHint = document.getElementById('edit-title-hint');
+    const titleInput = document.getElementById('edit-title');
+    const yomiLabel = document.getElementById('edit-yomi-label');
+    const yomiInput = document.getElementById('edit-yomi');
+    const posContainer = document.getElementById('edit-pos-container');
+    const englishExtras = document.getElementById('edit-english-extras');
+    const templateSelect = document.getElementById('template-select');
+
+    if (templateSelect && templateSelect.value !== type) {
+        templateSelect.value = type;
+    }
+
+    if (type === 'english') {
+        titleLabel.innerHTML = '英単語名 <span class="text-red-500">*</span>';
+        titleHint.textContent = '(studyなど英単語のみを書いてください)';
+        titleHint.classList.remove('hidden');
+        titleInput.placeholder = '例：study';
+        yomiLabel.textContent = '発音記号';
+        yomiInput.placeholder = '例：stʌ́di';
+        if(posContainer) { posContainer.classList.remove('hidden'); posContainer.style.display = ''; }
+        if(englishExtras) { englishExtras.classList.remove('hidden'); englishExtras.classList.add('flex'); englishExtras.style.display = ''; }
+    } else {
+        titleLabel.innerHTML = '記事タイトル <span class="text-red-500">*</span>';
+        titleHint.classList.add('hidden');
+        titleInput.placeholder = '例：ドモルガンの法則';
+        yomiLabel.textContent = 'よみがな';
+        yomiInput.placeholder = '例：どもるがんのほうそく';
+        
+        if(posContainer) { 
+            posContainer.classList.add('hidden'); 
+            posContainer.style.display = 'none'; 
+            const posInput = document.getElementById('edit-pos');
+            if(posInput) posInput.value = '';
+        }
+        if(englishExtras) { 
+            englishExtras.classList.add('hidden'); 
+            englishExtras.classList.remove('flex'); 
+            englishExtras.style.display = 'none'; 
+            const baseInput = document.getElementById('edit-base-word');
+            if(baseInput) baseInput.value = '';
+            const conjInput = document.getElementById('edit-conjugation');
+            if(conjInput) conjInput.value = '';
+        }
+    }
+};
+
+// =====================
+// Authentication
+// =====================
+onAuthStateChanged(auth, (user) => {
+    const loginBtn = document.getElementById('header-login-btn');
+    const userInfo = document.getElementById('header-user-info');
+    const userName = document.getElementById('header-user-name');
+    
+    if (user) {
+        currentUser = user;
+        loginBtn.classList.add('hidden');
+        userInfo.classList.remove('hidden');
+        userName.textContent = user.displayName || 'ユーザー';
+    } else {
+        currentUser = null;
+        loginBtn.classList.remove('hidden');
+        userInfo.classList.add('hidden');
+    }
+});
+
+window.showLoginModal = () => {
+    const m = document.getElementById('login-modal');
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+};
+window.closeLoginModal = () => {
+    const m = document.getElementById('login-modal');
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+};
+window.signIn = async () => {
+    try {
+        await signInWithPopup(auth, googleProvider);
+        closeLoginModal();
+        showToast('ログインしました', 'success');
+        setTimeout(() => window.location.reload(), 1000);
+    } catch (error) {
+        if (error.code !== 'auth/popup-closed-by-user' && error.code !== 'auth/cancelled-popup-request') {
+            console.error("Login Error:", error);
+            showToast('ログインに失敗しました: ' + (error.message || ''), 'error');
+            alert("【エラー詳細】\n" + error.message + "\n\n※このエラーが続く場合、Firebase Console の Authentication 設定で「サポートメールアドレス」が設定されているか確認してください。");
+        }
+    }
+};
+window.signOutUser = async () => {
+    if (confirm('ログアウトしますか？')) {
+        await signOut(auth);
+        window.location.reload();
+    }
+};
+
+// =====================
+// Data Listener
+// =====================
+const wordsRef = collection(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'dictionary');
+const qDocs = query(wordsRef, orderBy('updatedAt', 'desc'));
+onSnapshot(qDocs, (snapshot) => {
+    dictionaryWords = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    if (document.getElementById('view-list').classList.contains('hidden') === false) {
+    filterWords();
+    }
+    
+    // URLのパラメータから直接開く処理
+    const urlParams = new URLSearchParams(window.location.search);
+    const wordParam = urlParams.get('word');
+    if (wordParam && !window.currentWordId) {
+        // 用語名で検索して開く
+        const target = dictionaryWords.find(w => w.title === wordParam);
+        if (target) {
+            openDetailView(target.id);
+        }
+    }
+});
+
+// =====================
+// Render & Navigation
+// =====================
+window.showListView = () => {
+    document.getElementById('view-list').classList.remove('hidden');
+    document.getElementById('header-back-btn').classList.add('hidden');
+    document.getElementById('view-detail').classList.add('hidden');
+    document.getElementById('view-edit').classList.add('hidden');
+    document.getElementById('view-edit').classList.remove('flex');
+    window.currentWordId = null;
+    window.history.replaceState({}, '', 'dictionary.html');
+};
+
+window.filterWords = (val = null) => {
+    const hi = document.getElementById('header-search-input');
+    const mi = document.getElementById('mobile-search-input');
+    
+    let queryTxt = '';
+    if (val !== null) {
+        queryTxt = val.toLowerCase();
+    } else {
+        queryTxt = ((hi ? hi.value : '') || (mi ? mi.value : '')).toLowerCase();
+    }
+    
+    if (hi && hi.value !== queryTxt) hi.value = queryTxt;
+    if (mi && mi.value !== queryTxt) mi.value = queryTxt;
+
+    const listEl = document.getElementById('word-list');
+    
+    const filtered = dictionaryWords.filter(w => 
+        (w.title || '').toLowerCase().includes(queryTxt) || 
+        (w.yomi || '').toLowerCase().includes(queryTxt)
+    );
+    
+    if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="text-center py-10 text-gray-400 text-sm">該当する記事が見つかりません。</div>';
+        return;
+    }
+    
+    listEl.innerHTML = filtered.map(w => `
+        <div class="word-card" onclick="openDetailView('${w.id}')">
+            <span class="word-card-title">${escHtml(w.title)}</span>
+            <div class="word-card-meta">
+                <span><i class="fa-solid fa-clock"></i> ${formatDate(w.updatedAt)}</span>
+                <span><i class="fa-solid fa-user"></i> ${escHtml(w.updatedByName || w.authorName)}</span>
+            </div>
+        </div>
+    `).join('');
+};
+
+window.openDetailView = (id) => {
+    const word = dictionaryWords.find(w => w.id === id);
+    if (!word) return;
+    window.currentWordId = id;
+    
+    document.getElementById('view-list').classList.add('hidden');
+    document.getElementById('view-detail').classList.remove('hidden');
+    document.getElementById('header-back-btn').classList.remove('hidden');
+    document.getElementById('view-edit').classList.add('hidden');
+    document.getElementById('view-edit').classList.remove('flex');
+    window.history.replaceState({}, '', `dictionary.html?word=${encodeURIComponent(word.title)}`);
+    
+    const posContainer = document.getElementById('detail-pos-container');
+    const posEl = document.getElementById('detail-pos');
+    const baseWordEl = document.getElementById('detail-base-word');
+    const conjugationEl = document.getElementById('detail-conjugation');
+    
+    const genreContainer = document.getElementById('detail-genre-container');
+    if (word.genres && word.genres.length > 0) {
+        genreContainer.innerHTML = word.genres.map(g => `<span class="inline-block bg-orange-50 border border-orange-200 text-orange-700 text-xs font-bold px-2 py-0.5 rounded">${escHtml(g)}</span>`).join('');
+        genreContainer.classList.remove('hidden');
+    } else {
+        genreContainer.classList.add('hidden');
+    }
+    
+    if (word.articleType === 'english') {
+        document.getElementById('detail-title').innerHTML = `${escHtml(word.title)}とは`;
+        document.getElementById('detail-content').classList.add('english-mode');
+        document.getElementById('view-detail').classList.add('english-mode');
+        
+        if (word.pos || word.baseWord || word.conjugation) {
+            posContainer.classList.remove('hidden');
+            if (word.pos) { posEl.textContent = word.pos; posEl.classList.remove('hidden'); }
+            else { posEl.classList.add('hidden'); }
+            
+            if (word.baseWord) { baseWordEl.innerHTML = `活用元: <b>${escHtml(word.baseWord)}</b>`; baseWordEl.classList.remove('hidden'); }
+            else { baseWordEl.classList.add('hidden'); }
+            
+            if (word.conjugation) { conjugationEl.innerHTML = `活用形: ${escHtml(word.conjugation)}`; conjugationEl.classList.remove('hidden'); }
+            else { conjugationEl.classList.add('hidden'); }
+        } else {
+            posContainer.classList.add('hidden');
+        }
+        document.getElementById('detail-yomi').textContent = word.yomi ? `発音記号(${word.yomi})` : '';
+    } else {
+        document.getElementById('detail-title').textContent = word.title;
+        document.getElementById('detail-content').classList.remove('english-mode');
+        document.getElementById('view-detail').classList.remove('english-mode');
+        posContainer.classList.add('hidden');
+        document.getElementById('detail-yomi').textContent = word.yomi || '';
+    }
+    document.getElementById('detail-updated').textContent = formatDate(word.updatedAt);
+    document.getElementById('detail-author').textContent = word.updatedByName || word.authorName || '不明';
+    
+    let html = word.content || '';
+    
+    // 独自記法のパース
+    html = html
+        .replace(/\[\[(.*?)\]\]/g, '<a class="dic-link" onclick="searchAndOpen(\'$1\')">$1</a>')
+        .replace(/\{\{CON\|([^}]*)\}\}/g, (match, items) => {
+            const labels = items.split(',').map(s => s.trim()).filter(Boolean);
+            const rows = labels.map((label, i) => `<div class="con-item" onclick="scrollToDicAnchor(${i+1})"><span style="color:#333;font-size:0.72rem;">&#9658;</span><span class="con-item-num">${i+1}</span><span>${label}</span></div>`).join('');
+            return `<div class="con-box"><div class="con-box-title"><i class="fa-regular fa-file-lines"></i> 目次</div>${rows}</div>`;
+        })
+        .replace(/\{\{AN(\d+)\}\}/g, (match, num) => {
+            return `<div class="an-section-header" id="an-anchor-${num}"><span class="an-section-num">${num}</span></div>`;
+        });
+        
+    document.getElementById('detail-content').innerHTML = html;
+    
+    window.setupAccordion(document.getElementById('detail-content'));
+    window.scrollTo(0, 0);
+};
+
+window.searchAndOpen = (wordTitle) => {
+    const target = dictionaryWords.find(w => w.title === wordTitle);
+    if (target) {
+        openDetailView(target.id);
+    } else {
+        showToast(`「${wordTitle}」の記事はまだ作成されていません`, 'error');
+    }
+};
+
+window.openHistoryModal = (id) => {
+    window.diffTargetWordId = id;
+    window.isCompareMode = false;
+    const word = dictionaryWords.find(w => w.id === id);
+    if (!word) return;
+    const historyList = document.getElementById('history-list');
+    
+    // UI状態の初期化
+    const instructionArea = document.getElementById('compare-instruction-area');
+    if (instructionArea) {
+        instructionArea.classList.add('hidden');
+        instructionArea.classList.remove('flex');
+    }
+    const btnCompare = document.getElementById('btn-enter-compare');
+    if (btnCompare) {
+        btnCompare.textContent = '比較する';
+        btnCompare.classList.remove('bg-orange-100', 'text-orange-600');
+        btnCompare.classList.add('bg-gray-200', 'text-gray-500');
+    }
+    const btnExec = document.getElementById('btn-exec-compare');
+    if(btnExec) {
+        btnExec.disabled = true;
+        btnExec.classList.add('opacity-50', 'cursor-not-allowed');
+    }
+
+    if (!word.editHistory || word.editHistory.length === 0) {
+        historyList.innerHTML = '<div class="text-center py-8 text-gray-500 text-sm">編集履歴はありません。</div>';
+    } else {
+        historyList.innerHTML = word.editHistory.map((h, index) => {
+            const added = h.addedChars > 0 ? `<span class="text-green-600 font-bold ml-2">+${h.addedChars}文字</span>` : '';
+            const removed = h.removedChars > 0 ? `<span class="text-red-500 font-bold ml-2">-${h.removedChars}文字</span>` : '';
+            return `<div class="border-b border-gray-100 pb-3 last:border-none cursor-pointer hover:bg-gray-50 p-2 rounded transition-colors flex items-start gap-3" onclick="handleHistoryCardClick(event, '${word.id}', ${index})"><div class="flex-1 min-w-0"><div class="flex justify-between items-center mb-1"><span class="text-sm font-bold text-gray-800 truncate pr-2"><i class="fa-solid fa-user text-gray-400 mr-1"></i> ${escHtml(h.updatedByName || '不明')}</span><div class="flex items-center gap-2 shrink-0"><input type="checkbox" name="diff-check" value="${index}" onchange="handleDiffCheck()" class="diff-checkbox hidden circle-check"><span class="text-xs text-gray-500">${formatDate(h.updatedAt)}</span></div></div><div class="text-sm text-gray-700 mb-1 break-words">${escHtml(h.summary)}</div><div class="text-xs text-gray-500 flex items-center">変更: ${added}${removed} ${!added && !removed ? '文字数の増減なし' : ''}</div></div></div>`;
+        }).join('');
+    }
+    const m = document.getElementById('history-modal');
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+};
+window.closeHistoryModal = () => {
+    document.getElementById('history-modal').classList.add('hidden');
+    document.getElementById('history-modal').classList.remove('flex');
+};
+
+// =====================
+// Edit & Save
+// =====================
+window.openEditView = (id = null) => {
+    if (!currentUser) { showLoginModal(); return; }
+    
+    document.getElementById('view-list').classList.add('hidden');
+    document.getElementById('view-detail').classList.add('hidden');
+    document.getElementById('view-edit').classList.remove('hidden');
+    document.getElementById('view-edit').classList.add('flex');
+    document.getElementById('header-back-btn').classList.remove('hidden');
+    
+    // プレビュー状態をリセット
+    isPreviewMode = false;
+    document.getElementById('editor-container').classList.remove('hidden');
+    document.getElementById('preview-container').classList.add('hidden');
+    document.getElementById('btn-preview').innerHTML = '<i class="fa-solid fa-eye"></i> 閲覧';
+    document.getElementById('edit-summary').value = '';
+
+    // URLをクエリパラメータに変更する（存在しないパスへのpushStateを避ける）
+    if (id) {
+        window.history.pushState({}, '', `?edit=${id}`);
+    } else {
+        window.history.pushState({}, '', `?new=true`);
+    }
+    
+    if (id) {
+        // 既存の編集
+        const word = dictionaryWords.find(w => w.id === id);
+        window.currentArticleType = word.articleType || 'standard';
+        window.setFormLabels(window.currentArticleType);
+        document.getElementById('edit-heading').textContent = '記事の編集';
+        document.getElementById('edit-title').value = word.title;
+        document.getElementById('edit-title').disabled = true;
+        document.getElementById('edit-yomi').value = word.yomi || '';
+        if(document.getElementById('edit-pos')) document.getElementById('edit-pos').value = word.pos || '';
+        if(document.getElementById('edit-base-word')) document.getElementById('edit-base-word').value = word.baseWord || '';
+        if(document.getElementById('edit-conjugation')) document.getElementById('edit-conjugation').value = word.conjugation || '';
+        document.getElementById('edit-content').innerHTML = word.content || '';
+        dicSelectedGenres = word.genres || [];
+        window.oldContentForDiff = word.content || '';
+    } else {
+        // 新規作成
+        window.currentArticleType = 'standard';
+        window.setFormLabels('standard');
+        document.getElementById('edit-heading').textContent = '記事の新規作成';
+        document.getElementById('edit-title').value = '';
+        document.getElementById('edit-title').disabled = false;
+        document.getElementById('edit-yomi').value = '';
+        if(document.getElementById('edit-pos')) document.getElementById('edit-pos').value = '';
+        if(document.getElementById('edit-base-word')) document.getElementById('edit-base-word').value = '';
+        if(document.getElementById('edit-conjugation')) document.getElementById('edit-conjugation').value = '';
+        document.getElementById('edit-content').innerHTML = '';
+        dicSelectedGenres = [];
+        window.oldContentForDiff = '';
+    }
+    populateGenreSelect();
+    renderDicGenreBadges();
+};
+
+window.cancelEdit = () => {
+    if (window.currentWordId) {
+        openDetailView(window.currentWordId);
+    } else {
+        showListView();
+    }
+};
+
+window.saveArticle = async () => {
+    if (!currentUser) return;
+    const title = document.getElementById('edit-title').value.trim();
+    const yomi = document.getElementById('edit-yomi').value.trim();
+    const pos = document.getElementById('edit-pos') ? document.getElementById('edit-pos').value.trim() : '';
+    const baseWord = document.getElementById('edit-base-word') ? document.getElementById('edit-base-word').value.trim() : '';
+    const conjugation = document.getElementById('edit-conjugation') ? document.getElementById('edit-conjugation').value.trim() : '';
+    const content = document.getElementById('edit-content').innerHTML.trim();
+    const summary = document.getElementById('edit-summary').value.trim();
+    
+    if (!title || !content || content === '<br>') {
+        showToast('用語名と本文は必須です', 'error');
+        return;
+    }
+    
+    if (!summary) {
+        showToast('編集内容の要約を入力してください', 'error');
+        return;
+    }
+    
+    const btn = document.getElementById('btn-save-article');
+    btn.disabled = true;
+    btn.textContent = '保存中...';
+    
+    const oldText = (window.oldContentForDiff || '').replace(/<[^>]*>/g, '');
+    const newText = content.replace(/<[^>]*>/g, '');
+    let start = 0;
+    while(start < oldText.length && start < newText.length && oldText[start] === newText[start]) start++;
+    let oldEnd = oldText.length - 1;
+    let newEnd = newText.length - 1;
+    while(oldEnd >= start && newEnd >= start && oldText[oldEnd] === newText[newEnd]) {
+        oldEnd--;
+        newEnd--;
+    }
+    const removedChars = Math.max(0, oldEnd - start + 1);
+    const addedChars = Math.max(0, newEnd - start + 1);
+    
+    let currentHistory = [];
+    if (window.currentWordId) {
+        const existingWord = dictionaryWords.find(w => w.id === window.currentWordId);
+        if (existingWord && existingWord.editHistory) currentHistory = existingWord.editHistory;
+    }
+    currentHistory.unshift({
+        summary: summary || (window.currentWordId ? '記事を更新' : '新規作成'),
+        addedChars,
+        removedChars,
+        updatedBy: currentUser.uid,
+        updatedByName: currentUser.displayName,
+        updatedAt: Timestamp.now(),
+        content: content
+    });
+    if (currentHistory.length > 30) currentHistory = currentHistory.slice(0, 30);
+
+    try {
+        if (window.currentWordId) {
+            // 更新
+            await updateDoc(doc(wordsRef, window.currentWordId), {
+                yomi,
+                pos,
+                baseWord,
+                conjugation,
+                content,
+                articleType: window.currentArticleType || 'standard',
+                genres: dicSelectedGenres,
+                editHistory: currentHistory,
+                updatedBy: currentUser.uid,
+                updatedByName: currentUser.displayName,
+                updatedAt: serverTimestamp()
+            });
+            showToast('記事を更新しました', 'success');
+            try {
+                const today = new Date().toISOString().slice(0, 10);
+                await setDoc(limitRef, { date: today, count: todayCount + 1, uid: currentUser.uid }, { merge: false });
+            } catch(e) {}
+            openDetailView(window.currentWordId);
+        } else {
+            // 重複チェック
+            const exists = dictionaryWords.find(w => w.title === title);
+            if (exists) {
+                showToast('その用語は既に存在します', 'error');
+                btn.disabled = false;
+                btn.textContent = '保存する';
+                return;
+            }
+            // 新規作成
+            const newDocRef = await addDoc(wordsRef, {
+                title,
+                yomi,
+                pos,
+                baseWord,
+                conjugation,
+                content,
+                articleType: window.currentArticleType || 'standard',
+                genres: dicSelectedGenres,
+                editHistory: currentHistory,
+                authorId: currentUser.uid,
+                authorName: currentUser.displayName,
+                updatedBy: currentUser.uid,
+                updatedByName: currentUser.displayName,
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp()
+            });
+            showToast('新しい記事を作成しました', 'success');
+            window.currentWordId = newDocRef.id;
+            try {
+                const today = new Date().toISOString().slice(0, 10);
+                await setDoc(limitRef, { date: today, count: todayCount + 1, uid: currentUser.uid }, { merge: false });
+            } catch(e) {}
+            // onSnapshotで自動的に画面遷移しないよう、ここでマニュアルに詳細画面へ
+            setTimeout(() => { openDetailView(newDocRef.id); }, 500);
+        }
+    } catch (e) {
+        showToast('保存に失敗しました: ' + e.message, 'error');
+        console.error(e);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = '保存する';
+    }
+};
+</script>
+</body>
+</html>

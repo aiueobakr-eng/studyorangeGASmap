@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+
+  <url>
+    <loc>https://skyseed-7ea9c.web.app/</loc>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <lastmod>2026-03-22</lastmod>
+  </url>
+
+  <url>
+    <loc>https://skyseed-7ea9c.web.app/help.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+
+  <url>
+    <loc>https://skyseed-7ea9c.web.app/?post=rNJ3pUk9JaP6sge8uNEY</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <lastmod>2026-02-16</lastmod>
+  </url>
+
+  <url>
+    <loc>https://skyseed-7ea9c.web.app/?post=04YpATJHo7MHeQj3GUP6</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2026-02-13</lastmod>
+  </url>
+
+  <url>
+    <loc>https://skyseed-7ea9c.web.app/?post=CFTa0bh3C92FczNfoII5</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2026-02-10</lastmod>
+  </url>
+
+</urlset>

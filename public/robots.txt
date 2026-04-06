@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://skyseed-7ea9c.web.app/sitemap.xml
