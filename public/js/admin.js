@@ -1,4 +1,3 @@
-cat > ~/skyseed/public/js/admin.js << 'EOF'
 // ============================================================
 // admin.js — 管理者機能ロジック
 // ============================================================
@@ -54,4 +53,3 @@ export async function executeModerationAction() {
     showToast("エラーが発生しました: " + e.message, "error");
   }
 }
-EOF
