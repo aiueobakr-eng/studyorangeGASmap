@@ -4,35 +4,51 @@ import { APP_ROOM_ID } from "./config.js";
 import { initAuth, selectGoogleLogin, logout, registerNewUser, setupUserStatusListener } from "./auth.js";
 import { openAdminModal, closeAdminModal, setDowntime, executeModerationAction } from "./admin.js";
 import { toggleNotifPanel, closeNotifPanel, setupNotificationListener } from "./notification.js";
-import { openPostForm, closePostForm, submitPost, togglePreviewMode, saveDraft, clearDraft, openPostSettings, closePostSettings } from "./post.js";
 import { openDetail, closeDetail } from "./detail.js";
+import { openAccountPage, closeAccountPage, changeUserNameFromAccount, saveAccountBio, toggleNameHistoryPublic, toggleBioPublic } from "./account.js";
 import { initTimelineListener, setStyleFilter, toggleSortMode, toggleSortOrder, renderTimeline, updateStyleFilterUI, updateFilterUI, saveFilterSettings, updateLikeUI } from "./timeline.js";
 import { getState, setState, loadPersistedFilters } from "./store.js";
 import { showToast } from "./ui.js";
 
-window.selectGoogleLogin = selectGoogleLogin;
-window.logout = logout;
-window.registerNewUser = registerNewUser;
-window.openAdminModal = openAdminModal;
-window.closeAdminModal = closeAdminModal;
-window.setDowntime = setDowntime;
-window.executeModerationAction = executeModerationAction;
-window.toggleNotifPanel = toggleNotifPanel;
-window.closeNotifPanel = closeNotifPanel;
-window.openPostForm = openPostForm;
-window.closePostForm = closePostForm;
-window.submitPost = submitPost;
-window.togglePreviewMode = togglePreviewMode;
-window.saveDraft = saveDraft;
-window.clearDraft = clearDraft;
-window.openPostSettings = openPostSettings;
-window.closePostSettings = closePostSettings;
-window.setStyleFilter = setStyleFilter;
-window.toggleSortMode = toggleSortMode;
-window.toggleSortOrder = toggleSortOrder;
-window.saveFilterSettings = saveFilterSettings;
-window.openDetail = openDetail;
-window.closeDetail = closeDetail;
+window.selectGoogleLogin      = selectGoogleLogin;
+window.logout                 = logout;
+window.registerNewUser        = registerNewUser;
+window.openAdminModal         = openAdminModal;
+window.closeAdminModal        = closeAdminModal;
+window.setDowntime            = setDowntime;
+window.executeModerationAction= executeModerationAction;
+window.toggleNotifPanel       = toggleNotifPanel;
+window.closeNotifPanel        = closeNotifPanel;
+// 投稿フォームは edit.html で管理
+window.openPostForm = (isEditMode = false, postId = null) => {
+  const { isGuestMode } = getState();
+  if (isGuestMode) {
+    document.getElementById("login-required-modal")?.classList.remove("hidden");
+    return;
+  }
+  const url = postId ? `edit.html?post=${postId}` : "edit.html";
+  window.location.href = url;
+};
+// 以下は edit.html 側で定義済みのため index.html では不要だが念のため空実装
+window.closePostForm    = () => {};
+window.submitPost       = () => {};
+window.togglePreviewMode= () => {};
+window.saveDraft        = () => {};
+window.clearDraft       = () => {};
+window.openPostSettings = () => {};
+window.closePostSettings= () => {};
+window.setStyleFilter         = setStyleFilter;
+window.toggleSortMode         = toggleSortMode;
+window.toggleSortOrder        = toggleSortOrder;
+window.saveFilterSettings     = saveFilterSettings;
+window.openDetail             = openDetail;
+window.closeDetail            = closeDetail;
+window.openAccountPage        = openAccountPage;
+window.closeAccountPage       = closeAccountPage;
+window.changeUserNameFromAccount = changeUserNameFromAccount;
+window.saveAccountBio         = saveAccountBio;
+window.toggleNameHistoryPublic = toggleNameHistoryPublic;
+window.toggleBioPublic        = toggleBioPublic;
 
 window.closeLoginRequired = () => {
   document.getElementById("login-required-modal")?.classList.add("hidden");
@@ -57,6 +73,27 @@ window.resetSearch = () => {
 
 loadPersistedFilters();
 updateStyleFilterUI();
+
+// ── URLに投稿IDがあるか初期チェック ──
+// リロード時に投稿詳細を即時表示し、タイムラインの初期読み込みを遅延させる
+const _initialPostId = new URLSearchParams(location.search).get("post");
+
+// タイムラインの初期化（遅延対応）
+let _timelineInited = false;
+function _ensureTimeline() {
+  if (_timelineInited) return;
+  _timelineInited = true;
+  initTimelineListener();
+}
+
+// 詳細を閉じたときにタイムラインが未初期化なら起動
+const _origCloseDetail = window.closeDetail;
+window.closeDetail = () => {
+  _origCloseDetail();
+  _ensureTimeline();
+};
+
+// ── イベント設定 ──
 
 document.getElementById("logout-btn")?.addEventListener("click", logout);
 
@@ -104,30 +141,40 @@ document.addEventListener("click", (e) => {
   }
 });
 
+// ── 認証初期化 ──
 initAuth({
   onLoggedIn: (user) => {
     setupUserStatusListener(user.uid);
     setupNotificationListener();
-    initTimelineListener();
     updateFilterUI();
-    const postId = new URLSearchParams(location.search).get("post");
-    if (postId) openDetail(postId);
+    if (_initialPostId) {
+      // 投稿URLに直接アクセス: 投稿だけ取得してタイムラインは後回し
+      openDetail(_initialPostId);
+      // バックグラウンドでタイムラインも準備（戻ったとき即表示できるよう）
+      setTimeout(_ensureTimeline, 2000);
+    } else {
+      _ensureTimeline();
+    }
   },
   onNeedsRegistration: () => {
     showToast("表示名を設定してください", "info");
   },
   onReady: () => {
-    initTimelineListener();
     updateFilterUI();
-    const postId = new URLSearchParams(location.search).get("post");
-    if (postId) openDetail(postId);
+    if (_initialPostId) {
+      openDetail(_initialPostId);
+      setTimeout(_ensureTimeline, 2000);
+    } else {
+      _ensureTimeline();
+    }
   },
   onGuest: () => {},
 });
 
+// ── いいね処理 ──
 async function handleLike(postId) {
   if (!postId) return;
-  const key = "liked_" + postId;
+  const key   = "liked_" + postId;
   const liked = localStorage.getItem(key) === "true";
   const newVal = !liked;
   localStorage.setItem(key, String(newVal));

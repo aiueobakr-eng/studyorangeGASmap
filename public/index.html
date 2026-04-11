@@ -29,35 +29,492 @@
   <script src="https://cdn.jsdelivr.net/npm/pdf-lib/dist/pdf-lib.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-  
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 
   <style>
-    body{font-family:'Noto Sans JP','Zen Maru Gothic',sans-serif;background-color:#fafafa;color:#111;padding-top:40px;overscroll-behavior-y:none}
-    .glass-panel{background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border:1px solid rgba(0,0,0,.06)}
-    .btn-primary{background:#e65c00;color:white;transition:all .2s}
-    .btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(230,92,0,.28)}
-    #timeline{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}
-    @media(min-width:600px){#timeline{grid-template-columns:repeat(3,minmax(0,1fr))}}
-    .so-card{background:#fff;border-radius:12px;border:1px solid #eaeaea;overflow:hidden;cursor:pointer;transition:all .18s}
-    .so-card:hover{box-shadow:0 4px 14px rgba(0,0,0,.08);transform:translateY(-1px)}
-    .so-like-dot{width:16px;height:16px;border-radius:50%;background:#e8e8e8}
-    .so-like-dot.liked{background:#e8204a}
-    .animate-fade-in{animation:fadeIn .3s ease-out}
-    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-    [contenteditable]:empty:before{content:attr(placeholder);color:#aaa;display:block}
+    /* ===== Base ===== */
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background: #f2f2f2;
+      color: #111;
+      padding-top: 40px;
+      overscroll-behavior-y: none;
+    }
+
+    /* ===== App Shell ===== */
+    #app-screen {
+      max-width: 640px;   /* スマホ */
+      width: 100%;
+      margin: 0 auto;
+      background: #f2f2f2;
+      min-height: 100vh;
+      position: relative;
+    }
+    @media (min-width: 700px) {
+      #app-screen { max-width: 100%; }
+    }
+    @media (min-width: 1200px) {
+      #app-screen { max-width: 1400px; }
+    }
+
+    /* ===== Top Bar ===== */
+    #top-bar {
+      background: #f97316; /* orange-500 */
+      height: 40px;
+    }
+
+    /* ===== Header ===== */
+    #main-header {
+      background: #fff;
+      border-bottom: 1px solid #e5e5e5;
+      padding: 12px 16px 10px;
+      position: sticky;
+      top: 40px;
+      z-index: 30;
+    }
+    @media (min-width: 700px) {
+      #main-header { padding: 14px 32px 12px; }
+    }
+    @media (min-width: 1200px) {
+      #main-header { padding: 16px 48px 14px; }
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .logo-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #c04800;
+      letter-spacing: -0.3px;
+    }
+    @media (min-width: 700px) { .logo-title { font-size: 1.1rem; } }
+
+    .logo-plus {
+      font-size: 0.45rem;
+      border: 1px solid #e8a060;
+      border-radius: 3px;
+      padding: 0 4px;
+      vertical-align: middle;
+      margin-left: 2px;
+    }
+
+    /* ===== Search ===== */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .search-wrap i {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #bbb;
+      font-size: 0.75rem;
+      pointer-events: none;
+    }
+
+    #search-input {
+      width: 100%;
+      padding: 9px 12px 9px 34px;
+      background: #f3f4f6;
+      border: none;
+      border-radius: 12px;
+      outline: none;
+      font-size: 0.85rem;
+      font-family: inherit;
+      color: #333;
+    }
+    @media (min-width: 700px) {
+      #search-input { font-size: 0.85rem; padding: 10px 12px 10px 36px; }
+    }
+
+    #search-input::placeholder { color: #aaa; }
+
+    /* ===== Filter Bar ===== */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .style-filter-group {
+      display: flex;
+      background: #f3f4f6;
+      border-radius: 12px;
+      padding: 4px;
+      flex: 1;
+      gap: 3px;
+    }
+
+    .style-filter-group button {
+      flex: 1;
+      padding: 6px 0;
+      border-radius: 9px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+      background: transparent;
+      color: #888;
+    }
+    /* .so-filter-btn.active はtimeline.jsが注入するCSSで管理 */
+
+
+    #sort-mode-btn {
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: #fff;
+      color: #f97316;
+      border: 1.5px solid #e5e7eb;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    @media (min-width: 700px) {
+      #sort-mode-btn { font-size: 0.75rem; padding: 7px 12px; }
+    }
+
+    /* ===== Timeline ===== */
+    #timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+    }
+
+    /* ===== Card ===== */
+    .so-card {
+      background: #fff;
+      border-radius: 14px;
+      border: 1px solid #eaeaea;
+      overflow: hidden;
+      cursor: pointer;
+      transition: box-shadow 0.18s, transform 0.18s;
+    }
+
+    .so-card:hover {
+      box-shadow: 0 4px 16px rgba(0,0,0,0.09);
+      transform: translateY(-1px);
+    }
+
+    .so-card:active {
+      transform: translateY(0);
+    }
+
+    /* Card body */
+    .so-card-body {
+      padding: 14px 16px 10px;
+    }
+
+    /* Badge row */
+    .so-meta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .so-mb-grade,
+    .so-mb-style {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    /* Style-specific badge colors */
+    .so-meta-badge .so-mb-style[data-style="discuss"] {
+      background: #ede9fe;
+      color: #6d28d9;
+    }
+
+    .so-mb-sep { display: none; } /* hide separator — badges are visually separate */
+
+    /* Grade color variants */
+    .so-mb-elem .so-mb-grade { background: #dcfce7; color: #166534; }
+    .so-mb-jun  .so-mb-grade { background: #fef9c3; color: #854d0e; }
+    .so-mb-high .so-mb-grade { background: #dbeafe; color: #1d4ed8; }
+    .so-mb-univ .so-mb-grade { background: #fce7f3; color: #9d174d; }
+
+    /* Type badge (PDF, 過去問, etc.) */
+    .so-type-badge {
+      display: inline-block;
+      font-size: 0.6rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 20px;
+      background: #f3f4f6;
+      color: #555;
+      margin-right: 4px;
+      margin-bottom: 6px;
+    }
+
+    /* Title */
+    .so-card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #111;
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+
+    /* Preview */
+    .so-card-preview {
+      font-size: 0.78rem;
+      color: #777;
+      line-height: 1.5;
+      margin-bottom: 4px;
+    }
+
+    /* Hashtag */
+    .hashtag {
+      display: inline-block;
+      font-size: 0.65rem;
+      color: #f97316;
+      background: #fff7ed;
+      border-radius: 20px;
+      padding: 2px 7px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    /* Divider */
+    .so-card-divider {
+      height: 1px;
+      background: #f0f0f0;
+      margin: 0 16px;
+    }
+
+    /* Card footer */
+    .so-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 16px;
+      gap: 8px;
+    }
+
+    .so-card-author {
+      font-size: 0.72rem;
+      color: #999;
+      font-weight: 500;
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Deviation */
+    .so-card-dev {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .so-dev-tri {
+      width: 0;
+      height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-bottom: 7px solid #aaa;
+    }
+
+    .so-dev-tri.amber { border-bottom-color: #f59e0b; }
+
+    .so-dev-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #aaa;
+    }
+
+    .so-dev-num.amber { color: #f59e0b; }
+
+    /* Like button */
+    .so-like-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 8px;
+      transition: background 0.15s;
+    }
+
+    .so-like-btn:hover { background: #f9fafb; }
+
+    .so-like-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #e0e0e0;
+      transition: background 0.15s;
+      flex-shrink: 0;
+    }
+
+    .so-like-dot.liked { background: #e8204a; }
+
+    .so-like-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #bbb;
+    }
+
+    .so-like-num.liked { color: #e8204a; }
+
+    /* ===== Empty state ===== */
+    .empty-state {
+      text-align: center;
+      padding: 48px 0;
+      color: #bbb;
+      font-size: 0.85rem;
+    }
+
+    /* ===== Detail view ===== */
+    #detail-view {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: #fff;
+      overflow-y: auto;
+      top: 40px;
+    }
+
+    /* ===== FAB ===== */
+    #fab-btn {
+      position: fixed;
+      bottom: 24px;
+      right: max(calc(50vw - 308px), 24px);
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #f97316;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      box-shadow: 0 4px 16px rgba(249,115,22,0.4);
+      z-index: 40;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    #fab-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(249,115,22,0.45);
+    }
+
+    /* ===== Modals ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0,0,0,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 20px;
+      padding: 32px 24px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+    }
+
+    /* ===== Notification panel ===== */
+    #notif-panel {
+      position: fixed;
+      right: 8px;
+      top: 48px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+      border: 1px solid #f0f0f0;
+      z-index: 200;
+      width: 280px;
+      overflow: hidden;
+    }
+
+    /* ===== User dropdown ===== */
+    #user-dropdown {
+      position: absolute;
+      right: 16px;
+      top: 48px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+      border: 1px solid #f0f0f0;
+      z-index: 80;
+      width: 200px;
+      overflow: hidden;
+    }
+
+    /* ===== Animate ===== */
+    .animate-fade-in { animation: fadeIn 0.25s ease-out; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== Post form ===== */
+    #post-form-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ===== Utilities ===== */
+    .hidden { display: none !important; }
+    [contenteditable]:empty:before { content: attr(placeholder); color: #aaa; display: block; }
   </style>
 </head>
 
-<body class="min-h-screen flex flex-col">
+<body>
 
-<div id="top-bar" class="fixed top-0 left-0 right-0 h-10 bg-orange-500 z-[50] flex items-center justify-end px-4 shadow-sm no-print">
-  <button id="notif-bell-btn" onclick="toggleNotifPanel(event)" class="bg-white text-orange-600 w-8 h-8 rounded-full shadow flex items-center justify-center mr-2 relative" title="通知">
-    <i class="fa-regular fa-bell text-sm text-gray-400"></i>
-    <span id="notif-unread-dot" class="hidden absolute top-0.5 right-0.5 w-2 h-2 bg-green-500 rounded-full border border-white"></span>
+<!-- ===== Top bar ===== -->
+<div id="top-bar" class="fixed top-0 left-0 right-0 h-10 z-50 flex items-center justify-end px-4 shadow-sm no-print">
+  <button id="notif-bell-btn" onclick="toggleNotifPanel(event)"
+    class="bg-white text-orange-600 hover:bg-orange-50 w-8 h-8 rounded-full shadow flex items-center justify-center mr-2 relative transition-colors no-print"
+    title="通知">
+    <i id="notif-bell-icon" class="fa-regular fa-bell text-sm text-gray-400"></i>
+    <span id="notif-bell-dot"    class="hidden absolute top-0.5 right-0.5 w-2 h-2 bg-green-500 rounded-full border border-white"></span>
+    <span id="notif-unread-dot"  class="hidden absolute top-0.5 right-0.5 w-2 h-2 bg-green-500 rounded-full border border-white"></span>
   </button>
 
-  <div id="notif-panel" class="hidden fixed right-2 top-12 bg-white rounded-2xl shadow-xl border border-gray-100 z-[200] w-72 overflow-hidden animate-fade-in no-print">
+  <div id="notif-panel" class="hidden animate-fade-in no-print">
     <div class="px-4 py-3 border-b border-gray-100 flex justify-between items-center">
       <span class="font-bold text-sm">通知</span>
       <button onclick="closeNotifPanel()" class="text-gray-400"><i class="fa-solid fa-xmark"></i></button>
@@ -65,55 +522,70 @@
     <div id="notif-list" class="max-h-64 overflow-y-auto p-4 text-center text-gray-400 text-xs">通知はありません</div>
   </div>
 
-  <a href="https://forms.gle/x4N834nrduxHzkjt9" target="_blank" class="bg-white text-orange-600 px-3 py-1 rounded-full text-xs font-bold mr-2">問い合わせ</a>
-  <a href="https://square.link/u/Ynmr3HGj" target="_blank" class="bg-white text-orange-600 px-3 py-1 rounded-full text-xs font-bold">応援する</a>
+  <a href="https://forms.gle/x4N834nrduxHzkjt9" target="_blank"
+    class="bg-white text-orange-600 px-3 py-1 rounded-full text-xs font-bold mr-2">問い合わせ</a>
+  <a href="https://square.link/u/Ynmr3HGj" target="_blank"
+    class="bg-white text-orange-600 px-3 py-1 rounded-full text-xs font-bold">応援する</a>
 </div>
 
-<div id="app-screen" class="flex-1 flex flex-col max-w-3xl w-full mx-auto relative bg-white min-h-screen shadow-2xl">
+<!-- ===== App shell ===== -->
+<div id="app-screen">
 
-  <header id="main-header" class="sticky top-10 z-30 bg-white border-b border-gray-100 px-4 py-3 shadow-sm no-print">
-    <div class="flex justify-between items-center mb-3">
-      <div class="flex items-center gap-2 cursor-pointer" onclick="resetSearch()">
+  <!-- Header -->
+  <header id="main-header" class="no-print">
+    <div class="header-top">
+      <div class="logo-wrap" onclick="resetSearch()">
         <img src="icon.png" alt="icon" class="w-7 h-7 rounded-full">
-        <h1 style="font-size:1rem;font-weight:700;color:#c04800;">StudyOrange <span style="font-size:0.5rem;border:1px solid #e8a060;border-radius:3px;padding:0 4px;">Plus</span></h1>
+        <span class="logo-title">StudyOrange <span class="logo-plus">Plus</span></span>
       </div>
-      <div class="flex items-center gap-3">
-        <span id="current-user-name" onclick="handleUserNameClick()" class="text-xs font-bold text-gray-700 bg-gray-100 px-3 py-1.5 rounded-full cursor-pointer">ゲスト</span>
-        
-        <div id="user-dropdown" class="hidden absolute right-4 top-12 bg-white rounded-2xl shadow-xl border border-gray-100 z-[80] w-52 overflow-hidden animate-fade-in">
+      <div style="position:relative;">
+        <span id="current-user-name" onclick="handleUserNameClick()"
+          class="text-xs font-bold text-gray-700 bg-gray-100 px-3 py-1.5 rounded-full cursor-pointer">ゲスト</span>
+        <div id="user-dropdown" class="hidden animate-fade-in">
           <div class="py-1">
-            <button onclick="document.getElementById('logout-btn').click(); closeUserDropdown();" class="w-full px-4 py-3 text-sm font-bold text-red-500 hover:bg-red-50 text-left">ログアウト</button>
+            <button onclick="openAccountPage(); closeUserDropdown();"
+              class="w-full px-4 py-3 text-sm font-bold text-gray-700 hover:bg-orange-50 transition-colors text-left">アカウント管理</button>
+            <div class="border-t border-gray-100 my-1"></div>
+            <button onclick="toggleNotification(); closeUserDropdown();" id="dd-notif-btn"
+              class="w-full px-4 py-3 text-sm font-bold text-gray-700 hover:bg-orange-50 transition-colors text-left flex items-center justify-between">
+              <span>通知設定</span>
+              <span id="dd-notif-status" class="text-xs font-normal text-gray-400">非対応</span>
+            </button>
+            <div class="border-t border-gray-100 my-1"></div>
+            <button onclick="document.getElementById('logout-btn').click(); closeUserDropdown();"
+              class="w-full px-4 py-3 text-sm font-bold text-red-500 hover:bg-red-50 transition-colors text-left">ログアウト</button>
           </div>
         </div>
-
-        <button id="admin-gear-btn" onclick="openAdminModal()" class="text-gray-400 hidden"><i class="fa-solid fa-gear"></i></button>
-        <button id="logout-btn" class="hidden"></button>
-      </div>
-    </div>
-
-    <div class="flex flex-col gap-2">
-      <div class="relative">
-        <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#bbb;font-size:.75rem;"></i>
-        <input type="text" id="search-input" placeholder="何を調べますか？" autocomplete="off" class="w-full p-2 pl-9 bg-gray-100 rounded-xl outline-none text-sm">
-      </div>
-      <div class="flex gap-2">
-        <div class="flex bg-gray-100 p-1 rounded-xl flex-1">
-          <button onclick="setStyleFilter('all')"     id="style-filter-all"     class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-white text-orange-600 shadow-sm">すべて</button>
-          <button onclick="setStyleFilter('note')"    id="style-filter-note"    class="flex-1 py-1.5 rounded-lg text-xs font-bold text-gray-500">解説</button>
-          <button onclick="setStyleFilter('discuss')" id="style-filter-discuss" class="flex-1 py-1.5 rounded-lg text-xs font-bold text-gray-500">議論</button>
-        </div>
-        <button onclick="toggleSortMode()" id="sort-mode-btn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-orange-600 shadow-sm border border-gray-200">
-          <i class="fa-solid fa-clock"></i> 新着
+        <button id="admin-gear-btn" onclick="openAdminModal()" class="text-gray-400 hidden ml-2">
+          <i class="fa-solid fa-gear"></i>
         </button>
       </div>
     </div>
+
+    <div class="search-wrap">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="search-input" placeholder="何を調べますか？" autocomplete="off">
+    </div>
+
+    <div class="filter-bar">
+      <div class="style-filter-group">
+        <button onclick="setStyleFilter('all')"     id="style-filter-all"     class="active-filter">すべて</button>
+        <button onclick="setStyleFilter('note')"    id="style-filter-note">解説</button>
+        <button onclick="setStyleFilter('discuss')" id="style-filter-discuss">議論</button>
+      </div>
+      <button onclick="toggleSortMode()" id="sort-mode-btn">
+        <i class="fa-solid fa-clock"></i> 新着
+      </button>
+    </div>
   </header>
 
-  <div id="timeline-view" class="flex-1 bg-white pb-24">
+  <!-- Timeline -->
+  <div id="timeline-view" class="pb-24" style="padding-bottom:96px;">
     <div id="timeline"></div>
   </div>
 
-  <div id="detail-view" class="fixed inset-0 z-40 bg-white overflow-y-auto hidden flex flex-col top-10">
+  <!-- Detail view -->
+  <div id="detail-view" class="hidden flex flex-col">
     <div class="sticky top-0 bg-white border-b p-4 flex items-center gap-3 z-50">
       <button onclick="closeDetail()" class="text-gray-500"><i class="fa-solid fa-arrow-left"></i></button>
       <span class="font-bold">投稿詳細</span>
@@ -121,41 +593,107 @@
     <div id="detail-content" class="p-4 max-w-3xl mx-auto w-full"></div>
   </div>
 
-  <button id="fab-btn" onclick="openPostForm()" class="fixed bottom-6 right-6 btn-primary w-14 h-14 rounded-full shadow-xl flex items-center justify-center text-2xl z-40 transition-transform">
-    <i class="fa-solid fa-pen-nib"></i>
-  </button>
-</div>
+</div><!-- /app-screen -->
 
-<div id="post-form-screen" class="fixed inset-0 z-50 bg-white flex flex-col hidden">
-  <div class="flex justify-between items-center p-3 border-b">
-    <button onclick="closePostForm()" class="text-gray-500"><i class="fa-solid fa-arrow-left"></i></button>
-    <div class="flex gap-2">
-      <button onclick="togglePreviewMode()" class="px-3 py-1.5 bg-gray-100 rounded-full text-xs font-bold">プレビュー</button>
-      <button onclick="submitPost()" id="submit-btn" class="bg-orange-500 text-white px-4 py-1.5 rounded-full font-bold text-sm">公開する</button>
-    </div>
-  </div>
-  <div class="flex-1 p-5 overflow-y-auto">
-    <input type="text" id="problem-text" placeholder="タイトルを入力" class="w-full text-2xl font-bold border-0 outline-none mb-4">
-    <div id="explanation-text" contenteditable="true" class="w-full outline-none min-h-[300px]" placeholder="内容を入力..."></div>
-  </div>
-</div>
+<!-- ===== FAB ===== -->
+<button id="fab-btn" onclick="openPostForm()">
+  <i class="fa-solid fa-pen-nib"></i>
+</button>
 
-<div id="login-required-modal" class="fixed inset-0 z-[100] bg-black/50 hidden flex items-center justify-center p-4">
-  <div class="bg-white w-full max-w-sm rounded-2xl p-8 text-center">
+<!-- 投稿フォームは edit.html で管理（FABクリックでリダイレクト）-->
+
+
+
+<!-- ===== Login modal ===== -->
+<div id="login-required-modal" class="hidden modal-overlay">
+  <div class="modal-box">
     <h3 class="font-bold text-lg mb-4">ログインが必要です</h3>
-    <button onclick="selectGoogleLogin()" class="w-full btn-primary font-bold py-3 rounded-xl shadow mb-2">Googleでログイン</button>
+    <button onclick="selectGoogleLogin()"
+      class="w-full bg-orange-500 text-white font-bold py-3 rounded-xl shadow mb-2">Googleでログイン</button>
     <button onclick="closeLoginRequired()" class="text-gray-400 text-sm">キャンセル</button>
   </div>
 </div>
 
-<div id="admin-modal" class="fixed inset-0 z-[100] bg-black/50 hidden flex items-center justify-center p-4">
-  <div class="bg-white w-full max-w-md rounded-2xl p-6">
+<!-- ===== Admin modal ===== -->
+<div id="admin-modal" class="hidden modal-overlay">
+  <div class="modal-box">
     <h3 class="font-bold mb-4">管理者パネル</h3>
     <button onclick="closeAdminModal()" class="w-full p-2 bg-gray-100 rounded">閉じる</button>
   </div>
 </div>
 
+<button id="logout-btn" class="hidden"></button>
+
 <script type="module" src="js/main.js"></script>
+
+<!-- フィルターボタンはtimeline.jsの_patchFilterButtons()で管理 -->
+
+
+<!-- ===== アカウント管理ページ ===== -->
+<div id="account-page" class="fixed inset-0 z-[60] bg-white hidden flex-col top-10 overflow-y-auto no-print animate-fade-in">
+  <div class="sticky top-0 bg-white/95 backdrop-blur border-b border-gray-100 p-4 flex items-center gap-3 shadow-sm">
+    <button onclick="closeAccountPage()" class="text-gray-500 hover:text-orange-600 p-2 rounded-full hover:bg-orange-50 transition-colors">
+      <i class="fa-solid fa-arrow-left text-lg"></i>
+    </button>
+    <span class="font-bold text-gray-800">アカウント管理</span>
+  </div>
+  <div class="p-5 max-w-xl mx-auto w-full space-y-6 pb-20">
+
+    <!-- 名前変更 -->
+    <div class="bg-white border border-orange-100 rounded-2xl p-5 shadow-sm">
+      <h3 class="font-bold text-gray-700 mb-1">名前を変更</h3>
+      <p id="account-name-warning" class="text-xs text-gray-400 mb-3">月に1回まで変更できます。</p>
+      <div class="flex flex-col gap-2">
+        <input type="text" id="account-name-input" maxlength="12"
+          placeholder="新しい名前（12文字以内）"
+          class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-orange-300 outline-none">
+        <button onclick="changeUserNameFromAccount()"
+          class="w-full px-4 py-2 bg-orange-500 text-white rounded-xl text-sm font-bold hover:bg-orange-600 shadow-sm">
+          変更する
+        </button>
+      </div>
+    </div>
+
+    <!-- 名前変更履歴 -->
+    <div class="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-bold text-gray-700">名前変更履歴</h3>
+        <label class="so-sw">
+          <input type="checkbox" id="name-history-toggle" onchange="toggleNameHistoryPublic()">
+          <span class="so-sw-track"></span>
+        </label>
+      </div>
+      <p class="text-xs text-gray-400 mb-2">他人に公開</p>
+      <div id="account-name-history" class="space-y-1 text-xs text-gray-500"></div>
+    </div>
+
+    <!-- 自己紹介 -->
+    <div class="bg-white border border-orange-100 rounded-2xl p-5 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-bold text-gray-700">
+          自己紹介 <span class="text-xs text-gray-400 font-normal">（300文字まで）</span>
+        </h3>
+        <label class="so-sw">
+          <input type="checkbox" id="bio-public-toggle" onchange="toggleBioPublic()" checked>
+          <span class="so-sw-track"></span>
+        </label>
+      </div>
+      <p class="text-xs text-gray-400 mb-2">投稿末尾に表示</p>
+      <textarea id="account-bio-input" maxlength="300" rows="4"
+        class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-orange-300 outline-none resize-none"
+        placeholder="自分のこと、得意な科目などを書いてみましょう！"
+        oninput="document.getElementById('account-bio-counter').textContent=this.value.length+' / 300'"></textarea>
+      <div class="flex justify-between items-center mt-2">
+        <span id="account-bio-counter" class="text-xs text-gray-400">0 / 300</span>
+        <button onclick="saveAccountBio()"
+          class="px-4 py-2 bg-orange-500 text-white rounded-xl text-sm font-bold hover:bg-orange-600 shadow-sm">
+          保存
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
 
 </body>
 </html>
