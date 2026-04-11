@@ -1,11 +1,9 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
+<html lang="ja"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Studytips - 学習百科事典</title>
     <link rel="icon" type="image/png" href="icon.png">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://apis.google.com/_/scs/abc-static/_/js/k=gapi.lb.ja.A4Ze2Y8m5G4.O/m=gapi_iframes/rt=j/sv=1/d=1/ed=1/rs=AHpOoo8ZjPyJRIxPCplLO3OtmhPIFiNdGA/cb=gapi.loaded_0?le=scs" async=""></script><script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://www.google.com/recaptcha/api.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jsdiff/5.1.0/diff.min.js"></script>
@@ -27,14 +25,20 @@
         }
         
         /* 百科事典風のデザイン設定 */
-        .dic-header { border-bottom: 1px solid var(--border-color); padding-bottom: 16px; margin-bottom: 24px; }
+        .dic-header { padding-bottom: 16px; margin-bottom: 24px; }
         .dic-yomi { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 4px; }
         .dic-title { font-size: 2rem; font-weight: bold; color: var(--text-main); margin: 0; line-height: 1.3; }
         .dic-meta { font-size: 0.8rem; color: var(--text-muted); display: flex; gap: 16px; margin-top: 12px; }
         
         .dic-content { line-height: 1.8; font-size: 1rem; color: #333; }
-        /* 見出し（h1, h2）はシンプルな下線 */
-        .dic-content h1, .dic-content h2 { border-bottom: 2px solid var(--border-color); padding-bottom: 6px; font-size: 1.4rem; font-weight: bold; margin: 32px 0 16px; }
+        /* H1をWiki風の開閉見出しにする */
+        .dic-content h1 { border-bottom: 2px solid var(--border-color); padding-bottom: 6px; font-size: 1.5rem; font-weight: bold; margin: 32px 0 16px; cursor: pointer; display: flex; align-items: center; }
+        /* スマホ版のみタイトルの左に三角を表示 */
+        @media (max-width: 767px) {
+            .dic-content h1::before { content: '\f0da'; font-family: 'Font Awesome 6 Free'; font-weight: 900; margin-right: 10px; font-size: 0.8rem; color: var(--text-muted); }
+            .dic-content h1.open::before { transform: rotate(90deg); }
+        }
+        .dic-content h2 { border-bottom: 1px solid var(--border-color); padding-bottom: 6px; font-size: 1.25rem; font-weight: bold; margin: 24px 0 12px; }
         .dic-content b { font-weight: bold; }
 
         /* 英単語モード (weblio / 英辞郎 風デザイン) */
@@ -118,6 +122,10 @@
             background-color: #F97316;
             border-color: #F97316;
         }
+        /* 検索サジェストのスタイル */
+        .suggestion-item { padding: 10px 16px; cursor: pointer; border-bottom: 1px solid #f3f4f6; font-size: 0.9rem; transition: background 0.2s; color: #374151; }
+        .suggestion-item:last-child { border-bottom: none; }
+        .suggestion-item:hover { background-color: #f9fafb; color: var(--primary); }
         .circle-check:checked::after {
             content: '';
             position: absolute;
@@ -130,48 +138,46 @@
             border-radius: 50%;
         }
     </style>
-</head>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.left-0{left:0px}.left-4{left:1rem}.right-0{right:0px}.right-4{right:1rem}.top-0{top:0px}.top-14{top:3.5rem}.top-full{top:100%}.z-\[100\]{z-index:100}.z-\[110\]{z-index:110}.z-\[120\]{z-index:120}.z-\[150\]{z-index:150}.z-\[40\]{z-index:40}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.ml-auto{margin-left:auto}.mr-2{margin-right:0.5rem}.mt-2{margin-top:0.5rem}.mt-3{margin-top:0.75rem}.mt-4{margin-top:1rem}.mt-8{margin-top:2rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.hidden{display:none}.h-16{height:4rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-\[30px\]{height:30px}.h-\[38px\]{height:38px}.h-full{height:100%}.max-h-\[80vh\]{max-height:80vh}.max-h-\[90vh\]{max-height:90vh}.min-h-\[28px\]{min-height:28px}.min-h-\[400px\]{min-height:400px}.min-h-screen{min-height:100vh}.w-16{width:4rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-full{width:100%}.max-w-5xl{max-width:64rem}.max-w-\[100px\]{max-width:100px}.max-w-lg{max-width:32rem}.max-w-sm{max-width:24rem}.max-w-xs{max-width:20rem}.flex-1{flex:1 1 0%}.flex-none{flex:none}.shrink-0{flex-shrink:0}.cursor-not-allowed{cursor:not-allowed}.cursor-pointer{cursor:pointer}.list-disc{list-style-type:disc}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.space-y-0 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0px * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0px * var(--tw-space-y-reverse))}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.whitespace-pre-wrap{white-space:pre-wrap}.break-all{word-break:break-all}.rounded{border-radius:0.25rem}.rounded-full{border-radius:9999px}.rounded-b-md{border-bottom-right-radius:0.375rem;border-bottom-left-radius:0.375rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-r{border-right-width:1px}.border-gray-200{--tw-border-opacity:1;border-color:rgb(229 231 235 / var(--tw-border-opacity, 1))}.border-gray-300{--tw-border-opacity:1;border-color:rgb(209 213 219 / var(--tw-border-opacity, 1))}.border-gray-400{--tw-border-opacity:1;border-color:rgb(156 163 175 / var(--tw-border-opacity, 1))}.border-gray-800{--tw-border-opacity:1;border-color:rgb(31 41 55 / var(--tw-border-opacity, 1))}.border-pink-200{--tw-border-opacity:1;border-color:rgb(251 207 232 / var(--tw-border-opacity, 1))}.border-yellow-200{--tw-border-opacity:1;border-color:rgb(254 240 138 / var(--tw-border-opacity, 1))}.bg-\[\#2563EB\]{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.bg-\[\#333333\]{--tw-bg-opacity:1;background-color:rgb(51 51 51 / var(--tw-bg-opacity, 1))}.bg-\[\#DC2626\]{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}.bg-black\/50{background-color:rgb(0 0 0 / 0.5)}.bg-gray-100{--tw-bg-opacity:1;background-color:rgb(243 244 246 / var(--tw-bg-opacity, 1))}.bg-gray-200{--tw-bg-opacity:1;background-color:rgb(229 231 235 / var(--tw-bg-opacity, 1))}.bg-gray-50{--tw-bg-opacity:1;background-color:rgb(249 250 251 / var(--tw-bg-opacity, 1))}.bg-orange-50{--tw-bg-opacity:1;background-color:rgb(255 247 237 / var(--tw-bg-opacity, 1))}.bg-orange-500{--tw-bg-opacity:1;background-color:rgb(249 115 22 / var(--tw-bg-opacity, 1))}.bg-pink-100{--tw-bg-opacity:1;background-color:rgb(252 231 243 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-yellow-100{--tw-bg-opacity:1;background-color:rgb(254 249 195 / var(--tw-bg-opacity, 1))}.p-1\.5{padding:0.375rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.px-0{padding-left:0px;padding-right:0px}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-1{padding-bottom:0.25rem}.pb-10{padding-bottom:2.5rem}.pb-2{padding-bottom:0.5rem}.pb-3{padding-bottom:0.75rem}.pb-4{padding-bottom:1rem}.pl-5{padding-left:1.25rem}.pr-2{padding-right:0.5rem}.pt-3{padding-top:0.75rem}.text-center{text-align:center}.font-sans{font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-normal{font-weight:400}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.text-blue-600{--tw-text-opacity:1;color:rgb(37 99 235 / var(--tw-text-opacity, 1))}.text-gray-400{--tw-text-opacity:1;color:rgb(156 163 175 / var(--tw-text-opacity, 1))}.text-gray-500{--tw-text-opacity:1;color:rgb(107 114 128 / var(--tw-text-opacity, 1))}.text-gray-600{--tw-text-opacity:1;color:rgb(75 85 99 / var(--tw-text-opacity, 1))}.text-gray-700{--tw-text-opacity:1;color:rgb(55 65 81 / var(--tw-text-opacity, 1))}.text-gray-800{--tw-text-opacity:1;color:rgb(31 41 55 / var(--tw-text-opacity, 1))}.text-gray-900{--tw-text-opacity:1;color:rgb(17 24 39 / var(--tw-text-opacity, 1))}.text-orange-500{--tw-text-opacity:1;color:rgb(249 115 22 / var(--tw-text-opacity, 1))}.text-pink-600{--tw-text-opacity:1;color:rgb(219 39 119 / var(--tw-text-opacity, 1))}.text-purple-600{--tw-text-opacity:1;color:rgb(147 51 234 / var(--tw-text-opacity, 1))}.text-red-500{--tw-text-opacity:1;color:rgb(239 68 68 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-yellow-600{--tw-text-opacity:1;color:rgb(202 138 4 / var(--tw-text-opacity, 1))}.opacity-50{opacity:0.5}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.outline-none{outline:2px solid transparent;outline-offset:2px}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.focus-within\:border-orange-600:focus-within{--tw-border-opacity:1;border-color:rgb(234 88 12 / var(--tw-border-opacity, 1))}.focus-within\:ring-1:focus-within{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus-within\:ring-orange-600:focus-within{--tw-ring-opacity:1;--tw-ring-color:rgb(234 88 12 / var(--tw-ring-opacity, 1))}.hover\:bg-gray-100:hover{--tw-bg-opacity:1;background-color:rgb(243 244 246 / var(--tw-bg-opacity, 1))}.hover\:bg-gray-200:hover{--tw-bg-opacity:1;background-color:rgb(229 231 235 / var(--tw-bg-opacity, 1))}.hover\:bg-gray-300:hover{--tw-bg-opacity:1;background-color:rgb(209 213 219 / var(--tw-bg-opacity, 1))}.hover\:bg-orange-600:hover{--tw-bg-opacity:1;background-color:rgb(234 88 12 / var(--tw-bg-opacity, 1))}.hover\:bg-pink-200:hover{--tw-bg-opacity:1;background-color:rgb(251 207 232 / var(--tw-bg-opacity, 1))}.hover\:bg-yellow-200:hover{--tw-bg-opacity:1;background-color:rgb(254 240 138 / var(--tw-bg-opacity, 1))}.hover\:text-gray-800:hover{--tw-text-opacity:1;color:rgb(31 41 55 / var(--tw-text-opacity, 1))}.hover\:text-orange-700:hover{--tw-text-opacity:1;color:rgb(194 65 12 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:border-orange-500:focus{--tw-border-opacity:1;border-color:rgb(249 115 22 / var(--tw-border-opacity, 1))}.focus\:ring-1:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-orange-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(249 115 22 / var(--tw-ring-opacity, 1))}@media (min-width: 640px){.sm\:block{display:block}.sm\:flex{display:flex}.sm\:hidden{display:none}}@media (min-width: 768px){.md\:flex-row{flex-direction:row}.md\:p-6{padding:1.5rem}.md\:py-10{padding-top:2.5rem;padding-bottom:2.5rem}.md\:py-8{padding-top:2rem;padding-bottom:2rem}}</style><script src="https://www.google.com/recaptcha/api.js"></script><script src="https://apis.google.com/js/api.js?onload=__iframefcb405833" type="text/javascript" charset="UTF-8" gapi_processed="true"></script></head>
 <body class="min-h-screen flex flex-col">
 
-    <!-- ヘッダー -->
-    <header class="bg-white border-b border-gray-200 sticky top-0 z-30 shadow-sm">
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-[40] shadow-sm">
         <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3 shrink-0">
                 <button id="header-back-btn" onclick="showListView()" class="hidden text-gray-500 hover:text-orange-700" title="辞書ホームへ戻る"><i class="fa-solid fa-arrow-left text-lg"></i></button>
                 <h1 class="font-bold text-xl cursor-pointer tracking-tight whitespace-nowrap" onclick="showListView()" style="color: var(--primary);">Studytips</h1>
             </div>
             
-            <!-- PC用検索バー（新規記事作成の横） -->
-            <div class="flex-1 max-w-sm hidden sm:block ml-auto">
+            <div class="flex-1 max-w-sm hidden sm:block ml-auto relative">
                 <div class="search-box">
                     <input type="text" id="header-search-input" placeholder="辞書を検索..." class="py-1.5 px-3 text-sm" oninput="filterWords(this.value);">
                     <button class="py-1.5 px-4 text-sm" onclick="filterWords(document.getElementById('header-search-input').value)"><i class="fa-solid fa-magnifying-glass"></i></button>
                 </div>
+                <div id="pc-suggestions" class="absolute left-0 right-0 top-full bg-white border border-gray-200 shadow-xl rounded-b-md z-[100] hidden overflow-hidden"></div>
             </div>
 
             <div class="flex items-center gap-3 shrink-0">
                 <button onclick="openEditView()" class="btn-primary text-sm shadow-sm hidden sm:flex"><i class="fa-solid fa-pen"></i> 新規記事作成</button>
                 <button onclick="openEditView()" class="btn-primary text-sm shadow-sm sm:hidden"><i class="fa-solid fa-pen"></i></button>
-                <button id="header-login-btn" onclick="showLoginModal()" class="text-sm font-bold text-gray-600 hover:text-orange-700 whitespace-nowrap">ログイン</button>
-                <div id="header-user-info" class="hidden flex items-center gap-2">
-                    <span id="header-user-name" class="text-sm font-bold text-gray-700 whitespace-nowrap truncate max-w-[100px]"></span>
+                <button id="header-login-btn" onclick="showLoginModal()" class="text-sm font-bold text-gray-600 hover:text-orange-700 whitespace-nowrap hidden">ログイン</button>
+                <div id="header-user-info" class="flex items-center gap-2">
+                    <span id="header-user-name" class="text-sm font-bold text-gray-700 whitespace-nowrap truncate max-w-[100px]">読み込み中...</span>
                     <button onclick="signOutUser()" class="text-xs text-red-500 hover:underline whitespace-nowrap"><i class="fa-solid fa-right-from-bracket"></i></button>
                 </div>
             </div>
         </div>
-        <!-- モバイル用検索バー -->
-        <div class="sm:hidden px-4 pb-3">
+        <div class="sm:hidden px-4 pb-3 relative">
             <div class="search-box">
                 <input type="text" id="mobile-search-input" placeholder="辞書を検索..." class="py-1.5 px-3 text-sm" oninput="filterWords(this.value);">
                 <button class="py-1.5 px-4 text-sm" onclick="filterWords(document.getElementById('mobile-search-input').value)"><i class="fa-solid fa-magnifying-glass"></i></button>
             </div>
+            <div id="mobile-suggestions" class="absolute left-4 right-4 top-full bg-white border border-gray-200 shadow-xl rounded-b-md z-[100] hidden overflow-hidden" style="margin-top:-12px;"></div>
         </div>
     </header>
 
-    <main class="w-full max-w-5xl mx-auto p-4 md:p-6 flex flex-col min-h-screen relative">
+    <main class="w-full max-w-none mx-auto p-4 md:p-6 flex flex-col min-h-screen relative">
         
-        <!-- ★ 一覧・検索画面 -->
-        <div id="view-list" class="block animate-fade-in bg-white p-6 md:p-8 border border-gray-200 shadow-sm rounded-sm">
+        <div id="view-list" class="block animate-fade-in bg-white px-0 py-6 md:py-8">
             <div class="text-center mb-8">
                 <h2 class="text-2xl font-bold mb-2 text-gray-800">学習百科事典 Studytips</h2>
                 <p class="text-sm text-gray-500">皆で作る学習・勉強用語の辞典サイトです。</p>
@@ -181,13 +187,10 @@
                 <h2 class="font-bold text-lg text-gray-800">最近更新された記事</h2>
             </div>
             
-            <div id="word-list" class="space-y-0">
-                <div class="text-center py-10 text-gray-400 text-sm">読み込み中...</div>
-            </div>
+            <div id="word-list" class="space-y-0"></div>
         </div>
 
-        <!-- ★ 記事詳細画面 -->
-        <div id="view-detail" class="hidden animate-fade-in bg-white p-6 md:p-10 border border-gray-200 shadow-sm min-h-screen rounded-sm">
+        <div id="view-detail" class="hidden animate-fade-in bg-white px-0 py-6 md:py-10 min-h-screen">
             <div class="dic-header">
                 <div class="flex justify-between items-start gap-4">
                     <div class="flex-1">
@@ -212,12 +215,10 @@
             </div>
             
             <div id="detail-content" class="dic-content mt-8 pb-10">
-                <!-- 記事本文がここにレンダリングされます -->
-            </div>
+                </div>
         </div>
 
-        <!-- ★ 記事編集・作成画面 -->
-        <div id="view-edit" class="hidden flex-col h-full animate-fade-in bg-white p-6 md:p-8 border border-gray-200 shadow-sm min-h-screen rounded-sm">
+        <div id="view-edit" class="hidden flex-col h-full animate-fade-in bg-white px-0 py-6 md:py-8 min-h-screen">
             <div class="flex justify-between items-center mb-6 border-b border-gray-200 pb-4">
                 <h2 class="font-bold text-gray-800 text-xl" id="edit-heading">記事の編集</h2>
                 <div class="flex gap-2">
@@ -285,7 +286,6 @@
                     </div>
                     <div id="editor-container" class="flex-1 flex flex-col border border-gray-300 rounded focus-within:border-orange-600 focus-within:ring-1 focus-within:ring-orange-600 overflow-hidden">
                     
-                    <!-- 辞書用ツールバー -->
                     <div id="dic-toolbar" class="flex-none bg-gray-50 border-b border-gray-300 p-1.5 flex items-center gap-2 overflow-x-auto">
                         <div class="flex items-center gap-1 border-r border-gray-300 pr-2 shrink-0">
                             <button type="button" onclick="execCmd('formatBlock', 'H1')" class="p-1.5 hover:bg-gray-200 rounded text-sm font-bold" title="見出し">H1</button>
@@ -315,8 +315,7 @@
         </div>
     </main>
 
-    <!-- ログイン必須モーダル -->
-    <div id="login-modal" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center backdrop-blur-sm p-4">
+    <div id="login-modal" class="fixed inset-0 z-[110] bg-black/50 hidden items-center justify-center backdrop-blur-sm p-4">
         <div class="bg-white w-full max-w-sm rounded shadow-xl p-8 text-center animate-fade-in">
             <div class="w-16 h-16 bg-orange-50 rounded-full flex items-center justify-center mx-auto mb-4">
                 <i class="fa-solid fa-book-open text-orange-500 text-2xl"></i>
@@ -330,30 +329,28 @@
         </div>
     </div>
 
-    <!-- 編集履歴モーダル -->
-    <div id="history-modal" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center backdrop-blur-sm p-4">
+    <div id="history-modal" class="fixed inset-0 z-[110] bg-black/50 hidden items-center justify-center backdrop-blur-sm p-4">
         <div class="bg-white w-full max-w-lg rounded shadow-xl flex flex-col max-h-[80vh] animate-fade-in">
             <div class="p-4 border-b flex justify-between items-center bg-gray-50">
                 <div class="flex items-center gap-3">
                     <h3 class="font-bold text-gray-800"><i class="fa-solid fa-clock-rotate-left mr-2 text-gray-500"></i>編集履歴</h3>
                     <button id="btn-enter-compare" onclick="toggleCompareMode()" class="bg-gray-200 text-gray-500 hover:bg-gray-300 px-3 py-1 rounded text-xs font-bold transition-colors">比較する</button>
                 </div>
-                <button onclick="closeHistoryModal()" class="text-gray-500 hover:text-gray-800 text-xl">&times;</button>
+                <button onclick="closeHistoryModal()" class="text-gray-500 hover:text-gray-800 text-xl">×</button>
             </div>
             <div id="compare-instruction-area" class="hidden px-4 pt-3 pb-3 border-b text-sm text-gray-700 bg-white justify-between items-center">
                 <span>比較対象を2個選んでください。</span>
-                <button id="btn-exec-compare" onclick="compareSelectedHistory()" class="btn-primary text-xs px-4 py-2 opacity-50 cursor-not-allowed" disabled>比較を実行</button>
+                <button id="btn-exec-compare" onclick="compareSelectedHistory()" class="btn-primary text-xs px-4 py-2 opacity-50 cursor-not-allowed" disabled="">比較を実行</button>
             </div>
             <div id="history-list" class="p-4 overflow-y-auto flex-1 space-y-3 bg-white"></div>
         </div>
     </div>
     
-    <!-- 差分表示モーダル -->
-    <div id="diff-modal" class="fixed inset-0 z-[60] bg-black/50 hidden items-center justify-center backdrop-blur-sm p-4">
+    <div id="diff-modal" class="fixed inset-0 z-[120] bg-black/50 hidden items-center justify-center backdrop-blur-sm p-4">
         <div class="bg-white w-full max-w-5xl rounded shadow-xl flex flex-col max-h-[90vh] animate-fade-in">
             <div class="p-4 border-b flex justify-between items-center bg-gray-50">
                 <h3 class="font-bold text-gray-800"><i class="fa-solid fa-code-compare mr-2 text-gray-500"></i>変更内容の差分</h3>
-                <button onclick="closeDiffModal()" class="text-gray-500 hover:text-gray-800 text-xl">&times;</button>
+                <button onclick="closeDiffModal()" class="text-gray-500 hover:text-gray-800 text-xl">×</button>
             </div>
             <div class="p-4 overflow-y-auto flex-1 bg-gray-100 flex flex-col md:flex-row gap-4">
                 <div class="flex-1 bg-white p-4 rounded border border-gray-200 overflow-y-auto">
@@ -368,14 +365,13 @@
         </div>
     </div>
 
-    <!-- Toast 通知 -->
-    <div id="toast-container" class="fixed top-14 right-4 z-[90] flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toast-container" class="fixed top-14 right-4 z-[150] flex flex-col gap-2 pointer-events-none"></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app-check.js";
 import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, updateDoc, Timestamp, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, updateDoc, Timestamp, getDoc, setDoc, getDocs, limit } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyDZxmTb1uQOutxzhyrkgQc_8rHcrqmGnFU",
@@ -471,15 +467,17 @@ function escHtml(str) {
 
 window.setupAccordion = (container) => {
     if (!container) return;
-    container.querySelectorAll('.accordion-header').forEach(header => {
-        header.addEventListener('click', function() {
-            const content = this.nextElementSibling;
-            if (content && content.classList.contains('accordion-content')) {
-                content.classList.toggle('open');
-                const icon = this.querySelector('.accordion-icon');
-                if (icon) {
-                    icon.textContent = content.classList.contains('open') ? '▼' : '▶';
-                }
+    // H1タグをWikiスタイルの開閉ヘッダーにする
+    const h1s = container.querySelectorAll('h1');
+    h1s.forEach(h1 => {
+        h1.classList.add('open'); // 初期状態は開いた状態
+        h1.addEventListener('click', () => {
+            const isOpen = h1.classList.toggle('open');
+            let sibling = h1.nextElementSibling;
+            // 次のH1が出るまで、それ以外の兄弟要素の表示を切り替える
+            while (sibling && sibling.tagName !== 'H1') {
+                sibling.style.display = isOpen ? '' : 'none';
+                sibling = sibling.nextElementSibling;
             }
         });
     });
@@ -843,13 +841,13 @@ window.signIn = async () => {
     try {
         await signInWithPopup(auth, googleProvider);
         closeLoginModal();
-        showToast('ログインしました', 'success');
-        setTimeout(() => window.location.reload(), 1000);
+        showToast('ログインしました。リロードします...', 'success');
+        window.location.reload();
     } catch (error) {
         if (error.code !== 'auth/popup-closed-by-user' && error.code !== 'auth/cancelled-popup-request') {
             console.error("Login Error:", error);
-            showToast('ログインに失敗しました: ' + (error.message || ''), 'error');
-            alert("【エラー詳細】\n" + error.message + "\n\n※このエラーが続く場合、Firebase Console の Authentication 設定で「サポートメールアドレス」が設定されているか確認してください。");
+            showToast('認証エラー: ' + error.code, 'error');
+            alert("【認証エラー】\nエラーコード: " + error.code + "\n\n主な確認事項:\n1. Firebaseコンソールの設定で「サポートメール」が選択されているか\n2. 「承認済みドメイン」に現在のURLが含まれているか\n3. ブラウザのシークレットモードを解除しているか");
         }
     }
 };
@@ -865,7 +863,10 @@ window.signOutUser = async () => {
 // =====================
 const wordsRef = collection(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'dictionary');
 const qDocs = query(wordsRef, orderBy('updatedAt', 'desc'));
-onSnapshot(qDocs, (snapshot) => {
+
+// 権限エラー(Permission Denied)が発生してもページが壊れないようエラーハンドラを追加
+const dictionaryUnsubscribe = onSnapshot(qDocs, {
+    next: (snapshot) => {
     dictionaryWords = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     if (document.getElementById('view-list').classList.contains('hidden') === false) {
     filterWords();
@@ -881,6 +882,10 @@ onSnapshot(qDocs, (snapshot) => {
             openDetailView(target.id);
         }
     }
+    },
+    error: (err) => {
+        console.warn("Firestore Listener Error:", err.message);
+    }
 });
 
 // =====================
@@ -894,44 +899,98 @@ window.showListView = () => {
     document.getElementById('view-edit').classList.remove('flex');
     window.currentWordId = null;
     window.history.replaceState({}, '', 'dictionary.html');
+    hideAllSuggestions();
 };
 
 window.filterWords = (val = null) => {
     const hi = document.getElementById('header-search-input');
     const mi = document.getElementById('mobile-search-input');
     
-    let queryTxt = '';
-    if (val !== null) {
-        queryTxt = val.toLowerCase();
-    } else {
-        queryTxt = ((hi ? hi.value : '') || (mi ? mi.value : '')).toLowerCase();
-    }
-    
-    if (hi && hi.value !== queryTxt) hi.value = queryTxt;
-    if (mi && mi.value !== queryTxt) mi.value = queryTxt;
+    const inputVal = (val !== null ? val : (hi?.value || mi?.value || ''));
+    const queryTxt = inputVal.toLowerCase().trim();
 
-    const listEl = document.getElementById('word-list');
-    
-    const filtered = dictionaryWords.filter(w => 
+    // 1. ホーム画面（一覧）を表示している場合は、背後のリストもフィルタリングする
+    const isListView = !document.getElementById('view-list').classList.contains('hidden');
+    if (isListView) {
+        const listEl = document.getElementById('word-list');
+        const filtered = dictionaryWords.filter(w => 
+            (w.title || '').toLowerCase().includes(queryTxt) || 
+            (w.yomi || '').toLowerCase().includes(queryTxt)
+        );
+        
+        if (filtered.length === 0) {
+            listEl.innerHTML = '<div class="text-center py-10 text-gray-400 text-sm">該当する記事が見つかりません。</div>';
+        } else {
+            listEl.innerHTML = filtered.map(w => `
+                <div class="word-card" onclick="openDetailView('${w.id}')">
+                    <span class="word-card-title">${escHtml(w.title)}</span>
+                    <div class="word-card-meta">
+                        <span><i class="fa-solid fa-clock"></i> ${formatDate(w.updatedAt)}</span>
+                        <span><i class="fa-solid fa-user"></i> ${escHtml(w.updatedByName || w.authorName)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+    }
+
+    // 2. 画面の状態を問わず、検索ボックス直下にサジェスト（候補）を表示する
+    showSuggestions(queryTxt);
+};
+
+function showSuggestions(queryTxt) {
+    const pcDest = document.getElementById('pc-suggestions');
+    const mbDest = document.getElementById('mobile-suggestions');
+    if (!queryTxt) { hideAllSuggestions(); return; }
+
+    const allMatches = dictionaryWords.filter(w => 
         (w.title || '').toLowerCase().includes(queryTxt) || 
         (w.yomi || '').toLowerCase().includes(queryTxt)
     );
     
-    if (filtered.length === 0) {
-        listEl.innerHTML = '<div class="text-center py-10 text-gray-400 text-sm">該当する記事が見つかりません。</div>';
-        return;
+    const totalHits = allMatches.length;
+    let html = '';
+
+    const countHeader = `<div class="px-4 py-2 bg-gray-50 text-[10px] text-gray-400 font-bold border-b border-gray-100">立候補 ${totalHits}</div>`;
+
+    if (totalHits === 0) {
+        html = countHeader + `<div class="suggestion-item text-center text-gray-400 py-4">見つかりませんでした</div>`;
+    } else {
+        const items = allMatches.slice(0, 8).map(w => `
+            <div class="suggestion-item flex justify-between items-center gap-2" onclick="selectSuggestion('${w.id}')">
+                <div class="flex-1 truncate">
+                    <span class="font-bold">${escHtml(w.title)}</span>
+                    ${w.yomi ? `<span class="text-[10px] text-gray-400 ml-1">(${escHtml(w.yomi)})</span>` : ''}
+                </div>
+                <i class="fa-solid fa-chevron-right text-[10px] text-gray-300"></i>
+            </div>`).join('');
+        html = countHeader + items;
     }
-    
-    listEl.innerHTML = filtered.map(w => `
-        <div class="word-card" onclick="openDetailView('${w.id}')">
-            <span class="word-card-title">${escHtml(w.title)}</span>
-            <div class="word-card-meta">
-                <span><i class="fa-solid fa-clock"></i> ${formatDate(w.updatedAt)}</span>
-                <span><i class="fa-solid fa-user"></i> ${escHtml(w.updatedByName || w.authorName)}</span>
-            </div>
-        </div>
-    `).join('');
+
+    if (pcDest) { pcDest.innerHTML = html; pcDest.classList.remove('hidden'); }
+    if (mbDest) { mbDest.innerHTML = html; mbDest.classList.remove('hidden'); }
+}
+
+window.selectSuggestion = (id) => {
+    openDetailView(id);
+    hideAllSuggestions();
+    // 検索入力欄をクリア
+    const hi = document.getElementById('header-search-input');
+    const mi = document.getElementById('mobile-search-input');
+    if (hi) hi.value = '';
+    if (mi) mi.value = '';
 };
+
+function hideAllSuggestions() {
+    document.getElementById('pc-suggestions')?.classList.add('hidden');
+    document.getElementById('mobile-suggestions')?.classList.add('hidden');
+};
+
+// サジェスト以外をクリックしたら候補を閉じる
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.search-box') && !e.target.closest('#pc-suggestions') && !e.target.closest('#mobile-suggestions')) {
+        hideAllSuggestions();
+    }
+});
 
 window.openDetailView = (id) => {
     const word = dictionaryWords.find(w => w.id === id);
@@ -1197,10 +1256,6 @@ window.saveArticle = async () => {
                 updatedAt: serverTimestamp()
             });
             showToast('記事を更新しました', 'success');
-            try {
-                const today = new Date().toISOString().slice(0, 10);
-                await setDoc(limitRef, { date: today, count: todayCount + 1, uid: currentUser.uid }, { merge: false });
-            } catch(e) {}
             openDetailView(window.currentWordId);
         } else {
             // 重複チェック
@@ -1231,10 +1286,6 @@ window.saveArticle = async () => {
             });
             showToast('新しい記事を作成しました', 'success');
             window.currentWordId = newDocRef.id;
-            try {
-                const today = new Date().toISOString().slice(0, 10);
-                await setDoc(limitRef, { date: today, count: todayCount + 1, uid: currentUser.uid }, { merge: false });
-            } catch(e) {}
             // onSnapshotで自動的に画面遷移しないよう、ここでマニュアルに詳細画面へ
             setTimeout(() => { openDetailView(newDocRef.id); }, 500);
         }
@@ -1246,6 +1297,7 @@ window.saveArticle = async () => {
         btn.textContent = '保存する';
     }
 };
+
 </script>
-</body>
-</html>
+
+<div id="fire_app_check_[DEFAULT]" style="display: none;"></div><iframe ng-non-bindable="" frameborder="0" hspace="0" marginheight="0" marginwidth="0" scrolling="no" tabindex="-1" vspace="0" width="100%" aria-hidden="true" id="I0_1775798379673" name="I0_1775798379673" src="https://skyseed-7ea9c.firebaseapp.com/__/auth/iframe?apiKey=AIzaSyDZxmTb1uQOutxzhyrkgQc_8rHcrqmGnFU&amp;appName=%5BDEFAULT%5D&amp;v=11.6.1&amp;eid=p&amp;usegapi=1&amp;jsh=m%3B%2F_%2Fscs%2Fabc-static%2F_%2Fjs%2Fk%3Dgapi.lb.ja.A4Ze2Y8m5G4.O%2Fd%3D1%2Frs%3DAHpOoo8ZjPyJRIxPCplLO3OtmhPIFiNdGA%2Fm%3D__features__#id=I0_1775798379673&amp;_gfid=I0_1775798379673&amp;parent=https%3A%2F%2Fskyseed-7ea9c.web.app&amp;pfname=&amp;rpctoken=19144909" style="position: absolute; top: -100px; width: 1px; height: 1px;"></iframe></body></html>

@@ -486,7 +486,13 @@ const hlColorMap = { pink: '#fce7f3', blue: '#dbeafe', green: '#dcfce7' };
 
 // ===== ツールバーの並び替え機能 =====
 const defaultToolbarOrder = ['pdf', 'image', 'icon', 'fontsize', 'color', 'highlight', 'link', 'collapsible', 'con', 'an', 'ch', 'po', 'st', 'q', 'page'];
-let currentToolbarOrder = JSON.parse(localStorage.getItem('so_toolbar_order')) || [...defaultToolbarOrder];
+let currentToolbarOrder;
+try {
+    currentToolbarOrder = JSON.parse(localStorage.getItem('so_toolbar_order'));
+    if (!Array.isArray(currentToolbarOrder)) currentToolbarOrder = [...defaultToolbarOrder];
+} catch(e) {
+    currentToolbarOrder = [...defaultToolbarOrder];
+}
 
 const toolNames = {
     'pdf': '<i class="fa-solid fa-file-pdf text-red-500"></i> PDF追加',
@@ -1539,7 +1545,8 @@ window.submitPost = async () => {
                     showToast("PDF投稿が完了しました", "success");
                 }
             } catch (err) { progressOverlay.remove(); throw new Error("PDFアップロード失敗: " + err.message); }
-            clearDraft(); progressOverlay.remove(); closePostForm(); return;
+            clearDraft(); progressOverlay.remove(); closePostForm();
+            updateSitemapToGitHub(); return;
         }
 
         // 通常投稿
@@ -1559,6 +1566,7 @@ window.submitPost = async () => {
             } catch(e) {}
         }
         clearDraft(); closePostForm();
+        updateSitemapToGitHub();
     } catch (err) { showToast("送信エラー: " + err.message, 'error'); }
     finally { btn.disabled = false; btn.textContent = isEditMode ? '上書きする' : '公開する'; }
 };
@@ -1637,6 +1645,44 @@ window.addEventListener('popstate', () => {
     const ps = document.getElementById('post-form-screen');
     if (ps && !ps.classList.contains('hidden')) closePostForm();
 });
+
+window.updateSitemapToGitHub = async () => {
+    const GAS_SITEMAP_URL = "https://script.google.com/macros/s/AKfycbzF3Zx2fI0bK9OzZic6cOgiAaIiG53J6PyTFEJkpAH2MqiKiBL72x3GmBxN2pCNZPy8/exec";
+    const BASE_URL = 'https://skyseed-7ea9c.web.app';
+    const today = new Date().toISOString().slice(0, 10);
+    try {
+        const postsSnap = await getDocs(query(collection(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'problems'), orderBy('timestamp', 'desc'), limit(500)));
+        const dicSnap = await getDocs(query(collection(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'dictionary'), orderBy('updatedAt', 'desc'), limit(500)));
+
+        let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
+        xml += `  <url>\n    <loc>${BASE_URL}/</loc>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n    <lastmod>${today}</lastmod>\n  </url>\n`;
+        xml += `  <url>\n    <loc>${BASE_URL}/dictionary.html</loc>\n    <changefreq>daily</changefreq>\n    <priority>0.9</priority>\n    <lastmod>${today}</lastmod>\n  </url>\n`;
+        xml += `  <url>\n    <loc>${BASE_URL}/help.html</loc>\n    <changefreq>monthly</changefreq>\n    <priority>0.5</priority>\n  </url>\n`;
+
+        postsSnap.docs.forEach(docSnap => {
+            const post = docSnap.data();
+            if (post.isPrivate) return;
+            const lastmod = post.editedAt?.toDate ? post.editedAt.toDate().toISOString().slice(0, 10) : (post.timestamp?.toDate ? post.timestamp.toDate().toISOString().slice(0, 10) : today);
+            const priority = (post.likes || 0) >= 10 ? '0.9' : (post.likes || 0) >= 5 ? '0.8' : '0.7';
+            xml += `  <url>\n    <loc>${BASE_URL}/?post=${docSnap.id}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>${priority}</priority>\n    <lastmod>${lastmod}</lastmod>\n  </url>\n`;
+        });
+        dicSnap.docs.forEach(docSnap => {
+            const word = docSnap.data();
+            const lastmod = word.updatedAt?.toDate ? word.updatedAt.toDate().toISOString().slice(0, 10) : today;
+            const encodedTitle = encodeURIComponent(word.title);
+            xml += `  <url>\n    <loc>${BASE_URL}/dictionary.html?word=${encodedTitle}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n    <lastmod>${lastmod}</lastmod>\n  </url>\n`;
+        });
+        xml += `</urlset>`;
+
+        fetch(GAS_SITEMAP_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ sitemapXml: xml })
+        }).then(response => response.json())
+          .then(result => { if (result.success) console.log('サイトマップが自動更新されました'); else console.error('サイトマップ更新エラー:', result.message); })
+          .catch(e => console.error("サイトマップ送信エラー:", e));
+    } catch(e) { console.error("サイトマップ自動生成エラー:", e); }
+};
 
 // Service Worker
 if ('serviceWorker' in navigator) {

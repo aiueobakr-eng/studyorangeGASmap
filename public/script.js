@@ -22,8 +22,13 @@ let currentUser = null;
 let isAdmin = false;
 let isGuestMode = false;
 
+// ★ タブレット用：エラーをトーストで表示する
+window.onerror = function(msg, url, line, col, error) {
+    window.showToast("Script Error: " + msg + " (L" + line + ")", "error");
+};
+
 // ★ キャッシュされたログイン情報でローディング中からUI更新（チラつき防止）
-(function() {
+//(function() {
     try {
         const cached = JSON.parse(localStorage.getItem('studyOrange_cachedUser') || 'null');
         if (cached && cached.displayName) {
@@ -34,7 +39,7 @@ let isGuestMode = false;
             }
         }
     } catch(e) {}
-})();
+//})();
 let allPostsCache = [];
 let searchQuery = '';
 let searchQNum = '';
@@ -256,10 +261,16 @@ window.closeImageModal = () => { document.getElementById('image-modal').classLis
 document.getElementById('search-input').addEventListener('input', e => { searchQuery = e.target.value.toLowerCase(); renderTimeline(); });
  
 window.loginFromDetail = () => {
-    pendingPostId = currentDetailPostId;
-    document.getElementById('detail-view').classList.add('hidden');
-    document.getElementById('app-screen').classList.add('hidden');
-    document.getElementById('login-method-screen').classList.remove('hidden');
+    try {
+        pendingPostId = currentDetailPostId;
+        document.getElementById('detail-view').classList.add('hidden');
+        document.getElementById('app-screen').classList.add('hidden');
+        const loginScreen = document.getElementById('login-method-screen');
+        loginScreen.classList.remove('hidden');
+        loginScreen.classList.add('flex'); // ★ flexクラスを付与しないと表示されない問題の修正
+    } catch (e) {
+        showToast("ログイン画面表示エラー: " + e.message, "error");
+    }
 };
  
 window.openReportModal = (type, targetId, postId = null) => {
@@ -956,14 +967,24 @@ onAuthStateChanged(auth, async (user) => {
         // ★ 未ログインでも即タイムライン表示
         localStorage.removeItem('studyOrange_cachedUser');
         selectGuestMode();
+        const loadingEl = document.getElementById('loading-screen');
+        if (loadingEl) { loadingEl.style.opacity = '0'; setTimeout(() => loadingEl.classList.add('hidden'), 200); }
     }
 });
  
 window.selectGoogleLogin = async () => {
     try {
-        await signInWithPopup(auth, googleProvider);
-        // ★ ログイン成功後にリロードして確実に反映
-        window.location.reload();
+        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+        if (isMobile) {
+            await signInWithRedirect(auth, googleProvider);
+        } else {
+            try {
+                await signInWithPopup(auth, googleProvider);
+                window.location.reload();
+            } catch (err) {
+                await signInWithRedirect(auth, googleProvider);
+            }
+        }
     } catch (e) {
         if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') {
             showToast("ログイン失敗: " + (e.message || e.code), "error");
@@ -1217,6 +1238,12 @@ function renderTimeline() {
                 if (!content.includes(searchQuery)) return false;
             }
         }
+        // 非公開（isPrivate）または公開設定が public でない場合は、投稿者本人以外には表示しない
+        const isOwnPost = currentUser && p.authorId === currentUser.uid;
+        if (!isOwnPost) {
+            if (p.isPrivate === true || (p.visibility && p.visibility !== 'public')) return false;
+        }
+
         if (searchQNum && String(p.questionNumber) !== String(searchQNum)) return false;
         if (searchPageNum && String(p.pageNumber) !== String(searchPageNum)) return false;
         if (!isGlobalMode) { const pl = p.authorLang ? p.authorLang.slice(0, 2) : 'ja'; if (pl !== myLang) return false; }
@@ -1356,20 +1383,45 @@ window.changePage = (newPage) => { currentPage = newPage; const post = allPostsC
 const initTimelineListener = () => {
     if (timelineUnsubscribe) timelineUnsubscribe();
     const q = query(collection(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'problems'), orderBy('timestamp', 'desc'), limit(50));
-    timelineUnsubscribe = onSnapshot(q, (s) => { allPostsCache = s.docs.map(d => ({ id: d.id, ...d.data() })); renderTimeline(); });
+    timelineUnsubscribe = onSnapshot(q, 
+        (s) => { allPostsCache = s.docs.map(d => ({ id: d.id, ...d.data() })); renderTimeline(); },
+        (err) => { 
+            console.error("タイムライン取得エラー:", err);
+            showToast("タイムライン取得エラー: " + err.message, "error"); // ★ エラー原因を検証可能に
+            if (err.code === 'permission-denied') {
+                document.getElementById('timeline').innerHTML = '<div class="text-center py-10 text-gray-500 text-sm">セッションが切れました。またはアクセス権限がありません。<br><button onclick="window.handleUserNameClick()" class="mt-4 px-4 py-2 bg-orange-500 text-white rounded font-bold">ログインし直す</button></div>';
+            }
+        }
+    );
 };
 const initSystemListener = () => {
     onSnapshot(doc(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'system', 'downtime'), (s) => { scheduledDowntime = s.exists() ? s.data().scheduledAt : null; updateDowntimeUI(); });
     setInterval(updateDowntimeUI, 1000);
 };
  
-window.openDetail = (id) => {
+window.openDetail = async (id) => {
+    if (!id) return;
     currentDetailPostId = id; currentPage = 0; pageBreakCounter = 1;
-    const post = allPostsCache.find(p => p.id === id);
+    
+    let post = allPostsCache.find(p => p.id === id);
+    
+    // キャッシュにない場合は直接取得を試みる（ディープリンク対策）
+    if (!post) {
+        try {
+            const docSnap = await getDoc(doc(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'problems', id));
+            if (docSnap.exists()) {
+                post = { id: docSnap.id, ...docSnap.data() };
+            }
+        } catch (e) {
+            window.showToast("記事の取得に失敗しました", "error");
+        }
+    }
+
     if (post) {
         const dv = document.getElementById('detail-view');
+        dv.classList.remove('hidden'); 
+        dv.style.display = 'block'; // 強制表示
         dv.scrollTop = 0;
-        dv.classList.remove('hidden');
         renderDetailView(post);
         requestAnimationFrame(() => { dv.scrollTop = 0; });
         const loginBtn = document.getElementById('detail-login-btn'); if (loginBtn) { loginBtn.classList.toggle('hidden', !isGuestMode); }
@@ -1378,10 +1430,21 @@ window.openDetail = (id) => {
         getDoc(doc(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'users', post.authorId)).then(uDoc => {
             const bioEl = document.getElementById('detail-author-bio');
             if(bioEl) bioEl.textContent = (uDoc.exists() && uDoc.data().bio) ? uDoc.data().bio : "自己紹介はまだありません。";
+        }).catch(err => {
+            console.error("プロフィール読み込みエラー:", err);
+            showToast("プロフィール読込エラー: " + err.message, "error"); // ★ エラー原因を検証可能に
         });
         if (currentDetailUnsubscribe) currentDetailUnsubscribe();
         const q = query(collection(db, 'artifacts', APP_ROOM_ID, 'public', 'data', `comments_${id}`), orderBy('timestamp', 'desc'), limit(50));
-        currentDetailUnsubscribe = onSnapshot(q, (s) => { allCommentsCache = s.docs.map(d => ({ id: d.id, ...d.data() })); renderComments(); });
+        currentDetailUnsubscribe = onSnapshot(q, 
+            (s) => { allCommentsCache = s.docs.map(d => ({ id: d.id, ...d.data() })); renderComments(); },
+            (err) => { 
+                console.error("コメント取得エラー:", err); 
+                showToast("コメント取得エラー: " + err.message, "error"); // ★ エラー原因を検証可能に
+            }
+        );
+    } else {
+        showToast("投稿データが見つかりません。再読み込みしてください。", "error");
     }
 };
 window.closeDetail = () => {
@@ -1462,6 +1525,7 @@ window.closeLoginScreen = () => {
     const screen = document.getElementById('login-method-screen');
     screen.classList.add('hidden');
     screen.classList.remove('flex');
+    document.getElementById('app-screen').classList.remove('hidden');
     if (window.location.search.includes('login=')) {
         window.history.replaceState({}, '', '/');
     }
@@ -1482,13 +1546,24 @@ document.addEventListener('click', (e) => {
 
 // ★ handleUserNameClick: ログイン済みはドロップダウン、ゲストはログイン画面
 window.handleUserNameClick = () => {
-    if (isGuestMode) {
-        window.history.pushState({}, '', '/?login=1');
-        const screen = document.getElementById('login-method-screen');
-        screen.classList.remove('hidden'); screen.classList.add('flex');
-    } else {
-        const dd = document.getElementById('user-dropdown');
-        if (dd) dd.classList.toggle('hidden');
+    try {
+        if (isGuestMode) {
+            const screen = document.getElementById('login-method-screen');
+            const appScreen = document.getElementById('app-screen');
+            if (!screen || !appScreen) return;
+            
+            window.history.pushState({}, '', '/?login=1');
+            appScreen.classList.add('hidden');
+            appScreen.style.display = 'none';
+            screen.classList.remove('hidden');
+            screen.classList.add('flex');
+            screen.style.display = 'flex';
+        } else {
+            const dd = document.getElementById('user-dropdown');
+            if (dd) dd.classList.toggle('hidden');
+        }
+    } catch (e) {
+        showToast("ログイン画面表示エラー: " + e.message, "error");
     }
 };
 
@@ -1795,14 +1870,19 @@ function reinitDetailView(id) {
     getDoc(doc(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'users', post.authorId)).then(uDoc => {
         const bioEl = document.getElementById('detail-author-bio');
         if (bioEl) bioEl.textContent = (uDoc.exists() && uDoc.data().bio) ? uDoc.data().bio : '自己紹介はまだありません。';
+    }).catch(err => {
+        console.error("プロフィール読み込みエラー:", err);
     });
     // コメントリスナー再起動
     if (currentDetailUnsubscribe) currentDetailUnsubscribe();
     const q = query(collection(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'comments_' + id), orderBy('timestamp', 'desc'), limit(50));
-    currentDetailUnsubscribe = onSnapshot(q, (s) => {
-        allCommentsCache = s.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderComments();
-    });
+    currentDetailUnsubscribe = onSnapshot(q, 
+        (s) => {
+            allCommentsCache = s.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderComments();
+        },
+        (err) => { console.error("コメント取得エラー:", err); }
+    );
 }
 
 // ★ Enterキーでハイライトspanの継承を防ぐ
@@ -2073,7 +2153,10 @@ window.importData = (i) => {
     r.readAsText(f);
 };
  
-document.getElementById('logout-btn').addEventListener('click', () => { if (isGuestMode) location.reload(); else signOut(auth).then(() => location.reload()); });
+document.getElementById('logout-btn').addEventListener('click', () => { 
+    localStorage.removeItem('studyOrange_cachedUser');
+    if (isGuestMode) location.reload(); else signOut(auth).then(() => location.reload()); 
+});
  
 window.addEventListener('DOMContentLoaded', async () => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -2093,7 +2176,10 @@ window.addEventListener('DOMContentLoaded', async () => {
                     currentDetailUnsubscribe = onSnapshot(q, (s) => { allCommentsCache = s.docs.map(d => ({ id: d.id, ...d.data() })); renderComments(); });
                 }
             }
-        } catch (e) { console.error("URLからの記事取得に失敗:", e); }
+        } catch (e) { 
+            console.error("URLからの記事取得に失敗:", e); 
+            showToast("URLからの記事取得エラー: " + e.message, "error"); // ★ 初期表示のエラーを検証可能に
+        }
     } else if (isEdit && currentUser && !isGuestMode) { openPostForm(); }
 });
  
