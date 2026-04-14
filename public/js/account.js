@@ -72,6 +72,12 @@ export async function openAccountPage() {
     // トグル状態
     _setToggle("name-history-toggle", data.nameHistoryPublic ?? false);
     _setToggle("bio-public-toggle",   data.bioPublic !== false);
+
+    // 学年の読み込み
+    const savedGrade = data.preferredGrade ?? "";
+    document.querySelectorAll("input[name='account-grade']").forEach(r => {
+      r.checked = r.value === savedGrade;
+    });
   } catch (_) {}
 }
 
@@ -200,6 +206,21 @@ function _setToggle(id, value) {
 }
 
 // グローバル公開（HTMLのonclick属性から呼ばれる）
+export async function saveAccountGrade(grade) {
+  const { currentUser } = getState();
+  if (!currentUser) return;
+  try {
+    await updateDoc(
+      doc(db, "artifacts", APP_ROOM_ID, "public", "data", "users", currentUser.uid),
+      { preferredGrade: grade }
+    );
+    // localStorageにも保存してtimeline.jsが参照できるようにする
+    localStorage.setItem("so_preferred_grade", grade);
+    showToast("学年設定を保存しました", "success");
+  } catch (e) { showToast("保存失敗", "error"); }
+}
+window.saveAccountGrade = saveAccountGrade;
+
 window.openAccountPage            = openAccountPage;
 window.closeAccountPage           = closeAccountPage;
 window.changeUserNameFromAccount  = changeUserNameFromAccount;

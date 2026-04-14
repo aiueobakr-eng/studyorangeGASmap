@@ -1,390 +1,457 @@
 // ============================================================
-// notification.js — 通知パネル・FCM・既読管理
+// notification.js — 通知パネル・FCM・運営メッセージ強制表示
 // ============================================================
 import {
   collection, query, orderBy, limit, onSnapshot,
-  doc, updateDoc, getDocs, getDoc, where,
+  doc, updateDoc, getDocs, getDoc, setDoc, addDoc, serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 import { db }           from "./firebase.js";
 import { APP_ROOM_ID }  from "./config.js";
 import { getState }     from "./store.js";
 import { showToast }    from "./ui.js";
-import { escHtml }      from "./utils.js";
+import { escHtml, formatDate } from "./utils.js";
 
-// ── FCM VAPID キー ──
 const VAPID_KEY = "BKjFcv0AtB9yR35HnoPAsScX_2upKKcGyCO8DSd6ssBJHqrzRZMBzmB_KCtets21TWF0DrIztKoiQSXb05SIEqk";
 
-// ── モジュール内状態 ──
-let _notifUnsub     = null;
-let _unreadDocRefs  = [];
-let _personalNotifs = [];
-let _officialNotifs = [];
-let _currentTab     = "personal";
-let _messaging      = null; // FCM messaging instance（遅延ロード）
+let _notifUnsub      = null;
+let _officialUnsub   = null;
+let _broadcastUnsub  = null;
+let _latestNotifs    = [];
+let _currentTab      = "personal";
 
-// ── スタイル注入 ──
-(function injectNotifStyles() {
-  if (document.getElementById("so-notif-styles")) return;
-  const s = document.createElement("style");
-  s.id = "so-notif-styles";
-  s.textContent = `
-    .so-notif-item {
-      display: flex; align-items: flex-start; gap: 10px;
-      padding: 12px 16px; cursor: pointer;
-      transition: background .12s;
-    }
-    .so-notif-item:hover { background: #fafafa; }
-    .so-notif-item.unread { background: #fff7ed; }
-    .so-notif-dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: #f97316; flex-shrink: 0; margin-top: 5px;
-    }
-    .so-notif-dot.read { background: transparent; }
-    .so-notif-body { flex: 1; min-width: 0; }
-    .so-notif-text { font-size: .8rem; color: #333; line-height: 1.4; }
-    .so-notif-time { font-size: .68rem; color: #bbb; margin-top: 2px; }
-    .so-notif-empty {
-      text-align: center; padding: 32px 0;
-      color: #ccc; font-size: .8rem;
-    }
-    /* トグルスイッチ（アカウントページ用）*/
-    .so-sw {
-      position: relative; display: inline-block;
-      width: 44px; height: 24px; flex-shrink: 0;
-    }
-    .so-sw input { opacity: 0; width: 0; height: 0; }
-    .so-sw-track {
-      position: absolute; inset: 0;
-      background: #e5e7eb; border-radius: 24px;
-      cursor: pointer; transition: background .2s;
-    }
-    .so-sw-track:before {
-      content: ""; position: absolute;
-      width: 18px; height: 18px; background: #fff;
-      border-radius: 50%; top: 3px; left: 3px;
-      box-shadow: 0 1px 3px rgba(0,0,0,.2);
-      transition: transform .2s;
-    }
-    .so-sw input:checked + .so-sw-track { background: #f97316; }
-    .so-sw input:checked + .so-sw-track:before { transform: translateX(20px); }
-  `;
-  document.head.appendChild(s);
-})();
+// 同意管理：docTypeは"msg"(個人)か"bc"(全員送信)
+let _pendingAgree = null; // { docType, docId, uid }
 
-// ── リアルタイム通知リスナー ──
-export function setupNotificationListener() {
-  const { currentUser, isGuestMode } = getState();
-  if (!currentUser || isGuestMode) return;
-
-  if (_notifUnsub) { _notifUnsub(); _notifUnsub = null; }
-
-  const colRef = collection(
-    db, "artifacts", APP_ROOM_ID, "public", "data",
-    "notification_history", currentUser.uid, "items"
-  );
-
-  // 未読ドット監視
-  const unsubUnread = onSnapshot(
-    query(colRef, orderBy("timestamp", "desc"), limit(10)),
-    (snap) => {
-      _unreadDocRefs = snap.docs.filter(d => !d.data().isRead);
-      const hasUnread = _unreadDocRefs.length > 0;
-      document.getElementById("notif-unread-dot")?.classList.toggle("hidden", !hasUnread);
-      document.getElementById("notif-bell-dot")?.classList.toggle("hidden", !hasUnread);
-    }
-  );
-
-  // 通知一覧監視
-  const unsubList = onSnapshot(
-    query(colRef, orderBy("timestamp", "desc"), limit(20)),
-    (snap) => {
-      _personalNotifs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      if (!document.getElementById("notif-panel")?.classList.contains("hidden")) {
-        _renderPersonalNotifs();
-      }
-    }
-  );
-
-  // 運営通知監視
-  _loadOfficialNotifs();
-
-  _notifUnsub = () => { unsubUnread(); unsubList(); };
+// ============================================================
+// 同意キー管理（一元化してキー不一致を防ぐ）
+// ============================================================
+function _agreedLsKey(uid, docType, docId) {
+  // キー形式: "so_agreed_{uid}_{docType}_{docId}"
+  return "so_agreed_" + uid + "_" + docType + "_" + docId;
+}
+function _agreedFsId(uid, docType, docId) {
+  // Firestore document ID: "{uid}_{docType}_{docId}"
+  return uid + "_" + docType + "_" + docId;
 }
 
-// ── 運営通知を読み込む ──
-async function _loadOfficialNotifs() {
-  try {
-    const snap = await getDocs(
-      query(
-        collection(db, "artifacts", APP_ROOM_ID, "public", "data", "official_notifications"),
-        orderBy("timestamp", "desc"),
-        limit(10)
-      )
-    );
-    _officialNotifs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    if (!document.getElementById("notif-panel")?.classList.contains("hidden") && _currentTab === "official") {
-      _renderOfficialNotifs();
-    }
-    // 未読の運営通知があれば全画面表示
-    const { currentUser } = getState();
-    if (!currentUser) return;
-    const unread = _officialNotifs.find(n => n.requireAgreement && !_hasAgreed(n.id));
-    if (unread) _showOfficialFullscreen(unread);
-  } catch (_) {}
+function _isAgreed(uid, docType, docId) {
+  return localStorage.getItem(_agreedLsKey(uid, docType, docId)) === "1";
 }
 
-function _hasAgreed(id) {
-  return localStorage.getItem(`so_official_agreed_${id}`) === "1";
+function _saveAgreed(uid, docType, docId) {
+  localStorage.setItem(_agreedLsKey(uid, docType, docId), "1");
 }
 
-// ── 通知パネルの開閉 ──
-export function toggleNotifPanel(event) {
-  event?.stopPropagation();
-  const panel = document.getElementById("notif-panel");
-  if (!panel) return;
-  const isHidden = panel.classList.contains("hidden");
-  panel.classList.toggle("hidden", !isHidden);
-  if (isHidden) {
-    _currentTab = "personal";
-    _updateTabUI();
-    _renderPersonalNotifs();
-    _loadOfficialNotifs();
-  }
-}
-
-export function closeNotifPanel() {
-  document.getElementById("notif-panel")?.classList.add("hidden");
-}
-
-// ── タブ切り替え ──
-window.switchNotifTab = (tab) => {
-  _currentTab = tab;
-  _updateTabUI();
-  if (tab === "personal") _renderPersonalNotifs();
-  else _renderOfficialNotifs();
-};
-
-function _updateTabUI() {
-  const isPersonal = _currentTab === "personal";
-  document.getElementById("notif-tab-personal")?.classList.toggle("bg-white",  isPersonal);
-  document.getElementById("notif-tab-personal")?.classList.toggle("text-orange-600", isPersonal);
-  document.getElementById("notif-tab-personal")?.classList.toggle("shadow-sm",  isPersonal);
-  document.getElementById("notif-tab-personal")?.classList.toggle("text-gray-500", !isPersonal);
-  document.getElementById("notif-tab-official")?.classList.toggle("bg-white",  !isPersonal);
-  document.getElementById("notif-tab-official")?.classList.toggle("text-orange-600", !isPersonal);
-  document.getElementById("notif-tab-official")?.classList.toggle("shadow-sm",  !isPersonal);
-  document.getElementById("notif-tab-official")?.classList.toggle("text-gray-500", isPersonal);
-
-  document.getElementById("notif-list")?.classList.toggle("hidden", !isPersonal);
-  document.getElementById("notif-official-list")?.classList.toggle("hidden", isPersonal);
-}
-
-// ── 個人通知の描画 ──
-function _renderPersonalNotifs() {
-  const container = document.getElementById("notif-list");
-  if (!container) return;
-
-  if (_personalNotifs.length === 0) {
-    container.innerHTML = '<div class="so-notif-empty">通知はありません</div>';
-    return;
-  }
-
-  container.innerHTML = _personalNotifs.map(n => {
-    const isUnread = !n.isRead;
-    const time = n.timestamp?.toDate
-      ? _relativeTime(n.timestamp.toDate())
-      : "";
-    return `
-      <div class="so-notif-item${isUnread ? " unread" : ""}"
-        onclick="window._markRead('${n.id}'); ${n.postId ? `closeNotifPanel(); openDetail('${n.postId}');` : ""}">
-        <div class="so-notif-dot${isUnread ? "" : " read"}"></div>
-        <div class="so-notif-body">
-          <div class="so-notif-text">${escHtml(n.message ?? n.text ?? "通知")}</div>
-          <div class="so-notif-time">${time}</div>
-        </div>
-      </div>`;
-  }).join("");
-}
-
-// ── 運営通知の描画 ──
-function _renderOfficialNotifs() {
-  const container = document.getElementById("notif-official-list");
-  if (!container) return;
-
-  if (_officialNotifs.length === 0) {
-    container.innerHTML = '<div class="so-notif-empty">運営からのメッセージはありません</div>';
-    return;
-  }
-
-  container.innerHTML = _officialNotifs.map(n => {
-    const time = n.timestamp?.toDate ? _relativeTime(n.timestamp.toDate()) : "";
-    return `
-      <div class="so-notif-item" onclick="window._showOfficialFullscreenById('${n.id}')">
-        <div class="so-notif-body">
-          <div class="so-notif-text" style="font-weight:700;color:#f97316;">
-            <i class="fa-solid fa-bullhorn" style="margin-right:4px;font-size:.7rem;"></i>${escHtml(n.title ?? "お知らせ")}
-          </div>
-          <div class="so-notif-text" style="margin-top:2px;">${escHtml((n.body ?? "").slice(0, 50))}${(n.body?.length ?? 0) > 50 ? "…" : ""}</div>
-          <div class="so-notif-time">${time}</div>
-        </div>
-        <i class="fa-solid fa-chevron-right" style="color:#ddd;font-size:.7rem;margin-top:4px;"></i>
-      </div>`;
-  }).join("");
-}
-
-// ── 既読処理 ──
-window._markRead = async (itemId) => {
-  const { currentUser } = getState();
-  if (!currentUser || !itemId) return;
-  _unreadDocRefs = _unreadDocRefs.filter(d => d.id !== itemId);
-  _personalNotifs = _personalNotifs.map(n => n.id === itemId ? { ...n, isRead: true } : n);
-  document.getElementById("notif-unread-dot")?.classList.toggle("hidden", _unreadDocRefs.length === 0);
-  document.getElementById("notif-bell-dot")?.classList.toggle("hidden", _unreadDocRefs.length === 0);
-  try {
-    await updateDoc(
-      doc(db, "artifacts", APP_ROOM_ID, "public", "data",
-        "notification_history", currentUser.uid, "items", itemId),
-      { isRead: true }
-    );
-  } catch (_) {}
-};
-// 後方互換
-window.markOneAsRead = window._markRead;
-
-// ── 運営通知・全画面 ──
-window._showOfficialFullscreenById = (id) => {
-  const n = _officialNotifs.find(o => o.id === id);
-  if (n) _showOfficialFullscreen(n);
-};
-
-function _showOfficialFullscreen(n) {
-  const modal = document.getElementById("official-fullscreen-modal");
+// ============================================================
+// 強制同意モーダル
+// ============================================================
+function _showOfficialFullscreen(title, body, date, requireAgree, docType, docId) {
+  var modal = document.getElementById("official-fullscreen-modal");
   if (!modal) return;
-  document.getElementById("official-fs-title").textContent = n.title ?? "お知らせ";
-  document.getElementById("official-fs-body").textContent  = n.body  ?? "";
-  document.getElementById("official-fs-date").textContent  =
-    n.timestamp?.toDate ? n.timestamp.toDate().toLocaleString() : "";
 
-  const agreeArea = document.getElementById("official-fs-agree-area");
-  const closeBtn  = document.getElementById("official-fs-close-btn");
-  const check     = document.getElementById("official-fs-agree-check");
+  // すでに表示中なら重複表示しない
+  if (!modal.classList.contains("hidden")) return;
 
-  if (n.requireAgreement && !_hasAgreed(n.id)) {
-    agreeArea?.classList.remove("hidden");
-    if (check) check.checked = false;
+  _pendingAgree = { docType: docType, docId: docId };
+
+  var t = document.getElementById("official-fs-title"); if (t) t.textContent = title || "";
+  var b = document.getElementById("official-fs-body");  if (b) b.textContent = body  || "";
+  var d = document.getElementById("official-fs-date");  if (d) d.textContent = date  || "";
+
+  var agreeArea = document.getElementById("official-fs-agree-area");
+  var closeBtn  = document.getElementById("official-fs-close-btn");
+  if (requireAgree) {
+    if (agreeArea) agreeArea.classList.remove("hidden");
+    var chk = document.getElementById("official-fs-agree-check");
+    if (chk) chk.checked = false;
     if (closeBtn) closeBtn.disabled = true;
   } else {
-    agreeArea?.classList.add("hidden");
+    if (agreeArea) agreeArea.classList.add("hidden");
     if (closeBtn) closeBtn.disabled = false;
   }
 
-  modal.dataset.currentId = n.id ?? "";
+  var appScreen = document.getElementById("app-screen");
+  if (appScreen) appScreen.style.visibility = "hidden";
   modal.classList.remove("hidden");
   modal.classList.add("flex");
 }
 
-window.checkOfficialAgree = () => {
-  const check = document.getElementById("official-fs-agree-check");
-  const btn   = document.getElementById("official-fs-close-btn");
-  if (btn) btn.disabled = !check?.checked;
+window.checkOfficialAgree = function() {
+  var chk = document.getElementById("official-fs-agree-check");
+  var btn = document.getElementById("official-fs-close-btn");
+  if (btn) btn.disabled = !(chk && chk.checked);
 };
 
-window.closeOfficialFullscreen = () => {
-  const modal = document.getElementById("official-fullscreen-modal");
-  const id    = modal?.dataset.currentId;
-  if (id) localStorage.setItem(`so_official_agreed_${id}`, "1");
-  modal?.classList.add("hidden");
-  modal?.classList.remove("flex");
-};
+window.closeOfficialFullscreen = async function() {
+  var modal = document.getElementById("official-fullscreen-modal");
+  if (!modal) return;
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
+  var appScreen = document.getElementById("app-screen");
+  if (appScreen) appScreen.style.visibility = "";
 
-// ── 通知ON/OFF トグル ──
-window.toggleNotification = async () => {
-  if (typeof Notification === "undefined") {
-    showToast("このブラウザは通知非対応です", "error");
-    _updateBellUI("unsupported"); return;
-  }
-  const { isGuestMode } = getState();
-  if (isGuestMode) { showToast("通知を受け取るにはログインが必要です", "info"); return; }
-
-  if (Notification.permission === "granted") {
-    showToast("通知はすでに有効です。ブラウザ設定からオフにできます", "info"); return;
-  }
-  if (Notification.permission === "denied") {
-    showToast("通知がブロックされています。ブラウザ設定から許可してください", "error"); return;
-  }
-  const permission = await Notification.requestPermission();
-  _updateBellUI(permission);
-  if (permission === "granted") {
-    await _initFCM();
-    showToast("🔔 通知を有効にしました", "success");
-  } else {
-    showToast("通知が拒否されました", "error");
-  }
-  _updateDDNotifStatus();
-};
-
-function _updateBellUI(permission) {
-  const icon = document.getElementById("notif-bell-icon");
-  if (!icon) return;
-  if (permission === "granted") {
-    icon.className = "fa-solid fa-bell text-sm text-orange-500";
-  } else if (permission === "denied") {
-    icon.className = "fa-solid fa-bell-slash text-sm text-gray-400";
-  } else {
-    icon.className = "fa-regular fa-bell text-sm text-gray-400";
-  }
-}
-
-function _updateDDNotifStatus() {
-  const el = document.getElementById("dd-notif-status");
-  if (!el || typeof Notification === "undefined") return;
-  const map = { granted: "有効", denied: "ブロック", default: "未設定" };
-  el.textContent = map[Notification.permission] ?? "非対応";
-}
-
-// ── FCM初期化 ──
-async function _initFCM() {
-  const { currentUser, isGuestMode } = getState();
-  if (!currentUser || isGuestMode) return;
-  if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
-
-  try {
-    // FCM messaging は動的インポート（未使用時にバンドルしない）
-    const { getMessaging, getToken } = await import(
-      "https://www.gstatic.com/firebasejs/11.6.1/firebase-messaging.js"
-    );
-    const { app } = await import("./firebase.js");
-    _messaging = getMessaging(app);
-    const token = await getToken(_messaging, { vapidKey: VAPID_KEY });
-    if (token) {
-      // トークンをFirestoreに保存（Cloud Functionsを使わない場合）
-      const { setDoc, doc: fsDoc, serverTimestamp } = await import(
-        "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js"
-      );
+  var st = getState();
+  var currentUser = st.currentUser;
+  if (_pendingAgree && currentUser && !st.isGuestMode) {
+    var dt  = _pendingAgree.docType;
+    var did = _pendingAgree.docId;
+    var uid = currentUser.uid;
+    // localStorage に保存（再表示防止）
+    _saveAgreed(uid, dt, did);
+    localStorage.removeItem("so_official_pending_" + uid);
+    // Firestore にも保存
+    try {
       await setDoc(
-        fsDoc(db, "artifacts", APP_ROOM_ID, "public", "data", "fcm_tokens", currentUser.uid),
-        { token, uid: currentUser.uid, updatedAt: serverTimestamp() },
-        { merge: true }
+        doc(db, "artifacts", APP_ROOM_ID, "public", "data",
+          "official_agreed", _agreedFsId(uid, dt, did)),
+        { agreed: true, timestamp: serverTimestamp() }
       );
+    } catch (_) {}
+  }
+  _pendingAgree = null;
+};
+
+// ============================================================
+// 同意チェック共通処理
+// ============================================================
+async function _handleRequireAgree(uid, docType, docId, title, body, time) {
+  // localStorage チェック（高速）
+  if (_isAgreed(uid, docType, docId)) return;
+
+  // Firestore チェック（確実）
+  try {
+    var agreed = await getDoc(
+      doc(db, "artifacts", APP_ROOM_ID, "public", "data",
+        "official_agreed", _agreedFsId(uid, docType, docId))
+    );
+    if (agreed.exists()) {
+      _saveAgreed(uid, docType, docId); // ローカルにもキャッシュ
+      return;
     }
-  } catch (e) {
-    console.warn("FCM init:", e.message);
+  } catch (_) {}
+
+  // 未同意 → キャッシュ保存 → 表示
+  localStorage.setItem("so_official_pending_" + uid, JSON.stringify({
+    docType: docType, docId: docId, title: title, body: body, time: time
+  }));
+  _showOfficialFullscreen(title, body, time, true, docType, docId);
+}
+
+// ============================================================
+// 運営未読バッジチェック
+// ============================================================
+async function _checkOfficialUnread(uid) {
+  if (!uid) return;
+  try {
+    var snap = await getDoc(
+      doc(db, "artifacts", APP_ROOM_ID, "public", "data", "official_unread", uid)
+    );
+    if (snap.exists() && snap.data().hasUnread) {
+      document.getElementById("notif-unread-dot")?.classList.remove("hidden");
+      document.getElementById("notif-bell-dot")?.classList.remove("hidden");
+    }
+  } catch (_) {}
+}
+
+// ============================================================
+// 通知リスナー
+// ============================================================
+export function setupNotificationListener() {
+  var st = getState();
+  var currentUser = st.currentUser;
+  if (!currentUser || st.isGuestMode) return;
+  if (_notifUnsub)     { _notifUnsub();     _notifUnsub     = null; }
+  if (_officialUnsub)  { _officialUnsub();  _officialUnsub  = null; }
+  if (_broadcastUnsub) { _broadcastUnsub(); _broadcastUnsub = null; }
+
+  var uid = currentUser.uid;
+
+  // ── ① 個人通知リスナー ──
+  var notifCol = collection(db, "artifacts", APP_ROOM_ID, "public", "data",
+    "notification_history", uid, "items");
+
+  var unsubDot = onSnapshot(query(notifCol, orderBy("timestamp","desc"), limit(10)), function(snap) {
+    var has = snap.docs.some(function(d) {
+      var r = d.data().isRead; return r === false || r === undefined;
+    });
+    document.getElementById("notif-unread-dot")?.classList.toggle("hidden", !has);
+    document.getElementById("notif-bell-dot")?.classList.toggle("hidden", !has);
+  });
+
+  var unsubList = onSnapshot(query(notifCol, orderBy("timestamp","desc"), limit(5)), function(snap) {
+    _latestNotifs = snap.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
+    var panel = document.getElementById("notif-panel");
+    if (panel && !panel.classList.contains("hidden") && _currentTab === "personal") {
+      _renderPersonalNotifs();
+    }
+  });
+
+  _notifUnsub = function() { unsubDot(); unsubList(); };
+
+  // ── ② 個人宛 運営メッセージリスナー ──
+  _officialUnsub = onSnapshot(
+    query(collection(db, "artifacts", APP_ROOM_ID, "public", "data",
+      "official_messages", uid, "items"), orderBy("timestamp","desc"), limit(10)),
+    async function(snap) {
+      if (!snap.empty) {
+        document.getElementById("notif-unread-dot")?.classList.remove("hidden");
+        document.getElementById("notif-bell-dot")?.classList.remove("hidden");
+      }
+      for (var i = 0; i < snap.docs.length; i++) {
+        var d = snap.docs[i];
+        var n = d.data();
+        if (!n.requireAgree) continue;
+        var time = n.timestamp ? formatDate(n.timestamp) : "";
+        await _handleRequireAgree(uid, "msg", d.id, n.title, n.body, time);
+        if (_pendingAgree) return; // 1件ずつ処理
+      }
+    }
+  );
+
+  // ── ③ 全員送信（official_broadcast）リスナー ──
+  _broadcastUnsub = onSnapshot(
+    query(collection(db, "artifacts", APP_ROOM_ID, "public", "data",
+      "official_broadcast"), orderBy("timestamp","desc"), limit(5)),
+    async function(snap) {
+      for (var i = 0; i < snap.docs.length; i++) {
+        var d = snap.docs[i];
+        var n = d.data();
+        if (!n.requireAgree) continue;
+        var time = n.timestamp ? formatDate(n.timestamp) : "";
+        await _handleRequireAgree(uid, "bc", d.id, n.title, n.body, time);
+        if (_pendingAgree) return;
+      }
+    }
+  );
+
+  // ── 起動時に未読チェック ──
+  _checkOfficialUnread(uid);
+
+  // ── 早期キャッシュ復元 ──
+  var pending = null;
+  try { pending = JSON.parse(localStorage.getItem("so_official_pending_" + uid) || "null"); } catch(_) {}
+  if (pending && !_isAgreed(uid, pending.docType, pending.docId)) {
+    setTimeout(function() {
+      _showOfficialFullscreen(pending.title, pending.body, pending.time, true, pending.docType, pending.docId);
+    }, 500);
   }
 }
 
-// ── ユーティリティ ──
-function _relativeTime(date) {
-  const diff = (Date.now() - date.getTime()) / 1000;
-  if (diff < 60)   return "今";
-  if (diff < 3600) return `${Math.floor(diff / 60)}分前`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)}時間前`;
-  return `${Math.floor(diff / 86400)}日前`;
+// ============================================================
+// 通知書き込みヘルパー
+// ============================================================
+export async function writeNotification(toUid, payload) {
+  if (!toUid || !payload) return;
+  try {
+    await addDoc(
+      collection(db, "artifacts", APP_ROOM_ID, "public", "data",
+        "notification_history", toUid, "items"),
+      Object.assign({ isRead: false, timestamp: serverTimestamp() }, payload)
+    );
+  } catch (_) {}
 }
 
-// ページ読み込み後にベルUIを初期化
-window.addEventListener("load", () => {
-  if (typeof Notification !== "undefined") {
-    _updateBellUI(Notification.permission);
-    _updateDDNotifStatus();
+// ============================================================
+// パネル開閉
+// ============================================================
+export function toggleNotifPanel(event) {
+  if (event) event.stopPropagation();
+  var panel = document.getElementById("notif-panel");
+  if (!panel) return;
+  var opening = panel.classList.contains("hidden");
+  panel.classList.toggle("hidden", !opening);
+  if (opening) { _currentTab = "personal"; _updateTabUI(); _renderPersonalNotifs(); }
+}
+export function closeNotifPanel() {
+  var panel = document.getElementById("notif-panel");
+  if (panel) panel.classList.add("hidden");
+}
+
+// ============================================================
+// タブ切り替え
+// ============================================================
+window.switchNotifTab = function(tab) {
+  _currentTab = tab;
+  _updateTabUI();
+  if (tab === "personal") {
+    _renderPersonalNotifs();
+  } else {
+    _loadOfficialMessages();
+    var st = getState();
+    if (st.currentUser && !st.isGuestMode) {
+      // バッジを即消す
+      document.getElementById("notif-unread-dot")?.classList.add("hidden");
+      document.getElementById("notif-bell-dot")?.classList.add("hidden");
+      // Firestoreの未読フラグもリセット
+      setDoc(doc(db, "artifacts", APP_ROOM_ID, "public", "data",
+        "official_unread", st.currentUser.uid), { hasUnread: false }, { merge: true }).catch(function(){});
+    }
   }
+};
+
+function _updateTabUI() {
+  var p = _currentTab === "personal";
+  var a = "flex-1 py-1 rounded-md text-xs font-bold bg-white text-orange-600 shadow-sm";
+  var i = "flex-1 py-1 rounded-md text-xs font-bold text-gray-500";
+  var pBtn = document.getElementById("notif-tab-personal"); if (pBtn) pBtn.className  = p ? a : i;
+  var oBtn = document.getElementById("notif-tab-official"); if (oBtn) oBtn.className  = p ? i : a;
+  var pList = document.getElementById("notif-list");         if (pList) pList.classList.toggle("hidden", !p);
+  var oList = document.getElementById("notif-official-list");if (oList) oList.classList.toggle("hidden", p);
+}
+
+// ============================================================
+// 個人通知描画
+// ============================================================
+function _renderPersonalNotifs() {
+  var list = document.getElementById("notif-list");
+  if (!list) return;
+  if (!_latestNotifs.length) {
+    list.innerHTML = '<div class="text-center py-8 text-gray-400 text-xs">通知はありません</div>';
+    return;
+  }
+  list.innerHTML = _latestNotifs.map(function(n) {
+    var time   = n.timestamp ? formatDate(n.timestamp) : "";
+    var icon   = n.type === "like" ? "❤️" : "💬";
+    var unread = n.isRead === false || n.isRead === undefined;
+    var bg     = unread ? 'style="background:#fff7ed;"' : "";
+    var dot    = unread ? '<span class="w-2 h-2 rounded-full bg-orange-500 mt-1 shrink-0"></span>' : "";
+    var scroll = n.commentId ? "setTimeout(function(){window.scrollToComment('" + n.commentId + "');},800);" : "";
+    var onclick = n.postId
+      ? "window._markRead('" + n.id + "'); closeNotifPanel(); openDetail('" + n.postId + "'); " + scroll
+      : "window._markRead('" + n.id + "');";
+    return '<div ' + bg + ' class="px-4 py-3 hover:bg-gray-50 cursor-pointer transition-colors" onclick="' + onclick + '">'
+      + '<div class="flex items-start gap-2"><span class="text-base mt-0.5">' + icon + '</span>'
+      + '<div class="flex-1 min-w-0"><p class="text-xs font-bold text-gray-800">' + escHtml(n.title || "") + '</p>'
+      + '<p class="text-xs text-gray-500 mt-0.5">' + escHtml(n.body || "") + '</p>'
+      + '<p class="text-[10px] text-gray-400 mt-1">' + time + '</p></div>' + dot + '</div></div>';
+  }).join("");
+}
+
+// ============================================================
+// 運営メッセージ一覧（個人宛 + 全員送信 を合わせて表示）
+// ============================================================
+async function _loadOfficialMessages() {
+  var st = getState();
+  if (!st.currentUser || st.isGuestMode) return;
+  var uid  = st.currentUser.uid;
+  var list = document.getElementById("notif-official-list");
+  if (!list) return;
+  list.innerHTML = '<div class="text-center py-6 text-gray-400 text-xs">読み込み中…</div>';
+  try {
+    // 個人宛
+    var snapA = await getDocs(query(
+      collection(db, "artifacts", APP_ROOM_ID, "public", "data", "official_messages", uid, "items"),
+      orderBy("timestamp","desc")
+    ));
+    // 全員送信
+    var snapB = await getDocs(query(
+      collection(db, "artifacts", APP_ROOM_ID, "public", "data", "official_broadcast"),
+      orderBy("timestamp","desc"), limit(10)
+    ));
+
+    var msgs = [];
+    snapA.docs.forEach(function(d) { msgs.push(Object.assign({ id: d.id, _type:"msg" }, d.data())); });
+    snapB.docs.forEach(function(d) { msgs.push(Object.assign({ id: d.id, _type:"bc"  }, d.data())); });
+
+    // 新着順にソート
+    msgs.sort(function(a, b) {
+      return (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0);
+    });
+
+    if (!msgs.length) {
+      list.innerHTML = '<div class="text-center py-8 text-gray-400 text-xs">運営からのメッセージはありません</div>';
+      return;
+    }
+
+    list.innerHTML = msgs.map(function(n) {
+      var time  = n.timestamp ? formatDate(n.timestamp) : "";
+      var prev  = (n.body || "").substring(0, 30);
+      var more  = (n.body || "").length > 30 ? "…" : "";
+      var stitle = escHtml(n.title || "運営からのお知らせ");
+      var et    = (n.title || "").replace(/'/g, "&#39;");
+      var eb    = (n.body  || "").replace(/'/g, "&#39;").replace(/\n/g, "\\n");
+      return '<div class="px-4 py-3 hover:bg-orange-50 cursor-pointer transition-colors border-l-4 border-orange-400"'
+        + ' onclick="window._viewOfficialMsg(\'' + et + "','" + eb + "','" + time + '\')">'
+        + '<div class="flex items-center gap-2 mb-1"><i class="fa-solid fa-bullhorn text-orange-400 text-xs"></i>'
+        + '<p class="text-xs font-bold text-gray-800">' + stitle + '</p></div>'
+        + '<p class="text-xs text-gray-500">' + escHtml(prev) + more + '</p>'
+        + '<p class="text-[10px] text-gray-400 mt-1">' + time + '</p></div>';
+    }).join("");
+  } catch (_) {
+    list.innerHTML = '<div class="text-center py-6 text-gray-400 text-xs">読み込みに失敗しました</div>';
+  }
+}
+
+window._viewOfficialMsg = function(title, body, time) {
+  var el; 
+  el = document.getElementById("official-msg-view-title"); if (el) el.textContent = title;
+  el = document.getElementById("official-msg-view-body");  if (el) el.textContent = body;
+  el = document.getElementById("official-msg-view-date");  if (el) el.textContent = time;
+  el = document.getElementById("official-msg-view-modal"); if (el) el.classList.remove("hidden");
+};
+window.closeOfficialMsgView = function() {
+  var el = document.getElementById("official-msg-view-modal"); if (el) el.classList.add("hidden");
+};
+
+// ============================================================
+// 既読処理
+// ============================================================
+window._markRead = async function(itemId) {
+  var st = getState();
+  if (!st.currentUser || !itemId) return;
+  _latestNotifs = _latestNotifs.map(function(n) {
+    return n.id === itemId ? Object.assign({}, n, { isRead: true }) : n;
+  });
+  var panel = document.getElementById("notif-panel");
+  if (panel && !panel.classList.contains("hidden")) _renderPersonalNotifs();
+  try {
+    await updateDoc(doc(db, "artifacts", APP_ROOM_ID, "public", "data",
+      "notification_history", st.currentUser.uid, "items", itemId), { isRead: true });
+  } catch (_) {}
+};
+window.markOneAsRead = window._markRead;
+
+// ============================================================
+// FCM・通知許可
+// ============================================================
+window.toggleNotification = async function() {
+  if (typeof Notification === "undefined") { showToast("このブラウザは通知非対応です","error"); return; }
+  var st = getState();
+  if (st.isGuestMode) { showToast("ログインが必要です","info"); return; }
+  if (Notification.permission === "granted") { showToast("通知はすでに有効です","info"); return; }
+  if (Notification.permission === "denied")  { showToast("ブラウザ設定から許可してください","error"); return; }
+  var perm = await Notification.requestPermission();
+  _updateBellUI(perm);
+  if (perm === "granted") { await _initFCM(); showToast("🔔 通知を有効にしました","success"); }
+  else showToast("通知が拒否されました","error");
+  _updateDDStatus();
+};
+
+function _updateBellUI(p) {
+  var icon = document.getElementById("notif-bell-icon");
+  if (!icon) return;
+  if (p === "granted")     icon.className = "fa-solid fa-bell text-sm text-orange-500";
+  else if (p === "denied") icon.className = "fa-solid fa-bell-slash text-sm text-gray-400";
+  else                     icon.className = "fa-regular fa-bell text-sm text-gray-400";
+}
+function _updateDDStatus() {
+  var el = document.getElementById("dd-notif-status");
+  if (!el || typeof Notification === "undefined") return;
+  el.textContent = ({ granted:"有効", denied:"ブロック", default:"未設定" })[Notification.permission] || "非対応";
+}
+
+async function _initFCM() {
+  var st = getState();
+  if (!st.currentUser || st.isGuestMode) return;
+  try {
+    var m  = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-messaging.js");
+    var fb = await import("./firebase.js");
+    var tk = await m.getToken(m.getMessaging(fb.app), { vapidKey: VAPID_KEY });
+    if (tk) await setDoc(doc(db,"artifacts",APP_ROOM_ID,"public","data","fcm_tokens",st.currentUser.uid),
+      { token:tk, uid:st.currentUser.uid, updatedAt:serverTimestamp() }, { merge:true });
+  } catch (e) { console.warn("FCM:", e.message); }
+}
+
+window.addEventListener("load", function() {
+  if (typeof Notification !== "undefined") { _updateBellUI(Notification.permission); _updateDDStatus(); }
 });

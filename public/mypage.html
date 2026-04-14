@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f97316">
+<title>マイページ - StudyOrange Plus</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root { --c1:#f97316; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:-apple-system,'Hiragino Sans',sans-serif; background:var(--bg-color,#f3f4f6); min-height:100dvh; }
+
+#top-bar {
+  position:sticky; top:0; z-index:50; background:var(--c1);
+  padding:10px 16px; display:flex; align-items:center; gap:10px;
+}
+#nav-title { font-weight:700; font-size:.95rem; flex:1; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.2); }
+#top-bar button { color:#fff; }
+#edit-toggle-btn {
+  display:none; align-items:center; gap:5px;
+  background:rgba(255,255,255,.25); border:none; border-radius:20px;
+  padding:6px 14px; font-size:.75rem; font-weight:700;
+  cursor:pointer; color:#fff; font-family:inherit;
+}
+
+#header-section { width:100%; position:relative; display:none; }
+#header-section.has-image { display:block; }
+#header-banner-img { width:100%; height:160px; object-fit:cover; display:block; }
+#header-links-overlay { position:absolute; bottom:10px; right:10px; display:flex; gap:6px; }
+.header-link-btn {
+  width:36px; height:36px; border-radius:8px; background:rgba(0,0,0,.5);
+  display:flex; align-items:center; justify-content:center; color:#fff; font-size:.95rem; text-decoration:none;
+}
+
+#profile-area {
+  background:#fff; padding:16px 20px; display:flex; align-items:flex-start; gap:14px;
+  border-bottom:1px solid #f0f0f0;
+}
+#profile-icon-wrap {
+  width:68px; height:68px; flex-shrink:0; border-radius:0; background:#e5e7eb;
+  overflow:hidden; position:relative; box-shadow:0 2px 6px rgba(0,0,0,.1);
+}
+#profile-icon-img { width:100%; height:100%; object-fit:cover; display:none; }
+#profile-icon-placeholder {
+  width:100%; height:100%; display:flex; align-items:center;
+  justify-content:center; font-size:1.8rem; color:#aaa;
+}
+#icon-edit-overlay {
+  position:absolute; inset:0; background:rgba(0,0,0,.4); display:none;
+  align-items:center; justify-content:center; color:#fff; font-size:.6rem;
+  font-weight:700; flex-direction:column; gap:2px; cursor:pointer;
+}
+#profile-icon-wrap.edit-mode:hover #icon-edit-overlay { display:flex; }
+#profile-text-area { flex:1; min-width:0; }
+#profile-name { font-size:1.05rem; font-weight:800; color:#111; margin-bottom:4px; }
+#profile-bio { font-size:.78rem; color:#666; line-height:1.55; white-space:pre-wrap; word-break:break-word; }
+
+#profile-links {
+  display:flex; flex-wrap:wrap; gap:8px;
+  padding:0 20px 14px; background:#fff; border-bottom:1px solid #f0f0f0;
+}
+.profile-link-btn {
+  display:inline-flex; align-items:center; gap:5px; padding:5px 12px;
+  border-radius:20px; border:1.5px solid #e5e7eb; font-size:.75rem;
+  font-weight:700; color:#555; text-decoration:none; background:#fff;
+}
+
+#color-settings { display:none; background:#fff; padding:16px 20px; border-bottom:1px solid #f0f0f0; }
+#color-settings.show { display:block; }
+.cs-label { font-size:.78rem; font-weight:700; color:#666; margin-bottom:8px; }
+#color-preview-bar { height:36px; border-radius:8px; margin-bottom:16px; background:var(--c1); box-shadow:0 2px 8px rgba(0,0,0,.1); }
+
+#subfol-bar {
+  background:#fff; padding:12px 20px; display:none; align-items:center; gap:8px;
+  border-bottom:1px solid #f0f0f0; position:relative;
+}
+#subfol-bar.visible { display:flex; }
+#subfol-main-btn {
+  display:inline-flex; align-items:center; gap:7px; padding:8px 18px; border-radius:20px;
+  font-size:.82rem; font-weight:700; cursor:pointer; border:2px solid var(--c1);
+  background:var(--c1); color:#fff; font-family:inherit; transition:all .18s;
+}
+#subfol-main-btn.following { background:#f9fafb; border-color:#d1d5db; color:#555; }
+#share-ch-btn {
+  margin-left:auto; display:inline-flex; align-items:center; gap:6px; padding:8px 14px;
+  border-radius:20px; border:1.5px solid #e5e7eb; background:#fff; font-size:.78rem;
+  font-weight:700; cursor:pointer; color:#555; font-family:inherit;
+}
+#subfol-dropdown {
+  position:absolute; top:calc(100% - 8px); left:20px; background:#fff; border-radius:14px;
+  box-shadow:0 8px 24px rgba(0,0,0,.14); border:1px solid #f0f0f0;
+  min-width:160px; overflow:hidden; z-index:100; display:none;
+}
+#subfol-dropdown.open { display:block; }
+.dd-item {
+  padding:12px 16px; font-size:.85rem; font-weight:700; color:#333; cursor:pointer;
+  display:flex; align-items:center; gap:10px; border-bottom:1px solid #f8f8f8;
+}
+.dd-item:last-child { border-bottom:none; }
+.dd-item:hover { background:#f9fafb; }
+.dd-item.sel { color:var(--c1); }
+.dd-item.danger { color:#ef4444; }
+
+#posts-bar { display:flex; gap:6px; padding:12px 16px; background:#fff; border-bottom:1px solid #f0f0f0; }
+.sort-btn {
+  padding:5px 14px; border-radius:20px; font-size:.75rem; font-weight:700;
+  border:1.5px solid #e5e7eb; cursor:pointer; font-family:inherit; background:#fff; color:#666;
+}
+.sort-btn.active { background:var(--c1); color:#fff; border-color:var(--c1); }
+
+#posts-grid { display:grid; grid-template-columns:1fr; gap:10px; padding:12px; }
+@media(min-width:640px){ #posts-grid{ grid-template-columns:repeat(2,1fr); } }
+.post-card {
+  background:#fff; border-radius:14px; padding:14px; cursor:pointer;
+  transition:box-shadow .15s,transform .15s; border:1px solid #f0f0f0;
+}
+.post-card:hover { box-shadow:0 4px 14px rgba(0,0,0,.08); transform:translateY(-1px); }
+.post-card-title { font-size:.9rem; font-weight:700; color:#111; line-height:1.4; margin-bottom:8px; }
+.post-card-meta { font-size:.7rem; color:#bbb; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+
+.link-edit-row { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+.link-icon-sel { padding:6px 8px; border-radius:8px; border:1.5px solid #e5e7eb; font-size:.82rem; background:#fff; flex-shrink:0; }
+.link-url-inp { flex:1; padding:7px 10px; border-radius:8px; border:1.5px solid #e5e7eb; font-size:.8rem; font-family:inherit; }
+
+.sk { background:linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%); background-size:200% 100%; animation:sk 1.4s infinite; border-radius:8px; }
+@keyframes sk{0%{background-position:-200% 0}100%{background-position:200% 0}}
+
+#toast-mp {
+  position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
+  background:#111; color:#fff; padding:10px 20px; border-radius:20px;
+  font-size:.8rem; font-weight:700; opacity:0; transition:opacity .3s;
+  pointer-events:none; z-index:999; white-space:nowrap;
+}
+#toast-mp.show { opacity:1; }
+</style>
+</head>
+<body>
+
+<div id="top-bar">
+  <button onclick="history.back()" style="background:none;border:none;cursor:pointer;font-size:1rem;padding:4px;"><i class="fa-solid fa-arrow-left"></i></button>
+  <span id="nav-title">マイページ</span>
+  <button id="edit-toggle-btn" onclick="toggleEditMode()"><i class="fa-solid fa-pen-to-square"></i> 編集</button>
+</div>
+
+<div id="header-section">
+  <img id="header-banner-img" alt="">
+  <div id="header-links-overlay"></div>
+</div>
+
+<div id="profile-area">
+  <div id="profile-icon-wrap" onclick="_iconClick()">
+    <img id="profile-icon-img" alt="">
+    <div id="profile-icon-placeholder"><i class="fa-solid fa-user"></i></div>
+    <div id="icon-edit-overlay"><i class="fa-solid fa-camera"></i><span>変更</span></div>
+  </div>
+  <div id="profile-text-area">
+    <div id="profile-name" class="sk" style="height:20px;width:130px;margin-bottom:8px;"></div>
+    <div id="profile-bio"  class="sk" style="height:14px;width:90%;"></div>
+  </div>
+</div>
+
+<div id="profile-links" style="display:none;"></div>
+
+<div id="color-settings">
+  <div style="font-size:.82rem;font-weight:700;color:#555;margin-bottom:14px;"><i class="fa-solid fa-palette" style="color:var(--c1);margin-right:5px;"></i>カラー設定</div>
+  <div class="cs-label">バーの色プレビュー</div>
+  <div id="color-preview-bar"></div>
+  <div class="cs-label">色を選ぶ</div>
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+    <input type="color" id="main-cp" value="#f97316" oninput="window.onCC && window.onCC(this.value)"
+      style="width:64px;height:48px;border:none;border-radius:10px;cursor:pointer;padding:2px;-webkit-appearance:none;appearance:none;">
+    <span id="main-hex" style="font-size:.88rem;color:#555;font-weight:700;">#f97316</span>
+  </div>
+  <button id="save-color-btn" onclick="saveColors()"
+    style="width:100%;padding:10px;background:var(--c1);color:#fff;border:none;border-radius:10px;font-size:.85rem;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:14px;">
+    この色で保存
+  </button>
+  <div style="display:flex;gap:8px;margin-bottom:14px;">
+    <button onclick="document.getElementById('header-upload').click()" style="flex:1;padding:9px;background:#f3f4f6;color:#555;border:none;border-radius:10px;font-size:.78rem;font-weight:700;cursor:pointer;font-family:inherit;"><i class="fa-solid fa-image"></i> ヘッダー</button>
+    <button onclick="document.getElementById('icon-upload').click()"   style="flex:1;padding:9px;background:#f3f4f6;color:#555;border:none;border-radius:10px;font-size:.78rem;font-weight:700;cursor:pointer;font-family:inherit;"><i class="fa-solid fa-user-square"></i> アイコン</button>
+  </div>
+  <div>
+    <div style="font-size:.78rem;font-weight:700;color:#555;margin-bottom:10px;"><i class="fa-solid fa-link" style="color:var(--c1);margin-right:4px;"></i>外部リンク（最大3件）</div>
+    <div id="link-rows"></div>
+    <button onclick="saveLinks()" style="width:100%;padding:9px;background:#f3f4f6;color:#555;border:none;border-radius:10px;font-size:.82rem;font-weight:700;cursor:pointer;font-family:inherit;margin-top:4px;">リンクを保存</button>
+  </div>
+</div>
+
+<div id="subfol-bar">
+  <button id="subfol-main-btn" onclick="toggleSubfolDropdown()"><i class="fa-solid fa-rss"></i> サブフォロー</button>
+  <button id="share-ch-btn" onclick="shareChannel()"><i class="fa-solid fa-arrow-up-from-bracket"></i> 共有</button>
+  <div id="subfol-dropdown">
+    <div class="dd-item sel" id="dd-on"  onclick="setNotif(true)"><i class="fa-solid fa-bell" style="color:var(--c1);"></i> 通知オン</div>
+    <div class="dd-item"    id="dd-off" onclick="setNotif(false)"><i class="fa-solid fa-bell-slash" style="color:#aaa;"></i> 通知オフ</div>
+    <div class="dd-item danger" onclick="unFollow()"><i class="fa-solid fa-trash"></i> 解除</div>
+  </div>
+</div>
+
+<div id="posts-bar">
+  <button class="sort-btn active" id="sort-new" onclick="doSort('new')"><i class="fa-solid fa-clock"></i> 最新</button>
+  <button class="sort-btn"        id="sort-pop" onclick="doSort('pop')"><i class="fa-solid fa-fire"></i> 人気</button>
+</div>
+
+<div id="posts-grid">
+  <div class="post-card sk" style="height:76px;"></div>
+  <div class="post-card sk" style="height:76px;"></div>
+</div>
+
+<input type="file" id="header-upload" accept="image/*" style="display:none;" onchange="doHeaderUpload(event)">
+<input type="file" id="icon-upload"   accept="image/*" style="display:none;" onchange="doIconUpload(event)">
+<div id="toast-mp"></div>
+
+<script type="module">
+import { initializeApp }               from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, getDocs, setDoc,
+  collection, query, where, limit, serverTimestamp,
+} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { FIREBASE_CONFIG, APP_ROOM_ID } from "./js/config.js";
+
+const app=initializeApp(FIREBASE_CONFIG), auth=getAuth(app), db=getFirestore(app);
+const GAS1="https://script.google.com/macros/s/AKfycbz8Er9c_0Nenu2fxTA8B2ZVziJ_IbE25qG7gc20gyQFGlV8GPve6zLP_F9xg-Ff6Y8W_g/exec";
+const ICONS={youtube:{fa:"fa-brands fa-youtube",l:"YouTube"},x:{fa:"fa-brands fa-x-twitter",l:"X"},twitter:{fa:"fa-brands fa-twitter",l:"Twitter"},instagram:{fa:"fa-brands fa-instagram",l:"Instagram"},link:{fa:"fa-solid fa-link",l:"リンク"}};
+
+let tUid=null,cUid=null,isOwner=false,editMode=false,following=false,notifyOn=false;
+let posts=[],sortMode="new",eLinks=[],hasHdr=false,barColor="#f97316";
+const urlUid=new URLSearchParams(location.search).get("uid");
+
+onAuthStateChanged(auth,async u=>{
+  cUid=u?.uid??null; tUid=urlUid||cUid;
+  if(!tUid){location.href="/";return;}
+  isOwner=!!cUid&&cUid===tUid;
+  await loadProfile(); await loadPosts();
+  if(!isOwner&&cUid){document.getElementById("subfol-bar").classList.add("visible");await checkFollow();}
+  if(isOwner) document.getElementById("edit-toggle-btn").style.display="flex";
+});
+
+function applyColor(c){
+  barColor=c;
+  document.documentElement.style.setProperty("--c1",c);
+  document.getElementById("top-bar").style.background=c;
+  const p=document.getElementById("color-preview-bar"); if(p) p.style.background=c;
+  const s=document.getElementById("save-color-btn"); if(s) s.style.background=c;
+
+  // テーマカラー（Safari等の上部バー）に反映させる処理
+  let themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (!themeMeta) {
+    themeMeta = document.createElement('meta');
+    themeMeta.name = "theme-color";
+    document.head.appendChild(themeMeta);
+  }
+  themeMeta.content = c;
+
+  // barColorを極薄にして背景色にする
+  var hx=c.replace("#","");
+  if(hx.length===3) hx=hx[0]+hx[0]+hx[1]+hx[1]+hx[2]+hx[2];
+  var r=parseInt(hx.slice(0,2),16),g=parseInt(hx.slice(2,4),16),b=parseInt(hx.slice(4,6),16);
+  var bgColor="rgba("+r+","+g+","+b+",0.07)";
+  document.documentElement.style.setProperty("--bg-color",bgColor);
+  document.body.style.background=bgColor;
+}
+window.onCC=c=>{applyColor(c);document.getElementById("main-hex").textContent=c;document.getElementById("main-cp").value=c;};
+window.saveColors=async()=>{
+  if(!isOwner) return;
+  await setDoc(doc(db,"artifacts",APP_ROOM_ID,"public","data","users",cUid),{barColor:barColor,mainColor:barColor},{merge:true});
+  toast("カラーを保存しました ✓");
+};
+
+async function loadProfile(){
+  const snap=await getDoc(doc(db,"artifacts",APP_ROOM_ID,"public","data","users",tUid));
+  const d=snap.exists()?snap.data():{};
+  const c=d.mainColor||"#f97316"; applyColor(c);
+  const cp=document.getElementById("main-cp"); if(cp) cp.value=c;
+  document.getElementById("main-hex").textContent=c;
+  const ne=document.getElementById("profile-name"); ne.className=""; ne.style="";
+  if(d.displayName){ne.textContent=d.displayName;document.getElementById("nav-title").textContent=d.displayName;}else ne.style.display="none";
+  const be=document.getElementById("profile-bio"); be.className=""; be.style="";
+  if(d.bio&&d.bioPublic!==false) be.textContent=d.bio; else be.style.display="none";
+  if(d.headerImageUrl){hasHdr=true;document.getElementById("header-banner-img").src=d.headerImageUrl;document.getElementById("header-section").classList.add("has-image");}
+  if(d.iconImageUrl){const i=document.getElementById("profile-icon-img");i.src=d.iconImageUrl;i.style.display="block";document.getElementById("profile-icon-placeholder").style.display="none";}
+  eLinks=d.externalLinks||[]; renderLinks();
+}
+
+function renderLinks(){
+  const ls=eLinks.filter(l=>l.url); if(!ls.length) return;
+  if(hasHdr){
+    document.getElementById("header-links-overlay").innerHTML=ls.map(l=>{const ic=ICONS[l.icon]||ICONS.link;return "<a href='"+esc(l.url)+"' target='_blank' class='header-link-btn'><i class='"+ic.fa+"'></i></a>";}).join("");
+  } else {
+    const a=document.getElementById("profile-links"); a.style.display="flex";
+    a.innerHTML=ls.map(l=>{const ic=ICONS[l.icon]||ICONS.link;return "<a href='"+esc(l.url)+"' target='_blank' class='profile-link-btn'><i class='"+ic.fa+"'></i> "+ic.l+"</a>";}).join("");
+  }
+}
+function renderLinkEdit(){
+  const ls=[0,1,2].map(i=>eLinks[i]||{icon:"link",url:""});
+  document.getElementById("link-rows").innerHTML=ls.map((l,i)=>{
+    const opts=Object.entries(ICONS).map(([k,v])=>"<option value='"+k+"'"+(l.icon===k?" selected":"")+">"+v.l+"</option>").join("");
+    return "<div class='link-edit-row'><select class='link-icon-sel' id='li"+i+"'>"+opts+"</select><input class='link-url-inp' id='lu"+i+"' type='url' placeholder='https://...' value='"+esc(l.url||"")+"'></div>";
+  }).join("");
+}
+window.saveLinks=async()=>{
+  if(!isOwner) return;
+  const ls=[0,1,2].map(i=>({icon:document.getElementById("li"+i)?.value||"link",url:(document.getElementById("lu"+i)?.value||"").trim()})).filter(l=>l.url);
+  eLinks=ls; await setDoc(doc(db,"artifacts",APP_ROOM_ID,"public","data","users",cUid),{externalLinks:ls},{merge:true});
+  document.getElementById("header-links-overlay").innerHTML="";
+  const a=document.getElementById("profile-links"); a.style.display="none"; a.innerHTML="";
+  renderLinks(); toast("リンクを保存しました");
+};
+
+async function loadPosts(){
+  try{
+    const snap=await getDocs(query(collection(db,"artifacts",APP_ROOM_ID,"public","data","problems"),where("authorId","==",tUid),limit(100)));
+    posts=snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>!p.isPrivate||isOwner);
+    renderPosts();
+  }catch(e){document.getElementById("posts-grid").innerHTML="<div style='grid-column:1/-1;text-align:center;padding:40px 0;color:#bbb;'>投稿を読み込めませんでした</div>";}
+}
+function renderPosts(){
+  const grid=document.getElementById("posts-grid");
+  let ps=[...posts];
+  if(sortMode==="pop") ps.sort((a,b)=>(b.likes||0)-(a.likes||0));
+  else ps.sort((a,b)=>(b.timestamp?.seconds||0)-(a.timestamp?.seconds||0));
+  if(!ps.length){grid.innerHTML="<div style='grid-column:1/-1;text-align:center;padding:40px 0;color:#bbb;'>まだ投稿がありません</div>";return;}
+  const cs={elementary:"background:#fef9c3;color:#92400e",junior:"background:#dcfce7;color:#166534",high:"background:#dbeafe;color:#1d4ed8"};
+  const cl={elementary:"小学生",junior:"中学生",high:"高校生"};
+  grid.innerHTML=ps.map(p=>{
+    const badge=cs[p.category]?"<span style='font-size:.6rem;font-weight:700;padding:2px 8px;border-radius:8px;"+cs[p.category]+";'>"+cl[p.category]+"</span>":"";
+    const date=p.timestamp?.toDate?p.timestamp.toDate().toLocaleDateString("ja-JP"):"";
+    return "<div class='post-card' onclick=\"location.href='/?post="+p.id+"'\">"
+      +"<div class='post-card-title'>"+esc(p.text||"")+"</div>"
+      +"<div class='post-card-meta'>"+badge+"<span><i class='fa-solid fa-heart' style='color:#f9a8d4;margin-right:3px;'></i>"+(p.likes||0)+"</span><span>"+date+"</span></div>"
+      +"</div>";
+  }).join("");
+}
+window.doSort=m=>{
+  sortMode=m;
+  document.getElementById("sort-new").classList.toggle("active",m==="new");
+  document.getElementById("sort-pop").classList.toggle("active",m==="pop");
+  renderPosts();
+};
+
+window.toggleEditMode=()=>{
+  editMode=!editMode;
+  const b=document.getElementById("edit-toggle-btn");
+  b.innerHTML=editMode?"<i class='fa-solid fa-check'></i> 完了":"<i class='fa-solid fa-pen-to-square'></i> 編集";
+  document.getElementById("color-settings").classList.toggle("show",editMode);
+  document.getElementById("profile-icon-wrap").classList.toggle("edit-mode",editMode);
+  if(editMode) renderLinkEdit();
+};
+window._iconClick=()=>{if(isOwner&&editMode) document.getElementById("icon-upload").click();};
+
+async function upload(file,prefix){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=async e=>{
+      try{
+        const b64=e.target.result.split(",")[1];
+        const resp=await fetch(GAS1,{method:"POST",body:JSON.stringify({action:"uploadImage",filename:prefix+"_"+Date.now()+".jpg",imageBase64:b64})});
+        const d=await resp.json(); if(d.error) rej(new Error(d.message)); else res(d.url);
+      }catch(err){rej(err);}
+    };
+    r.readAsDataURL(file);
+  });
+}
+window.doHeaderUpload=async e=>{
+  const f=e.target.files[0]; if(!f) return; toast("アップロード中…");
+  try{const u=await upload(f,"hdr_"+cUid);await setDoc(doc(db,"artifacts",APP_ROOM_ID,"public","data","users",cUid),{headerImageUrl:u},{merge:true});hasHdr=true;document.getElementById("header-banner-img").src=u;document.getElementById("header-section").classList.add("has-image");toast("ヘッダーを更新しました");}
+  catch(err){toast("失敗: "+err.message);}
+  e.target.value="";
+};
+window.doIconUpload=async e=>{
+  const f=e.target.files[0]; if(!f) return; toast("アップロード中…");
+  try{const u=await upload(f,"ico_"+cUid);await setDoc(doc(db,"artifacts",APP_ROOM_ID,"public","data","users",cUid),{iconImageUrl:u},{merge:true});const i=document.getElementById("profile-icon-img");i.src=u;i.style.display="block";document.getElementById("profile-icon-placeholder").style.display="none";toast("アイコンを更新しました");}
+  catch(err){toast("失敗: "+err.message);}
+  e.target.value="";
+};
+
+async function checkFollow(){
+  const s=await getDoc(doc(db,"artifacts",APP_ROOM_ID,"public","data","sub_follows",cUid,"following",tUid));
+  following=s.exists()&&s.data().active!==false; notifyOn=s.exists()?(s.data().notifyOnPost||false):false; updFollowUI();
+}
+function updFollowUI(){
+  const btn=document.getElementById("subfol-main-btn");
+  if(following){
+    const ic=notifyOn?"fa-solid fa-bell":"fa-solid fa-bell-slash";
+    btn.innerHTML="<i class='"+ic+"'></i> 登録済み <i class='fa-solid fa-caret-down' style='font-size:.75em;margin-left:2px;'></i>";
+    btn.classList.add("following");
+    document.getElementById("dd-on").classList.toggle("sel",notifyOn);
+    document.getElementById("dd-off").classList.toggle("sel",!notifyOn);
+  }else{
+    btn.innerHTML="<i class='fa-solid fa-rss'></i> サブフォロー";
+    btn.classList.remove("following");
+    document.getElementById("subfol-dropdown").classList.remove("open");
+  }
+}
+window.toggleSubfolDropdown=async()=>{
+  if(!cUid){toast("ログインが必要です");return;}
+  if(!following){
+    await setDoc(doc(db,"artifacts",APP_ROOM_ID,"public","data","sub_follows",cUid,"following",tUid),{active:true,followedAt:serverTimestamp(),notifyOnPost:false});
+    following=true;notifyOn=false;updFollowUI();toast("サブフォローしました");
+  }else document.getElementById("subfol-dropdown").classList.toggle("open");
+};
+window.setNotif=async on=>{
+  notifyOn=on;
+  await setDoc(doc(db,"artifacts",APP_ROOM_ID,"public","data","sub_follows",cUid,"following",tUid),{notifyOnPost:on},{merge:true});
+  toast(on?"🔔 通知オンにしました":"🔕 通知オフにしました");
+  document.getElementById("subfol-dropdown").classList.remove("open"); updFollowUI();
+};
+window.unFollow=async()=>{
+  if(!confirm("サブフォローを解除しますか？")) return;
+  await setDoc(doc(db,"artifacts",APP_ROOM_ID,"public","data","sub_follows",cUid,"following",tUid),{active:false},{merge:true});
+  following=false;document.getElementById("subfol-dropdown").classList.remove("open");updFollowUI();toast("解除しました");
+};
+document.addEventListener("click",e=>{if(!e.target.closest("#subfol-bar")) document.getElementById("subfol-dropdown")?.classList.remove("open");});
+
+window.shareChannel=async()=>{
+  const url=location.origin+"/mypage.html?uid="+tUid;
+  const nm=document.getElementById("profile-name").textContent||"このユーザー";
+  if(navigator.share){try{await navigator.share({title:nm+" - StudyOrange Plus",url});}catch(_){}}
+  else{try{await navigator.clipboard.writeText(url);toast("URLをコピーしました");}catch(_){toast(url);}}
+};
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/'/g,"&#39;");}
+let tt=null;
+function toast(m){const e=document.getElementById("toast-mp");e.textContent=m;e.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),2500);}
+</script>
+</body>
+</html>

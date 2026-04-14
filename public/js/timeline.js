@@ -33,7 +33,7 @@ let _observerReady = false; // Observer初期化済みフラグ
       display: grid !important;
       grid-template-columns: 1fr;
       gap: 10px;
-      padding: 12px;
+      padding: 8px 12px 12px;
     }
     @media (min-width: 700px) {
       #timeline { grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 16px; }
@@ -103,21 +103,28 @@ let _observerReady = false; // Observer初期化済みフラグ
       display: inline-block; font-size: .6rem; font-weight: 700;
       padding: 3px 8px; border-radius: 20px; background: #f3f4f6; color: #555;
     }
-    .so-grade-badge, .so-style-badge {
-      display: inline-block; font-size: .65rem; font-weight: 700;
-      padding: 3px 10px; border-radius: 20px;
+    /* 学年＋スタイル：くっついたカプセル・同色・外枠なし */
+    .so-badge-pair {
+      display: inline-flex;
+      border-radius: 20px;
+      overflow: hidden;   /* 内側の角を切り取ってくっつける */
     }
-    .so-style-badge { margin-left: 3px; }
+    .so-grade-badge, .so-style-badge {
+      display: inline-block;
+      font-size: .62rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 0;
+      line-height: 1.4;
+      border: none;
+    }
+    .so-grade-badge { border-right: 1px solid rgba(255,255,255,.7); }
 
-    /* 学年色 */
-    .so-grade-elem { background:#fef9c3; color:#92400e; }
-    .so-style-elem { background:#fef3c7; color:#92400e; }
-    .so-grade-jun  { background:#dcfce7; color:#166534; }
-    .so-style-jun  { background:#d1fae5; color:#065f46; }
-    .so-grade-high { background:#dbeafe; color:#1d4ed8; }
-    .so-style-high { background:#eff6ff; color:#1e40af; }
-    .so-grade-univ { background:#f3e8ff; color:#6b21a8; }
-    .so-style-univ { background:#faf5ff; color:#7e22ce; }
+    /* 学年色：gradeとstyleを完全同色 */
+    .so-grade-elem, .so-style-elem { background:#fef9c3; color:#92400e; }
+    .so-grade-jun,  .so-style-jun  { background:#dcfce7; color:#166534; }
+    .so-grade-high, .so-style-high { background:#dbeafe; color:#1d4ed8; }
+    .so-grade-univ, .so-style-univ { background:#f3e8ff; color:#6b21a8; }
 
     .so-card-title  { font-size:.95rem; font-weight:700; color:#111; line-height:1.45; margin-bottom:6px; }
     .so-card-preview { font-size:.77rem; color:#777; line-height:1.55; margin-bottom:4px; }
@@ -420,11 +427,32 @@ export function renderTimeline() {
     }
     if (searchQNum    && String(p.questionNumber) !== searchQNum)    return false;
     if (searchPageNum && String(p.pageNumber)     !== searchPageNum) return false;
+
+    // 絞り込みパネルのフィルタ
+    const sfGrades = window._sfActiveGrades;
+    if (sfGrades && sfGrades.length > 0 && !sfGrades.includes(p.category)) return false;
+    const sfTypes  = window._sfActiveTypes;
+    if (sfTypes  && sfTypes.length  > 0 && !sfTypes.includes(p.postType ?? "normal")) return false;
+    const sfSubject = window._sfActiveSubject;
+    if (sfSubject) {
+      const text = `${p.text} ${p.explanation ?? ""} ${(p.tags ?? []).join(" ")}`.toLowerCase();
+      if (!text.includes(sfSubject)) return false;
+    }
+
     return true;
   });
 
   // ── ソート（クライアントサイド）──
+  // 学年優先設定を読み取り
+  const preferredGrade = localStorage.getItem("so_preferred_grade") ?? "";
+
   filtered.sort((a, b) => {
+    // 学年優先：設定された学年を先頭に
+    if (preferredGrade) {
+      const aMatch = a.category === preferredGrade ? 0 : 1;
+      const bMatch = b.category === preferredGrade ? 0 : 1;
+      if (aMatch !== bMatch) return aMatch - bMatch;
+    }
     let diff = 0;
     if (currentSortBy === "likes") {
       diff = (b.likes ?? 0) - (a.likes ?? 0);
@@ -492,14 +520,16 @@ function _createPostCard(post) {
   const privateBadge = post.isPrivate
     ? `<span class="so-type-badge" style="background:#555;color:#fff;"><i class="fa-solid fa-lock" style="font-size:.5rem;"></i> 非公開</span>` : "";
   const verifiedBadge = post.isAdmin
-    ? `<i class="fa-solid fa-circle-check" style="color:#3b82f6;font-size:.7rem;margin-left:3px;"></i>` : "";
+    ? '<i class="fa-solid fa-circle-check" style="color:#3b82f6;font-size:.7rem;margin-left:3px;" title="公式"></i>' : "";
 
   div.innerHTML = `
     <div class="so-card-body">
       <div class="so-badge-row">
         ${typeBadge}
-        <span class="so-grade-badge so-grade-${colorKey}">${gradeLabel}</span>
-        <span class="so-style-badge so-style-${colorKey}">${styleLabel}</span>
+        <div class="so-badge-pair">
+          <span class="so-grade-badge so-grade-${colorKey}">${gradeLabel}</span>
+          <span class="so-style-badge so-style-${colorKey}">${styleLabel}</span>
+        </div>
       </div>
       <div class="so-card-title">${privateBadge}${escHtml(post.text)}</div>
       ${post.workbookName ? `<div style="font-size:.6rem;color:#aaa;margin-bottom:4px;"><i class="fa-solid fa-book" style="margin-right:3px;"></i>${escHtml(post.workbookName)}</div>` : ""}
@@ -508,9 +538,12 @@ function _createPostCard(post) {
     </div>
     <div class="so-card-divider"></div>
     <div class="so-card-foot">
-      <span class="so-card-author author-link" data-uid="${post.authorId}">
+      <a class="so-card-author" href="mypage.html?uid=${post.authorId}"
+        onclick="event.stopPropagation();"
+        style="text-decoration:none;color:inherit;cursor:pointer;"
+        data-uid="${post.authorId}">
         ${escHtml(post.authorName ?? "不明なユーザー")}${verifiedBadge}
-      </span>
+      </a>
       ${devHtml}
       <button class="so-like-btn like-btn" data-post-id="${post.id}"
         ${isGuestMode ? 'data-guest="true"' : ""}>
