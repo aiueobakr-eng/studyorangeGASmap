@@ -102,10 +102,16 @@ body { font-family:-apple-system,'Hiragino Sans',sans-serif; background:var(--bg
 .dd-item.sel { color:var(--c1); }
 .dd-item.danger { color:#ef4444; }
 
-#posts-bar { display:flex; gap:6px; padding:12px 16px; background:#fff; border-bottom:1px solid #f0f0f0; }
+/* ★ 投稿ソートバー（マイリストタブ追加に合わせてスクロール対応） */
+#posts-bar {
+  display:flex; gap:6px; padding:12px 16px;
+  background:#fff; border-bottom:1px solid #f0f0f0;
+  overflow-x:auto; -webkit-overflow-scrolling:touch;
+}
 .sort-btn {
   padding:5px 14px; border-radius:20px; font-size:.75rem; font-weight:700;
-  border:1.5px solid #e5e7eb; cursor:pointer; font-family:inherit; background:#fff; color:#666;
+  border:1.5px solid #e5e7eb; cursor:pointer; font-family:inherit;
+  background:#fff; color:#666; white-space:nowrap; flex-shrink:0;
 }
 .sort-btn.active { background:var(--c1); color:#fff; border-color:var(--c1); }
 
@@ -118,6 +124,9 @@ body { font-family:-apple-system,'Hiragino Sans',sans-serif; background:var(--bg
 .post-card:hover { box-shadow:0 4px 14px rgba(0,0,0,.08); transform:translateY(-1px); }
 .post-card-title { font-size:.9rem; font-weight:700; color:#111; line-height:1.4; margin-bottom:8px; }
 .post-card-meta { font-size:.7rem; color:#bbb; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+
+/* ★ マイリストエリア */
+#mylist-grid { padding:12px; display:flex; flex-direction:column; gap:10px; }
 
 .link-edit-row { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
 .link-icon-sel { padding:6px 8px; border-radius:8px; border:1.5px solid #e5e7eb; font-size:.82rem; background:#fff; flex-shrink:0; }
@@ -197,15 +206,28 @@ body { font-family:-apple-system,'Hiragino Sans',sans-serif; background:var(--bg
   </div>
 </div>
 
+<!-- ★ ソートバー: マイリストタブを追加 -->
 <div id="posts-bar">
-  <button class="sort-btn active" id="sort-new" onclick="doSort('new')"><i class="fa-solid fa-clock"></i> 最新</button>
-  <button class="sort-btn"        id="sort-pop" onclick="doSort('pop')"><i class="fa-solid fa-fire"></i> 人気</button>
+  <button class="sort-btn active" id="sort-new" onclick="doSort('new')">
+    <i class="fa-solid fa-clock"></i> 最新
+  </button>
+  <button class="sort-btn" id="sort-pop" onclick="doSort('pop')">
+    <i class="fa-solid fa-fire"></i> 人気
+  </button>
+  <!-- ★ マイリストタブ: 自分のページのみ表示（JS で display を切り替え） -->
+  <button class="sort-btn" id="sort-ml" onclick="doSort('ml')" style="display:none;">
+    <i class="fa-regular fa-bookmark" style="color:#f97316;"></i> マイリスト
+  </button>
 </div>
 
+<!-- 通常投稿グリッド -->
 <div id="posts-grid">
   <div class="post-card sk" style="height:76px;"></div>
   <div class="post-card sk" style="height:76px;"></div>
 </div>
+
+<!-- ★ マイリスト表示エリア（初期非表示） -->
+<div id="mylist-grid" style="display:none;"></div>
 
 <input type="file" id="header-upload" accept="image/*" style="display:none;" onchange="doHeaderUpload(event)">
 <input type="file" id="icon-upload"   accept="image/*" style="display:none;" onchange="doIconUpload(event)">
@@ -234,7 +256,12 @@ onAuthStateChanged(auth,async u=>{
   isOwner=!!cUid&&cUid===tUid;
   await loadProfile(); await loadPosts();
   if(!isOwner&&cUid){document.getElementById("subfol-bar").classList.add("visible");await checkFollow();}
-  if(isOwner) document.getElementById("edit-toggle-btn").style.display="flex";
+  if(isOwner){
+    document.getElementById("edit-toggle-btn").style.display="flex";
+    // ★ 自分のページのときだけマイリストタブを表示
+    const mlTab=document.getElementById("sort-ml");
+    if(mlTab) mlTab.style.display="";
+  }
 });
 
 function applyColor(c){
@@ -244,7 +271,6 @@ function applyColor(c){
   const p=document.getElementById("color-preview-bar"); if(p) p.style.background=c;
   const s=document.getElementById("save-color-btn"); if(s) s.style.background=c;
 
-  // テーマカラー（Safari等の上部バー）に反映させる処理
   let themeMeta = document.querySelector('meta[name="theme-color"]');
   if (!themeMeta) {
     themeMeta = document.createElement('meta');
@@ -253,7 +279,6 @@ function applyColor(c){
   }
   themeMeta.content = c;
 
-  // barColorを極薄にして背景色にする
   var hx=c.replace("#","");
   if(hx.length===3) hx=hx[0]+hx[0]+hx[1]+hx[1]+hx[2]+hx[2];
   var r=parseInt(hx.slice(0,2),16),g=parseInt(hx.slice(2,4),16),b=parseInt(hx.slice(4,6),16);
@@ -315,6 +340,7 @@ async function loadPosts(){
     renderPosts();
   }catch(e){document.getElementById("posts-grid").innerHTML="<div style='grid-column:1/-1;text-align:center;padding:40px 0;color:#bbb;'>投稿を読み込めませんでした</div>";}
 }
+
 function renderPosts(){
   const grid=document.getElementById("posts-grid");
   let ps=[...posts];
@@ -332,11 +358,46 @@ function renderPosts(){
       +"</div>";
   }).join("");
 }
-window.doSort=m=>{
-  sortMode=m;
-  document.getElementById("sort-new").classList.toggle("active",m==="new");
-  document.getElementById("sort-pop").classList.toggle("active",m==="pop");
-  renderPosts();
+
+// ★ doSort を非同期版に差し替え（マイリスト対応）
+window.doSort = async m => {
+  sortMode = m;
+
+  // タブのアクティブ状態を更新
+  document.getElementById("sort-new").classList.toggle("active", m === "new");
+  document.getElementById("sort-pop").classList.toggle("active", m === "pop");
+  const mlBtn = document.getElementById("sort-ml");
+  if (mlBtn) mlBtn.classList.toggle("active", m === "ml");
+
+  const grid   = document.getElementById("posts-grid");
+  const mlGrid = document.getElementById("mylist-grid");
+
+  if (m === "ml") {
+    // マイリスト表示
+    if (grid)   grid.style.display   = "none";
+    if (mlGrid) mlGrid.style.display = "flex";
+
+    mlGrid.innerHTML = `
+      <div style="text-align:center;padding:32px 0;color:#ccc;font-size:.82rem;">
+        <i class="fa-solid fa-spinner fa-spin" style="font-size:1.5rem;display:block;margin-bottom:10px;"></i>
+        読み込み中…
+      </div>`;
+
+    try {
+      const mlPosts = await window.loadMyListPosts?.(tUid) ?? [];
+      window.renderMyListPosts?.(mlPosts, "mylist-grid");
+    } catch(e) {
+      mlGrid.innerHTML = `
+        <div style="text-align:center;padding:32px 0;color:#bbb;font-size:.82rem;">
+          読み込みに失敗しました
+        </div>`;
+    }
+  } else {
+    // 通常投稿表示
+    if (grid)   grid.style.display   = "";
+    if (mlGrid) mlGrid.style.display = "none";
+    renderPosts();
+  }
 };
 
 window.toggleEditMode=()=>{
@@ -424,5 +485,9 @@ function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").repl
 let tt=null;
 function toast(m){const e=document.getElementById("toast-mp");e.textContent=m;e.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),2500);}
 </script>
+
+<!-- ★ マイリスト機能モジュール -->
+<script type="module" src="js/mylist.js"></script>
+
 </body>
 </html>

@@ -89,42 +89,38 @@
         .st-circle-label { font-size: 0.44rem; font-weight: bold; color: #555; line-height: 1.1; letter-spacing: -0.5px; }
         .st-circle-num { font-size: 0.78rem; font-weight: bold; color: #555; line-height: 1; }
         .st-content { flex: 1; font-size: 0.85rem; padding-top: 7px; line-height: 1.55; }
-    </style>
-    <style>
-    /* ★ 問題コマンド用のスタイルを追加 */
-    .q-box-wrap {
-        background: #f5f3ff;
-        border: 2px solid #a78bfa;
-        border-radius: 12px;
-        padding: 20px 16px 16px;
-        margin: 20px 0;
-        position: relative;
-        box-shadow: 0 4px 10px rgba(124, 58, 237, 0.1);
-    }
-    .q-box-label {
-        position: absolute;
-        top: -14px;
-        left: 16px;
-        background: linear-gradient(135deg, #8b5cf6, #6d28d9);
-        color: white;
-        font-size: 0.75rem;
-        font-weight: bold;
-        padding: 3px 12px;
-        border-radius: 20px;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        box-shadow: 0 2px 6px rgba(124, 58, 237, 0.3);
-    }
+        /* 問題コマンド用スタイル */
+        .q-box-wrap {
+            background: #f5f3ff;
+            border: 2px solid #a78bfa;
+            border-radius: 12px;
+            padding: 20px 16px 16px;
+            margin: 20px 0;
+            position: relative;
+            box-shadow: 0 4px 10px rgba(124, 58, 237, 0.1);
+        }
+        .q-box-label {
+            position: absolute;
+            top: -14px;
+            left: 16px;
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 3px 12px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 2px 6px rgba(124, 58, 237, 0.3);
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
     <div id="toast-container" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- ===== 投稿フォーム画面 ===== -->
     <div id="post-form-screen" class="hidden fixed inset-0 z-50 bg-white flex flex-col" style="overscroll-behavior:none;overflow:hidden;">
-        <!-- ヘッダー -->
         <div class="flex-none flex justify-between items-center p-3 border-b border-gray-100 bg-white shadow-sm z-20" style="-webkit-user-select:none;">
             <div class="flex items-center gap-2">
                 <button onclick="closePostForm()" class="text-gray-500 p-2 hover:bg-gray-100 rounded-full transition-colors"><i class="fa-solid fa-arrow-left text-lg"></i></button>
@@ -139,11 +135,9 @@
             </div>
         </div>
 
-        <!-- エディタ本体 -->
         <div id="editor-container" class="flex-1 flex flex-col overflow-hidden">
         <div class="flex-1 overflow-hidden relative order-1">
             <div id="editor-slide-wrapper" class="flex h-full" style="width:200%;transform:translateX(0);transition:transform 0.3s ease-out;">
-                <!-- 編集パネル -->
                 <div id="editor-panel-container" class="overflow-y-auto flex flex-col bg-white" style="width:50%;-webkit-overflow-scrolling:touch;height:100%;">
                     <form id="post-form" onsubmit="return false;" class="max-w-3xl mx-auto w-full flex flex-col flex-1">
                         <input type="hidden" id="edit-post-id" value="">
@@ -153,14 +147,12 @@
                         <div id="explanation-text" contenteditable="true" class="w-full bg-transparent border-0 px-5 py-2 pb-32 text-base leading-relaxed outline-none focus:ring-0" oninput="saveDraft(); updatePageCountDisplay();" onkeydown="handleEditorKeydown(event);" onkeyup="updatePageCountDisplay();" onmouseup="updatePageCountDisplay();" placeholder="ここに解説や内容を入力..." style="min-height:200px;"></div>
                     </form>
                 </div>
-                <!-- プレビューパネル -->
                 <div id="preview-panel" class="overflow-y-auto bg-white" style="width:50%;">
                     <div id="preview-content" class="p-4 max-w-3xl mx-auto pb-16 text-gray-800 leading-loose text-base"></div>
                 </div>
             </div>
         </div>
 
-        <!-- 画像パネル -->
         <div id="image-panel" class="absolute bottom-[48px] left-0 right-0 bg-white border-t border-gray-200 p-3 z-20 transition-transform duration-300 translate-y-full shadow-[0_-10px_20px_rgba(0,0,0,0.05)] max-w-3xl mx-auto">
             <div class="flex justify-between items-end mb-2">
                 <label class="text-xs text-gray-500 font-bold">添付画像 (最大10枚)</label>
@@ -175,7 +167,6 @@
             </div>
         </div>
 
-        <!-- PDFパネル -->
         <div id="pdf-panel" class="absolute bottom-[48px] left-0 right-0 bg-white border-t border-gray-200 p-3 z-20 transition-transform duration-300 translate-y-full shadow-[0_-10px_20px_rgba(0,0,0,0.05)] max-w-3xl mx-auto">
             <div class="flex justify-between items-end mb-2">
                 <label class="text-xs text-gray-500 font-bold">添付PDF (合計5MBまで)</label>
@@ -190,7 +181,6 @@
             </div>
         </div>
 
-        <!-- ツールバー -->
         <div id="editor-toolbar" class="flex-none bg-white border-t border-gray-200 p-1.5 z-30 shadow-[0_-4px_10px_rgba(0,0,0,0.05)] relative pb-safe order-2" style="touch-action:none;">
             <div id="icon-variant-menu" class="absolute bottom-full left-0 mb-1 hidden bg-white shadow-lg border border-gray-200 rounded-lg p-2 gap-2 z-50 flex-wrap max-w-[90vw] ml-2"></div>
             <div id="toolbar-items-container" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 max-w-3xl mx-auto px-2">
@@ -230,13 +220,11 @@
         </div>
     </div>
 
-    <!-- 画像モーダル -->
     <div id="image-modal" class="fixed inset-0 z-[60] bg-black/90 hidden flex items-center justify-center p-4 cursor-pointer backdrop-blur-sm" onclick="closeImageModal()">
         <img id="modal-img" src="" class="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl">
         <button class="absolute top-4 right-4 text-white text-4xl hover:text-orange-400">×</button>
     </div>
 
-    <!-- ツールバー並び替えモーダル -->
     <div id="toolbar-sort-modal" class="fixed inset-0 z-[120] bg-black/50 hidden flex items-center justify-center p-4 backdrop-blur-sm no-print">
         <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl flex flex-col max-h-[80vh] overflow-hidden animate-slide-up">
             <div class="p-4 border-b flex justify-between items-center bg-gray-50">
@@ -254,7 +242,6 @@
         </div>
     </div>
 
-    <!-- アイコン管理モーダル -->
     <div id="icon-manager-modal" class="fixed inset-0 z-[110] bg-black/50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
         <div class="bg-white w-full max-w-md rounded-2xl shadow-xl flex flex-col max-h-[80vh] overflow-hidden animate-slide-up">
             <div class="p-4 border-b flex justify-between items-center bg-orange-50">
@@ -285,7 +272,6 @@
         </div>
     </div>
 
-    <!-- 詳細設定モーダル -->
     <div id="post-settings-modal" class="fixed inset-0 z-[100] bg-black/50 hidden flex justify-center items-end backdrop-blur-sm sm:items-center p-0 sm:p-4" onclick="if(event.target===this) closePostSettings()">
         <div class="bg-white w-full max-w-lg sm:rounded-2xl rounded-t-2xl shadow-xl animate-slide-up flex flex-col max-h-[90vh]">
             <div class="p-4 border-b flex justify-between items-center sticky top-0 bg-white sm:rounded-t-2xl z-10">
@@ -381,7 +367,6 @@
         </div>
     </div>
 
-    <!-- ログイン必須モーダル -->
     <div id="login-required-modal" class="fixed inset-0 z-[100] bg-black/50 hidden flex items-center justify-center backdrop-blur-sm p-4">
         <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl p-8 text-center animate-fade-in">
             <div class="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -396,7 +381,6 @@
         </div>
     </div>
 
-    <!-- ログイン方法選択 -->
     <div id="login-method-screen" class="fixed inset-0 z-[150] hidden items-center justify-center bg-white p-4">
         <div class="glass-panel p-8 rounded-2xl shadow-xl w-full max-w-md text-center">
             <img src="icon.png" alt="StudyOrange" class="w-20 h-20 mx-auto mb-4 rounded-full">
@@ -408,7 +392,6 @@
         </div>
     </div>
 
-    <!-- 初回登録画面 -->
     <div id="auth-screen" class="fixed inset-0 z-40 hidden items-center justify-center bg-white p-4">
         <div class="glass-panel p-8 rounded-2xl shadow-xl w-full max-w-md text-center">
             <img src="icon.png" alt="StudyOrange" class="w-20 h-20 mx-auto mb-4 rounded-full">
@@ -422,7 +405,6 @@
         </div>
     </div>
 
-    <!-- ローディング -->
     <div id="loading-screen" class="fixed inset-0 z-[200] bg-white flex items-center justify-center">
         <style>
             .dot-loader { display:flex; gap:10px; }
@@ -452,9 +434,17 @@ const firebaseConfig = {
     appId: "1:137778308922:web:2cf39b48dfc0e3eb345203",
     measurementId: "G-MPHNSYR821"
 };
+
 const APP_ROOM_ID = 'study-orange-default';
+
+// AIテキスト審査・OCR用GAS
 const GAS_URL = "https://script.google.com/macros/s/AKfycbyWp5vxxVeduV2ftXbh4_VXNpwh-RtKG3ibn2ctNl9Wej7OhG333CA5ee80tufecvNi/exec";
-const UPLOAD_GAS_URL = "https://script.google.com/macros/s/AKfycbzZS7TAVQWOuM_YisyasfBF9zAstLq-0q5d-tQ4AvPv2sFsCXwxMuYsXfFfj7QPhUbttA/exec";
+
+// ===== 修正点① 画像アップロード専用GAS（新URL）=====
+const IMAGE_GAS_URL = "https://script.google.com/macros/s/AKfycbwhzOS8-ig8wRCgJVvCyh8iO8zV0WpUQ5ckYSlFrQWWJqAuXaQqjNosvFwWqRLinDdqFQ/exec";
+
+// ===== 修正点② PDFアップロード専用GAS（元のURL）=====
+const PDF_GAS_URL = "https://script.google.com/macros/s/AKfycbzZS7TAVQWOuM_YisyasfBF9zAstLq-0q5d-tQ4AvPv2sFsCXwxMuYsXfFfj7QPhUbttA/exec";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -481,10 +471,36 @@ let postAllowComment = true;
 let isPreviewMode = false;
 let linkCommandState = { type: 'source' };
 let activeVariantMenu = null;
-let allPostsCache = []; // プレビュー内のURL展開用（空でも動作する）
+let allPostsCache = [];
 const hlColorMap = { pink: '#fce7f3', blue: '#dbeafe', green: '#dcfce7' };
 
-// ===== ツールバーの並び替え機能 =====
+// ===== 計算式抽出関数（追加） =====
+function generateQPatterns(bodyText) {
+    const qRegex = /\{\{[qQ]\|([^}]+)\}\}/g;
+    const patterns = [];
+    let match;
+
+    while ((match = qRegex.exec(bodyText)) !== null) {
+        const originalExpr = match[1].trim();
+        
+        // 1. 完全一致用
+        patterns.push(originalExpr);
+
+        // 2. パターン検索用（数字を 'n' に置換）
+        const normalized = originalExpr.replace(/\d+(\.\d+)?/g, 'n');
+        patterns.push(normalized);
+        
+        // 3. 左辺のみのパターン（イコールがある場合）
+        if (normalized.includes('=')) {
+            patterns.push(normalized.split('=')[0].trim());
+        }
+    }
+
+    // 重複を削除して返す
+    return [...new Set(patterns)];
+}
+
+// ===== ツールバーの並び替え =====
 const defaultToolbarOrder = ['pdf', 'image', 'icon', 'fontsize', 'color', 'highlight', 'link', 'collapsible', 'con', 'an', 'ch', 'po', 'st', 'q', 'page'];
 let currentToolbarOrder;
 try {
@@ -521,7 +537,7 @@ window.renderToolbarOrder = () => {
         if (id) toolElements[id] = el;
     });
     currentToolbarOrder.forEach(id => {
-        if (toolElements[id]) { container.appendChild(toolElements[id]); }
+        if (toolElements[id]) container.appendChild(toolElements[id]);
     });
     const pageCount = document.getElementById('page-count-display');
     if (pageCount) container.appendChild(pageCount);
@@ -531,18 +547,34 @@ window.openToolbarSortModal = () => { renderToolbarSortList(); document.getEleme
 window.closeToolbarSortModal = () => { document.getElementById('toolbar-sort-modal').classList.add('hidden'); };
 
 window.moveTool = (index, direction) => {
-    if (direction === -1 && index > 0) { const temp = currentToolbarOrder[index]; currentToolbarOrder[index] = currentToolbarOrder[index - 1]; currentToolbarOrder[index - 1] = temp; }
-    else if (direction === 1 && index < currentToolbarOrder.length - 1) { const temp = currentToolbarOrder[index]; currentToolbarOrder[index] = currentToolbarOrder[index + 1]; currentToolbarOrder[index + 1] = temp; }
-    localStorage.setItem('so_toolbar_order', JSON.stringify(currentToolbarOrder)); renderToolbarSortList(); renderToolbarOrder();
+    if (direction === -1 && index > 0) { const t = currentToolbarOrder[index]; currentToolbarOrder[index] = currentToolbarOrder[index-1]; currentToolbarOrder[index-1] = t; }
+    else if (direction === 1 && index < currentToolbarOrder.length-1) { const t = currentToolbarOrder[index]; currentToolbarOrder[index] = currentToolbarOrder[index+1]; currentToolbarOrder[index+1] = t; }
+    localStorage.setItem('so_toolbar_order', JSON.stringify(currentToolbarOrder));
+    renderToolbarSortList(); renderToolbarOrder();
 };
 
-window.resetToolbarSort = () => { currentToolbarOrder = [...defaultToolbarOrder]; localStorage.setItem('so_toolbar_order', JSON.stringify(currentToolbarOrder)); renderToolbarSortList(); renderToolbarOrder(); };
+window.resetToolbarSort = () => {
+    currentToolbarOrder = [...defaultToolbarOrder];
+    localStorage.setItem('so_toolbar_order', JSON.stringify(currentToolbarOrder));
+    renderToolbarSortList(); renderToolbarOrder();
+};
 
 function renderToolbarSortList() {
     const list = document.getElementById('toolbar-sort-list'); if (!list) return;
     defaultToolbarOrder.forEach(id => { if (!currentToolbarOrder.includes(id)) currentToolbarOrder.push(id); });
     currentToolbarOrder = currentToolbarOrder.filter(id => defaultToolbarOrder.includes(id));
-    list.innerHTML = currentToolbarOrder.map((id, index) => `<div class="flex items-center justify-between p-3 bg-white border border-gray-200 rounded-xl shadow-sm"><div class="flex items-center gap-3"><span class="text-gray-400 font-bold text-xs w-4">${index + 1}.</span><span class="text-sm font-bold text-gray-700">${toolNames[id] || id}</span></div><div class="flex flex-col gap-1"><button onclick="moveTool(${index}, -1)" class="w-8 h-6 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded flex items-center justify-center transition-colors disabled:opacity-30 disabled:cursor-not-allowed" ${index === 0 ? 'disabled' : ''}><i class="fa-solid fa-chevron-up text-xs"></i></button><button onclick="moveTool(${index}, 1)" class="w-8 h-6 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded flex items-center justify-center transition-colors disabled:opacity-30 disabled:cursor-not-allowed" ${index === currentToolbarOrder.length - 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-down text-xs"></i></button></div></div>`).join('');
+    list.innerHTML = currentToolbarOrder.map((id, i) =>
+        `<div class="flex items-center justify-between p-3 bg-white border border-gray-200 rounded-xl shadow-sm">
+            <div class="flex items-center gap-3">
+                <span class="text-gray-400 font-bold text-xs w-4">${i+1}.</span>
+                <span class="text-sm font-bold text-gray-700">${toolNames[id] || id}</span>
+            </div>
+            <div class="flex flex-col gap-1">
+                <button onclick="moveTool(${i},-1)" class="w-8 h-6 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded flex items-center justify-center" ${i===0?'disabled':''}><i class="fa-solid fa-chevron-up text-xs"></i></button>
+                <button onclick="moveTool(${i},1)"  class="w-8 h-6 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded flex items-center justify-center" ${i===currentToolbarOrder.length-1?'disabled':''}><i class="fa-solid fa-chevron-down text-xs"></i></button>
+            </div>
+        </div>`
+    ).join('');
 }
 
 // ===== モバイルキーボード対応 =====
@@ -555,11 +587,9 @@ if (window.visualViewport) {
             screen.style.height = `${window.visualViewport.height}px`;
             screen.style.top = `${window.visualViewport.offsetTop}px`;
         } else {
-            screen.style.height = '';
-            screen.style.top = '';
-            screen.style.position = '';
-            const editorPanel = document.querySelector('#editor-slide-wrapper > div');
-            if (editorPanel) editorPanel.style.height = '';
+            screen.style.height = ''; screen.style.top = ''; screen.style.position = '';
+            const ep = document.querySelector('#editor-slide-wrapper > div');
+            if (ep) ep.style.height = '';
         }
     };
     window.visualViewport.addEventListener('resize', adjustViewport);
@@ -567,11 +597,9 @@ if (window.visualViewport) {
         const screen = document.getElementById('post-form-screen');
         if (!screen || screen.classList.contains('hidden')) return;
         setTimeout(() => {
-            screen.style.height = '';
-            screen.style.top = '';
-            screen.style.position = '';
-            const editorPanel = document.querySelector('#editor-slide-wrapper > div');
-            if (editorPanel) editorPanel.style.height = '';
+            screen.style.height = ''; screen.style.top = ''; screen.style.position = '';
+            const ep = document.querySelector('#editor-slide-wrapper > div');
+            if (ep) ep.style.height = '';
         }, 100);
     });
 }
@@ -579,15 +607,15 @@ if (window.visualViewport) {
 // ===== ユーティリティ =====
 function escHtml(str) {
     return String(str == null ? '' : str)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 
 window.showToast = (m, t = 'info') => {
     const c = document.getElementById('toast-container');
     if (!c) return;
     const e = document.createElement('div');
-    e.className = `px-4 py-3 rounded shadow-lg text-xs font-bold pointer-events-auto ${t === 'error' ? 'bg-red-600' : t === 'success' ? 'bg-green-600' : 'bg-gray-800'} text-white animate-fade-in`;
+    e.className = `px-4 py-3 rounded shadow-lg text-xs font-bold pointer-events-auto ${t==='error'?'bg-red-600':t==='success'?'bg-green-600':'bg-gray-800'} text-white animate-fade-in`;
     e.innerHTML = m;
     c.appendChild(e);
     setTimeout(() => e.remove(), 3000);
@@ -611,10 +639,10 @@ async function compressImage(file, maxWidth = 1200, quality = 0.8) {
             const img = new Image();
             img.onload = () => {
                 const canvas = document.createElement('canvas');
-                let width = img.width, height = img.height;
-                if (width > maxWidth) { height = (height * maxWidth) / width; width = maxWidth; }
-                canvas.width = width; canvas.height = height;
-                canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+                let w = img.width, h = img.height;
+                if (w > maxWidth) { h = (h * maxWidth) / w; w = maxWidth; }
+                canvas.width = w; canvas.height = h;
+                canvas.getContext('2d').drawImage(img, 0, 0, w, h);
                 canvas.toBlob((blob) => {
                     const r = new FileReader();
                     r.onload = (e) => resolve(e.target.result);
@@ -627,10 +655,11 @@ async function compressImage(file, maxWidth = 1200, quality = 0.8) {
     });
 }
 
+// ===== 修正点③ 画像アップロードは IMAGE_GAS_URL を使用 =====
 async function uploadImageToStorage(base64Data, path) {
     const base64 = base64Data.includes(',') ? base64Data.split(',')[1] : base64Data;
     const filename = path.split('/').pop() || 'image.jpg';
-    const response = await fetch(UPLOAD_GAS_URL, {
+    const response = await fetch(IMAGE_GAS_URL, {  // ← IMAGE_GAS_URL に変更
         method: 'POST',
         body: JSON.stringify({ action: 'uploadImage', filename, imageBase64: base64 })
     });
@@ -642,14 +671,17 @@ async function uploadImageToStorage(base64Data, path) {
 async function extractTextFromImage(base64Image) {
     try {
         const base64Data = base64Image.split(',')[1];
-        const response = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ action: "readImage", image: base64Data }) });
+        const response = await fetch(GAS_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: "readImage", image: base64Data })
+        });
         const data = await response.json();
         if (data.error === "RATE_LIMIT") throw new Error(data.message);
         if (data.error) throw new Error("サーバーエラー: " + data.message);
         let text = data.result || "";
-        text = text.replace(/\\\(/g, '$').replace(/\\\)/g, '$').replace(/\\\[/g, '$$').replace(/\\\]/g, '$$');
+        text = text.replace(/\\\(/g,'$').replace(/\\\)/g,'$').replace(/\\\[/g,'$$').replace(/\\\]/g,'$$');
         return text;
-    } catch (e) { throw e; }
+    } catch(e) { throw e; }
 }
 
 window.dataURLtoBlob = (dataURL) => {
@@ -677,29 +709,16 @@ function calculateRemainingDays(penaltyUntil) {
 }
 
 // ===== プレビュー =====
-function renderHashtagBadges(tags) {
-    if (!tags || !Array.isArray(tags) || tags.length === 0) return '';
-    return tags.map(tag => {
-        if (typeof tag !== 'string') return '';
-        const t = tag.startsWith('#') ? tag : '#' + tag;
-        return `<span class="inline-block bg-orange-50 text-orange-600 text-[11px] font-bold px-2 py-0.5 rounded-full">${escHtml(t)}</span>`;
-    }).join(' ');
-}
-
 function renderUrlPreview(postId) {
-    // edit.htmlではキャッシュなしのため簡易表示
     const post = allPostsCache.find(p => p.id === postId);
-    if (post) {
-        return `<div style="white-space:normal;margin:6px 0"><a class="url-preview-card" href="/?post=${postId}" target="_blank"><div class="url-preview-inner"><div class="url-preview-title">${escHtml(post.text)}</div></div></a></div>`;
-    }
+    if (post) return `<div style="white-space:normal;margin:6px 0"><a class="url-preview-card" href="/?post=${postId}" target="_blank"><div class="url-preview-inner"><div class="url-preview-title">${escHtml(post.text)}</div></div></a></div>`;
     return `<div style="border:2px solid #3B82F6;border-radius:8px;padding:8px 12px;margin:6px 0;background:#EFF6FF;font-size:0.8rem;color:#1D4ED8;">🔗 投稿リンク (${postId})</div>`;
 }
 
 function splitIntoPages(content) {
     const pageMatches = content.match(/\{\{page\d+\}\}/g);
     if (!pageMatches || pageMatches.length === 0) return [content];
-    const pages = [];
-    let lastIndex = 0;
+    const pages = []; let lastIndex = 0;
     pageMatches.forEach((match) => {
         const matchIndex = content.indexOf(match, lastIndex);
         pages.push(content.substring(lastIndex, matchIndex));
@@ -717,12 +736,7 @@ const processTextWithImages = (text, images, iconFolders = [], iconSettings = { 
     const conLabels = {};
     if (text) {
         const conScan = text.match(/\{\{CON\|([^}]*)\}\}/);
-        if (conScan) {
-            conScan[1].split(',').forEach((lbl, idx) => {
-                const t = lbl.trim();
-                if (t) conLabels[idx + 1] = t;
-            });
-        }
+        if (conScan) conScan[1].split(',').forEach((lbl, idx) => { const t = lbl.trim(); if (t) conLabels[idx+1] = t; });
     }
 
     content = content.replace(/\{\{pdf:(\d+)\}\}/g, (match, numStr) => {
@@ -746,24 +760,21 @@ const processTextWithImages = (text, images, iconFolders = [], iconSettings = { 
     content = content.replace(/\{\{url_preview:([^}]+)\}\}/g, (match, postId) => renderUrlPreview(postId));
 
     const ytRegex = /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:watch\?.*v=|embed\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})[^\s<]*/gi;
-    content = content.replace(ytRegex, '<div style="max-width: 480px; margin: 16px auto;"><div style="position: relative; padding-bottom: 56.25%; height: 0;"><iframe style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 8px;" src="https://www.youtube.com/embed/$1" frameborder="0" allowfullscreen></iframe></div></div>');
+    content = content.replace(ytRegex, '<div style="max-width:480px;margin:16px auto;"><div style="position:relative;padding-bottom:56.25%;height:0;"><iframe style="position:absolute;top:0;left:0;width:100%;height:100%;border-radius:8px;" src="https://www.youtube.com/embed/$1" frameborder="0" allowfullscreen></iframe></div></div>');
 
-    content = content.replace(/\{\{転送元([a-zA-Z0-9_]+):([^}]+)\}\}/g, (match, id, txt) => `<span onclick="scrollToTarget('target-${id}')" style="color:#2563eb; font-weight:bold; text-decoration:underline; cursor:pointer; font-size:inherit!important;">${txt.trim()}</span>`);
-    content = content.replace(/\{\{転送先([a-zA-Z0-9_]+):([^}]+)\}\}/g, (match, id, txt) => `<span id="target-${id}" style="font-weight:bold; font-size:inherit!important;">${txt.trim()}</span>`);
+    content = content.replace(/\{\{転送元([a-zA-Z0-9_]+):([^}]+)\}\}/g, (match, id, txt) => `<span onclick="scrollToTarget('target-${id}')" style="color:#2563eb;font-weight:bold;text-decoration:underline;cursor:pointer;font-size:inherit!important;">${txt.trim()}</span>`);
+    content = content.replace(/\{\{転送先([a-zA-Z0-9_]+):([^}]+)\}\}/g, (match, id, txt) => `<span id="target-${id}" style="font-weight:bold;font-size:inherit!important;">${txt.trim()}</span>`);
     content = content.replace(/\{\{▲([^|]+)\|([^}]+)\}\}/g, (match, title, body) => `<div class="collapsible-box"><div class="collapsible-header"><span>${title.trim()}</span><i class="fa-solid fa-chevron-down collapsible-icon"></i></div><div class="collapsible-content"><div class="collapsible-content-inner">${body.trim()}</div></div></div>`);
-
     content = content.replace(/\{\{CON\|([^}]*)\}\}/g, (match, items) => {
         const labels = items.split(',').map(s => s.trim()).filter(Boolean);
         const rows = labels.map((label, i) => `<div class="con-item" onclick="scrollToAnchor(${i+1})"><span style="color:#333;font-size:0.72rem;">&#9658;</span><span class="con-item-num">${i+1}</span><span>${label}</span></div>`).join('');
         return `<div class="con-box"><div class="con-box-title"><i class="fa-regular fa-file-lines"></i>&nbsp;Contents</div>${rows}</div>`;
     });
-
     content = content.replace(/\{\{AN(\d+)\}\}/g, (match, num) => {
         const n = parseInt(num);
         const label = conLabels[n] || `セクション${n}`;
         return `<div class="an-section-header" id="an-anchor-${n}"><span class="an-section-num">${n}</span><span>${label}</span></div>`;
     });
-
     content = content.replace(/\{\{CH\|([\s\S]*?)\}\}/g, (match, body) => `<div class="ch-box-wrap"><span class="ch-box-label"><span style="font-size:0.9rem;font-weight:bold;color:#27ae60;">&#10003;</span>&nbsp;check</span><div style="font-size:0.85rem;line-height:1.65;color:#333;margin-top:2px;">${body.trim()}</div></div>`);
     content = content.replace(/\{\{PO\|([\s\S]*?)\}\}/g, (match, body) => `<div class="po-box-wrap"><span class="po-box-label"><i class="fa-solid fa-lightbulb"></i>&nbsp;points</span><div style="font-size:0.85rem;line-height:1.65;color:#333;margin-top:2px;">${body.trim()}</div></div>`);
     content = content.replace(/\{\{ST\|([^}]*)\}\}/g, (match, items) => {
@@ -772,7 +783,7 @@ const processTextWithImages = (text, images, iconFolders = [], iconSettings = { 
         return `<div class="st-wrap">${rows}</div>`;
     });
 
-    // ★ 問題コマンドの処理を追加
+    // 問題コマンドの処理（{{q|...}} または {{Q|...}}）
     content = content.replace(/\{\{[qQ]\|([\s\S]*?)\}\}/g, (match, body) => {
         return `<div class="q-box-wrap"><span class="q-box-label"><i class="fa-solid fa-book-open-reader"></i>&nbsp;問題</span><div style="font-size:0.9rem;line-height:1.7;color:#333;margin-top:2px;">${body.trim()}</div></div>`;
     });
@@ -783,7 +794,7 @@ const processTextWithImages = (text, images, iconFolders = [], iconSettings = { 
         const imgSrc = folder && folder.images[iIdx] ? folder.images[iIdx] : 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><circle cx="20" cy="20" r="20" fill="%23ccc"/></svg>';
         const charName = folder ? folder.name : `キャラ${fId}`;
         const nameHtml = iconSettings.showName ? `<span class="text-[9px] text-gray-500 mt-1 w-12 text-center overflow-hidden whitespace-nowrap text-ellipsis font-bold">${charName}</span>` : '';
-        const cleanSpeech = speechText.replace(/^<br>|<br>$/g, '').trim();
+        const cleanSpeech = speechText.replace(/^<br>|<br>$/g,'').trim();
         const bubbleHtml = iconSettings.showBubble
             ? `<div class="bg-gray-100 p-3 rounded-2xl rounded-tl-sm text-sm leading-relaxed relative max-w-[80%] break-words shadow-sm">${cleanSpeech}</div>`
             : `<div class="p-1 text-sm leading-relaxed break-words">${cleanSpeech}</div>`;
@@ -850,7 +861,7 @@ window.togglePreviewMode = () => {
         const { content } = processTextWithImages(rawHtml, imagesSrc, postIconFolders, postIconSettings, null, previewPdfUrls);
         let extraPdfHtml = '';
         if (previewPdfUrls && previewPdfUrls.length > 0 && !/\{\{pdf/.test(rawHtml || '')) {
-            extraPdfHtml = `<div class="pdf-folder bg-white border border-gray-200 rounded-xl overflow-hidden my-4"><div class="bg-red-50 p-3 flex justify-between items-center cursor-pointer font-bold text-red-700 hover:bg-red-100 transition-colors" onclick="togglePdfFolder(this)"><span><i class="fa-solid fa-folder-open"></i> 添付PDF (${previewPdfUrls.length}件)</span><i class="fa-solid fa-chevron-down transition-transform"></i></div><div class="hidden p-3 flex flex-col bg-gray-50">${previewPdfUrls.map(pdf => `<a href="${pdf.url}" target="_blank" class="flex items-center gap-3 p-3 bg-white border border-gray-200 rounded-lg hover:bg-red-50 mb-2 cursor-pointer" style="text-decoration:none;"><div class="w-10 h-10 bg-red-100 text-red-500 rounded flex items-center justify-center text-xl"><i class="fa-solid fa-file-pdf"></i></div><div class="flex-1 min-w-0"><div class="text-sm font-bold text-gray-700 truncate">${escHtml(pdf.filename)}</div></div></a>`).join('')}</div></div>`;
+            extraPdfHtml = `<div class="pdf-folder bg-white border border-gray-200 rounded-xl overflow-hidden my-4"><div class="bg-red-50 p-3 flex justify-between items-center cursor-pointer font-bold text-red-700 hover:bg-red-100 transition-colors" onclick="togglePdfFolder(this)"><span><i class="fa-solid fa-folder-open"></i> 添付PDF (${previewPdfUrls.length}件)</span><i class="fa-solid fa-chevron-down transition-transform"></i></div><div class="hidden p-3 flex flex-col bg-gray-50">${previewPdfUrls.map(pdf=>`<a href="${pdf.url}" target="_blank" class="flex items-center gap-3 p-3 bg-white border border-gray-200 rounded-lg hover:bg-red-50 mb-2 cursor-pointer" style="text-decoration:none;"><div class="w-10 h-10 bg-red-100 text-red-500 rounded flex items-center justify-center text-xl"><i class="fa-solid fa-file-pdf"></i></div><div class="flex-1 min-w-0"><div class="text-sm font-bold text-gray-700 truncate">${escHtml(pdf.filename)}</div></div></a>`).join('')}</div></div>`;
         }
         const container = document.getElementById('preview-content');
         container.innerHTML = `<h1 class="text-xl font-bold text-blue-900 mb-4 pb-2 border-b border-gray-100">${escHtml(title)}</h1><div class="leading-loose whitespace-pre-wrap">${content}</div>${extraPdfHtml}`;
@@ -910,8 +921,8 @@ window.updatePageCountDisplay = () => {
     if (!display || !editor) return;
     const raw = editor.innerText || editor.textContent || '';
     const pages = raw.split(/\{\{page\d+\}\}/);
-    if (pages.length <= 1) { display.textContent = `${raw.replace(/<[^>]*>/g, '').length}文字`; return; }
-    display.textContent = pages.map((p, i) => `P${i+1}:${p.replace(/<[^>]*>/g, '').length}文字`).join(' / ');
+    if (pages.length <= 1) { display.textContent = `${raw.replace(/<[^>]*>/g,'').length}文字`; return; }
+    display.textContent = pages.map((p,i) => `P${i+1}:${p.replace(/<[^>]*>/g,'').length}文字`).join(' / ');
 };
 
 window.openImageModal = (s) => { document.getElementById('modal-img').src = s; document.getElementById('image-modal').classList.remove('hidden'); };
@@ -923,7 +934,7 @@ window.insertTransferTags = () => {
     const currentContent = editor.innerText || editor.textContent || '';
     let maxId = 0;
     const matches = currentContent.match(/\{\{転送[元先](\d+):/g);
-    if (matches) { matches.forEach(m => { const num = parseInt(m.match(/\d+/)[0]); if (num > maxId) maxId = num; }); }
+    if (matches) matches.forEach(m => { const num = parseInt(m.match(/\d+/)[0]); if (num > maxId) maxId = num; });
     const nextId = maxId + 1;
     const sel = window.getSelection();
     let tag = '';
@@ -937,8 +948,8 @@ window.insertTransferTags = () => {
         linkCommandState.type = 'source';
         document.getElementById('link-btn-text').textContent = `リンク(元${targetId + 1})`;
     }
-    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) { sel.getRangeAt(0).insertNode(document.createTextNode(tag)); }
-    else { editor.innerHTML += tag; }
+    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) sel.getRangeAt(0).insertNode(document.createTextNode(tag));
+    else editor.innerHTML += tag;
     saveDraft(); showToast("リンクタグを挿入しました", "success");
 };
 
@@ -946,8 +957,8 @@ window.insertCollapsible = () => {
     const editor = document.getElementById('explanation-text');
     const tag = '{{▲タイトル|ここに内容を入力}}';
     const sel = window.getSelection();
-    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) { sel.getRangeAt(0).insertNode(document.createTextNode(tag)); }
-    else { editor.innerHTML += tag; }
+    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) sel.getRangeAt(0).insertNode(document.createTextNode(tag));
+    else editor.innerHTML += tag;
     saveDraft();
 };
 
@@ -957,12 +968,12 @@ window.insertPageBreak = () => {
     let maxPageNum = 0;
     (currentContent.match(/\{\{page(\d+)\}\}/g) || []).forEach(m => { const num = parseInt(m.match(/\d+/)[0]); if (num > maxPageNum) maxPageNum = num; });
     const pages = currentContent.split(/\{\{page\d+\}\}/);
-    const charCount = (pages[pages.length - 1] || '').replace(/<[^>]*>/g, '').length;
+    const charCount = (pages[pages.length-1] || '').replace(/<[^>]*>/g,'').length;
     if (charCount < 300) { showToast(`⚠️ 現在のページは${charCount}文字です。300文字以上必要です。`, "error"); return; }
     const pageTag = `{{page${maxPageNum + 1}}}`;
     const sel = window.getSelection();
-    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) { sel.getRangeAt(0).insertNode(document.createTextNode(pageTag)); }
-    else { editor.innerHTML += pageTag; }
+    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) sel.getRangeAt(0).insertNode(document.createTextNode(pageTag));
+    else editor.innerHTML += pageTag;
     saveDraft(); updatePageCountDisplay(); showToast("ページ区切りを追加しました", "success");
 };
 
@@ -970,8 +981,8 @@ window.insertConTag = () => {
     const editor = document.getElementById('explanation-text');
     const tag = '{{CON|目次1,目次2,目次3}}';
     const sel = window.getSelection();
-    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) { sel.getRangeAt(0).insertNode(document.createTextNode(tag)); }
-    else { editor.innerHTML += tag; }
+    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) sel.getRangeAt(0).insertNode(document.createTextNode(tag));
+    else editor.innerHTML += tag;
     saveDraft(); showToast("目次タグを挿入しました", "success");
 };
 
@@ -982,8 +993,8 @@ window.insertAnTag = () => {
     (cur.match(/\{\{AN(\d+)\}\}/g) || []).forEach(m => { const n = parseInt(m.match(/\d+/)[0]); if (n > maxNum) maxNum = n; });
     const tag = `{{AN${maxNum + 1}}}`;
     const sel = window.getSelection();
-    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) { sel.getRangeAt(0).insertNode(document.createTextNode(tag)); }
-    else { editor.innerHTML += tag; }
+    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) sel.getRangeAt(0).insertNode(document.createTextNode(tag));
+    else editor.innerHTML += tag;
     saveDraft(); showToast(`アンカー ${tag} を挿入しました`, "success");
 };
 
@@ -991,8 +1002,8 @@ window.insertChTag = () => {
     const editor = document.getElementById('explanation-text');
     const tag = '{{CH|ここにチェック内容を入力}}';
     const sel = window.getSelection();
-    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) { sel.getRangeAt(0).insertNode(document.createTextNode(tag)); }
-    else { editor.innerHTML += tag; }
+    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) sel.getRangeAt(0).insertNode(document.createTextNode(tag));
+    else editor.innerHTML += tag;
     saveDraft(); showToast("チェックボックスタグを挿入しました", "success");
 };
 
@@ -1000,8 +1011,8 @@ window.insertPoTag = () => {
     const editor = document.getElementById('explanation-text');
     const tag = '{{PO|ここにポイントを入力}}';
     const sel = window.getSelection();
-    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) { sel.getRangeAt(0).insertNode(document.createTextNode(tag)); }
-    else { editor.innerHTML += tag; }
+    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) sel.getRangeAt(0).insertNode(document.createTextNode(tag));
+    else editor.innerHTML += tag;
     saveDraft(); showToast("ポイントタグを挿入しました", "success");
 };
 
@@ -1009,24 +1020,23 @@ window.insertStTag = () => {
     const editor = document.getElementById('explanation-text');
     const tag = '{{ST|ステップ1の内容,ステップ2の内容,ステップ3の内容}}';
     const sel = window.getSelection();
-    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) { sel.getRangeAt(0).insertNode(document.createTextNode(tag)); }
-    else { editor.innerHTML += tag; }
+    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) sel.getRangeAt(0).insertNode(document.createTextNode(tag));
+    else editor.innerHTML += tag;
     saveDraft(); showToast("STEPタグを挿入しました", "success");
 };
 
-// ★ 問題コマンド挿入関数を追加
 window.insertQTag = () => {
     const editor = document.getElementById('explanation-text');
     const tag = '{{q|ここに問題文を入力}}';
     const sel = window.getSelection();
-    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) { sel.getRangeAt(0).insertNode(document.createTextNode(tag)); }
-    else { editor.innerHTML += tag; }
+    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) sel.getRangeAt(0).insertNode(document.createTextNode(tag));
+    else editor.innerHTML += tag;
     saveDraft(); showToast("問題タグを挿入しました", "success");
 };
 
 // ===== 投稿設定 =====
 window.switchPostMode = (m) => {
-    if (m === 'pdf_upload' && !(isVerifiedUser || isAdmin)) { m = 'normal'; }
+    if (m === 'pdf_upload' && !(isVerifiedUser || isAdmin)) m = 'normal';
     currentPostMode = m;
     ['normal', 'workbook', 'past_exam', 'pdf_upload'].forEach(mode => {
         const btn = document.getElementById(`tab-${mode}`);
@@ -1086,12 +1096,12 @@ window.handleImageSelect = async (e) => {
             const compressed = await compressImage(file);
             if (currentUser) {
                 const path = `posts/${currentUser.uid}/${Date.now()}_${Math.random().toString(36).slice(2)}.jpg`;
-                const url = await uploadImageToStorage(compressed, path);
+                const url = await uploadImageToStorage(compressed, path); // IMAGE_GAS_URL を内部で使用
                 selectedImages.push({ src: url, size: 3, id: Date.now() + Math.random() });
             } else {
                 selectedImages.push({ src: compressed, size: 3, id: Date.now() + Math.random() });
             }
-        } catch (err) { showToast("アップロードに失敗しました: " + err.message, "error"); }
+        } catch(err) { showToast("アップロードに失敗しました: " + err.message, "error"); }
     }
     renderImagePreviews(); saveDraft(); showToast("画像を追加しました", "success");
     e.target.value = '';
@@ -1102,14 +1112,14 @@ window.renderImagePreviews = () => {
     if (!container) return;
     container.innerHTML = selectedImages.map((img, i) => `
         <div class="relative shrink-0 w-32 flex flex-col gap-1 bg-white p-2 rounded-lg border border-gray-200">
-            <div class="w-28 h-28 rounded-lg bg-gray-100 bg-cover bg-center" style="background-image: url('${img.src}')"></div>
+            <div class="w-28 h-28 rounded-lg bg-gray-100 bg-cover bg-center" style="background-image:url('${img.src}')"></div>
             <div class="flex items-center gap-1 text-[10px]">
                 <span class="text-gray-500">サイズ:</span>
-                <input type="range" min="1" max="5" value="${img.size}" onchange="updateImageSize(${i}, this.value)" oninput="updateImageSizeDisplay(${i}, this.value)" class="flex-1 h-1 accent-orange-500">
+                <input type="range" min="1" max="5" value="${img.size}" onchange="updateImageSize(${i},this.value)" oninput="updateImageSizeDisplay(${i},this.value)" class="flex-1 h-1 accent-orange-500">
                 <span id="size-display-${i}" class="text-orange-600 font-bold w-3">${img.size}</span>
             </div>
             <div class="flex gap-1">
-                <button onclick="extractAndInsertText(${i}, event)" class="flex-1 bg-blue-50 text-blue-600 rounded px-2 py-1 text-[9px] font-bold hover:bg-blue-100"><i class="fa-solid fa-font"></i></button>
+                <button onclick="extractAndInsertText(${i},event)" class="flex-1 bg-blue-50 text-blue-600 rounded px-2 py-1 text-[9px] font-bold hover:bg-blue-100"><i class="fa-solid fa-font"></i></button>
                 <button onclick="insertImageAtCursor(${i})" class="flex-1 bg-green-50 text-green-600 rounded px-2 py-1 text-[9px] font-bold hover:bg-green-100"><i class="fa-solid fa-arrow-down"></i></button>
                 <button onclick="removeImage(${i})" class="bg-red-500 text-white rounded px-2 py-1 text-[9px] font-bold hover:bg-red-600"><i class="fa-solid fa-xmark"></i></button>
             </div>
@@ -1133,17 +1143,17 @@ window.extractAndInsertText = async (index, event) => {
             selection.getRangeAt(0).insertNode(document.createTextNode("\n" + text + "\n"));
         } else { editor.innerText += "\n" + text + "\n"; }
         saveDraft(); showToast("文字を抽出しました", "success");
-    } catch (err) { showToast("文字抽出に失敗: " + err.message, "error"); }
+    } catch(err) { showToast("文字抽出に失敗: " + err.message, "error"); }
     finally { if (btn) { btn.innerHTML = originalHTML; btn.disabled = false; } }
 };
 
 window.insertImageAtCursor = (index) => {
     const img = selectedImages[index];
     const editor = document.getElementById('explanation-text');
-    const imageTag = `{{image:${index + 1}:size:${img.size}}}`;
+    const imageTag = `{{image:${index+1}:size:${img.size}}}`;
     const selection = window.getSelection();
-    if (selection.rangeCount > 0 && editor.contains(selection.anchorNode)) { selection.getRangeAt(0).insertNode(document.createTextNode(imageTag)); }
-    else { editor.innerHTML += imageTag; }
+    if (selection.rangeCount > 0 && editor.contains(selection.anchorNode)) selection.getRangeAt(0).insertNode(document.createTextNode(imageTag));
+    else editor.innerHTML += imageTag;
     saveDraft(); showToast("画像を挿入しました", "success");
 };
 
@@ -1164,11 +1174,11 @@ window.handlePdfSelect = async (e) => {
                 const arrayBuffer = await file.arrayBuffer();
                 const pdf = await PDFDocument.load(arrayBuffer);
                 const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
-                copiedPages.forEach((page) => mergedPdf.addPage(page));
+                copiedPages.forEach(page => mergedPdf.addPage(page));
             }
             const mergedPdfBytes = await mergedPdf.save();
             const blob = new Blob([mergedPdfBytes], { type: 'application/pdf' });
-            const base64 = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(blob); });
+            const base64 = await new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(blob); });
             const summaryCount = selectedPdfs.filter(p => p.name.startsWith('まとめPDF')).length + 1;
             selectedPdfs.push({ name: `まとめPDF${summaryCount > 1 ? ' ' + summaryCount : ''}.pdf`, size: blob.size, base64, id: Date.now() + Math.random() });
             showToast("PDFを結合して追加しました", "success");
@@ -1177,7 +1187,7 @@ window.handlePdfSelect = async (e) => {
         showToast("PDFを読み込み中...", "info");
         const file = files[0];
         try {
-            const base64 = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); });
+            const base64 = await new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(file); });
             selectedPdfs.push({ name: file.name, size: file.size, base64, id: Date.now() + Math.random() });
         } catch(err) { showToast(file.name + "の読み込みに失敗しました", "error"); }
     }
@@ -1201,14 +1211,13 @@ window.renderPdfPreviews = () => {
 };
 
 window.removePdf = (index) => { selectedPdfs.splice(index, 1); renderPdfPreviews(); saveDraft(); };
-
 window.insertPdfTag = (index = 0) => {
     const editor = document.getElementById('explanation-text');
-    const tag = `{{pdf:${index + 1}}}`;
+    const tag = `{{pdf:${index+1}}}`;
     const sel = window.getSelection();
-    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) { sel.getRangeAt(0).insertNode(document.createTextNode(tag)); }
-    else { editor.innerHTML += tag; }
-    saveDraft(); showToast(`PDF${index + 1}のタグを挿入しました`, "success");
+    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) sel.getRangeAt(0).insertNode(document.createTextNode(tag));
+    else editor.innerHTML += tag;
+    saveDraft(); showToast(`PDF${index+1}のタグを挿入しました`, "success");
 };
 
 window.updatePdfToolbarIcon = () => {
@@ -1248,7 +1257,7 @@ window.addIconImage = async (inputElem, folderId) => {
         const compressed = await compressImage(file, 300, 0.8);
         if (currentUser) {
             const path = `icons/${currentUser.uid}/${Date.now()}_${Math.random().toString(36).slice(2)}.jpg`;
-            const url = await uploadImageToStorage(compressed, path);
+            const url = await uploadImageToStorage(compressed, path); // IMAGE_GAS_URL を内部で使用
             folder.images.push(url);
         } else { folder.images.push(compressed); }
         renderIconFoldersManager(); saveDraft(); await saveIconFoldersToFirestore(); showToast("アイコンを追加しました", "success");
@@ -1277,9 +1286,9 @@ function renderIconFoldersManager() {
                     <div class="relative shrink-0">
                         <img src="${img}" class="w-12 h-12 rounded-full object-cover border border-gray-200">
                         <span class="absolute -bottom-1 -right-1 bg-gray-800 text-white text-[8px] px-1 rounded-full border border-white">${f.id}.${idx}</span>
-                        <button onclick="deleteIconImage(${f.id}, ${idx})" class="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-[8px]">×</button>
+                        <button onclick="deleteIconImage(${f.id},${idx})" class="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-[8px]">×</button>
                     </div>`).join('')}
-                ${f.images.length < 5 ? `<label class="w-12 h-12 rounded-full border-2 border-dashed border-orange-300 flex items-center justify-center text-orange-400 hover:bg-orange-50 cursor-pointer shrink-0"><i class="fa-solid fa-plus"></i><input type="file" accept="image/*" class="hidden" onchange="addIconImage(this, ${f.id})"></label>` : ''}
+                ${f.images.length < 5 ? `<label class="w-12 h-12 rounded-full border-2 border-dashed border-orange-300 flex items-center justify-center text-orange-400 hover:bg-orange-50 cursor-pointer shrink-0"><i class="fa-solid fa-plus"></i><input type="file" accept="image/*" class="hidden" onchange="addIconImage(this,${f.id})"></label>` : ''}
             </div>
         </div>`).join('');
 }
@@ -1288,7 +1297,7 @@ function renderToolbarIconBadges() {
     if (!container) return;
     container.innerHTML = postIconFolders.map(f => `
         <div class="flex items-center bg-gray-100 rounded-full border border-gray-200 shadow-sm cursor-pointer">
-            <button type="button" onclick="insertIconTag(${f.id}, 0)" class="px-2 py-1 text-[10px] font-bold text-gray-700 hover:text-orange-600 rounded-l-full">${escHtml(f.name)}</button>
+            <button type="button" onclick="insertIconTag(${f.id},0)" class="px-2 py-1 text-[10px] font-bold text-gray-700 hover:text-orange-600 rounded-l-full">${escHtml(f.name)}</button>
             <button type="button" onclick="toggleVariantMenu(${f.id})" class="px-1 py-1 text-[8px] text-gray-500 border-l border-gray-200 hover:bg-gray-200 rounded-r-full"><i class="fa-solid fa-caret-up"></i></button>
         </div>`).join('');
 }
@@ -1297,16 +1306,16 @@ window.toggleVariantMenu = (folderId) => {
     if (activeVariantMenu === folderId) { menu.classList.add('hidden'); activeVariantMenu = null; return; }
     const folder = postIconFolders.find(f => f.id === folderId);
     if (!folder) return;
-    if (folder.images.length === 0) { menu.innerHTML = '<span class="text-[10px] text-gray-400 px-2 py-1">画像がありません</span>'; }
-    else { menu.innerHTML = folder.images.map((img, idx) => `<img src="${img}" onclick="insertIconTag(${folderId}, ${idx}); document.getElementById('icon-variant-menu').classList.add('hidden'); activeVariantMenu = null;" class="w-10 h-10 rounded-full object-cover cursor-pointer hover:ring-2 hover:ring-orange-400" title="差分 ${idx}">`).join(''); }
+    if (folder.images.length === 0) menu.innerHTML = '<span class="text-[10px] text-gray-400 px-2 py-1">画像がありません</span>';
+    else menu.innerHTML = folder.images.map((img, idx) => `<img src="${img}" onclick="insertIconTag(${folderId},${idx}); document.getElementById('icon-variant-menu').classList.add('hidden'); activeVariantMenu=null;" class="w-10 h-10 rounded-full object-cover cursor-pointer hover:ring-2 hover:ring-orange-400" title="差分 ${idx}">`).join('');
     menu.classList.remove('hidden'); menu.classList.add('flex'); activeVariantMenu = folderId;
 };
 window.insertIconTag = (folderId, imgIdx) => {
     const editor = document.getElementById('explanation-text');
     const tag = `\n{{icon${folderId}.${imgIdx}}} セリフを入力\n`;
     const sel = window.getSelection();
-    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) { sel.getRangeAt(0).insertNode(document.createTextNode(tag)); }
-    else { editor.innerHTML += tag; }
+    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) sel.getRangeAt(0).insertNode(document.createTextNode(tag));
+    else editor.innerHTML += tag;
     saveDraft(); showToast(`アイコンを挿入しました`, "success");
 };
 document.addEventListener('click', (e) => {
@@ -1339,7 +1348,7 @@ window.selectGoogleLogin = async () => {
     try {
         await signInWithPopup(auth, googleProvider);
         window.location.reload();
-    } catch (e) {
+    } catch(e) {
         if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') {
             showToast("ログイン失敗: " + (e.message || e.code), "error");
         }
@@ -1352,21 +1361,24 @@ onAuthStateChanged(auth, async (user) => {
     if (loadingEl) { loadingEl.style.opacity = '0'; loadingEl.style.transition = 'opacity 0.2s'; setTimeout(() => loadingEl.classList.add('hidden'), 200); }
     if (user) {
         currentUser = user;
-        try { const idTokenResult = await user.getIdTokenResult(); isAdmin = !!idTokenResult.claims.admin; } catch (e) { isAdmin = false; }
+        try { const idTokenResult = await user.getIdTokenResult(); isAdmin = !!idTokenResult.claims.admin; } catch(e) { isAdmin = false; }
         const userRef = doc(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'users', user.uid);
         const userSnap = await getDoc(userRef);
-        if (userSnap.exists()) {
-            isVerifiedUser = userSnap.data().isVerified === true;
-        }
+        if (userSnap.exists()) isVerifiedUser = userSnap.data().isVerified === true;
         if (user.displayName) { initializeEditor(); }
-        else { document.getElementById('post-form-screen').classList.add('hidden'); document.getElementById('auth-screen').classList.remove('hidden'); document.getElementById('auth-screen').classList.add('flex'); }
+        else {
+            document.getElementById('post-form-screen').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('auth-screen').classList.add('flex');
+        }
     } else {
         document.getElementById('post-form-screen').classList.add('hidden');
-        document.getElementById('login-method-screen').classList.remove('hidden'); document.getElementById('login-method-screen').classList.add('flex');
+        document.getElementById('login-method-screen').classList.remove('hidden');
+        document.getElementById('login-method-screen').classList.add('flex');
     }
 });
 
-document.getElementById('login-form').addEventListener('submit', async(e) => {
+document.getElementById('login-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = document.getElementById('username-input').value.trim();
     if (!name) return;
@@ -1390,7 +1402,7 @@ function initializeEditor() {
     document.getElementById('tab-pdf_upload')?.classList.toggle('hidden', !(isVerifiedUser || isAdmin));
     const urlParams = new URLSearchParams(window.location.search);
     const postId = urlParams.get('post');
-    if (postId) { loadPostForEditing(postId); }
+    if (postId) loadPostForEditing(postId);
     else { loadDraft(); loadIconFoldersFromFirestore(); }
     renderToolbarOrder();
 }
@@ -1431,7 +1443,7 @@ async function loadPostForEditing(postId) {
         renderHashtagListForm(); renderImagePreviews(); renderPdfPreviews(); renderToolbarIconBadges();
         document.getElementById('submit-btn').textContent = '上書きする';
         showToast('投稿を読み込みました', 'success');
-    } catch (e) { showToast('読み込みに失敗しました: ' + e.message, 'error'); }
+    } catch(e) { showToast('読み込みに失敗しました: ' + e.message, 'error'); }
 }
 
 // ===== 投稿送信 =====
@@ -1483,21 +1495,25 @@ window.submitPost = async () => {
         const authorRegion = guessRegion();
         const tags = [...postHashtags];
         explanation = processUrlPreviews(explanation);
-        const plainTextForCheck = (text + "\n" + explanation.replace(/<[^>]*>/g, '')).substring(0, 1000);
+        
+        // 追加: 本文から計算式パターンを抽出
+        const qPatterns = generateQPatterns(explanation);
+
+        const plainTextForCheck = (text + "\n" + explanation.replace(/<[^>]*>/g,'')).substring(0, 1000);
         if (plainTextForCheck.trim()) {
             try {
                 const checkResponse = await fetch(GAS_URL, { method: "POST", body: JSON.stringify({ action: "checkText", text: plainTextForCheck }) });
                 const checkData = await checkResponse.json();
                 if (checkData.isSafe === false) { showToast("🚨投稿ブロック: " + checkData.reason, 'error'); return; }
-            } catch (aiError) { showToast("AI通信エラーのため、審査をスキップしました", 'info'); }
+            } catch(aiError) { showToast("AI通信エラーのため、審査をスキップしました", 'info'); }
         }
         btn.textContent = '保存処理中...';
 
-        // PDF投稿
+        // ===== PDF投稿（PDF_GAS_URL を使用）=====
         if (currentPostMode === 'pdf_upload') {
             const progressOverlay = document.createElement('div');
             progressOverlay.className = "fixed top-20 right-4 z-[9999] bg-white p-4 rounded-xl shadow-2xl border border-gray-200 animate-slide-in-right flex flex-col gap-2 w-72";
-            progressOverlay.innerHTML = `<div class="flex items-center justify-between mb-1"><div class="text-gray-800 text-sm font-bold" id="pdf-progress-title"><i class="fa-solid fa-spinner fa-spin text-orange-500"></i> 準備中...</div><div id="pdf-progress-text" class="text-orange-500 font-bold text-sm">0%</div></div><div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden shadow-inner"><div id="pdf-progress-bar" class="h-full bg-orange-500 transition-all duration-200" style="width: 0%"></div></div>`;
+            progressOverlay.innerHTML = `<div class="flex items-center justify-between mb-1"><div class="text-gray-800 text-sm font-bold" id="pdf-progress-title"><i class="fa-solid fa-spinner fa-spin text-orange-500"></i> 準備中...</div><div id="pdf-progress-text" class="text-orange-500 font-bold text-sm">0%</div></div><div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden shadow-inner"><div id="pdf-progress-bar" class="h-full bg-orange-500 transition-all duration-200" style="width:0%"></div></div>`;
             document.body.appendChild(progressOverlay);
             await new Promise(resolve => setTimeout(resolve, 100));
             try {
@@ -1518,10 +1534,14 @@ window.submitPost = async () => {
                         btn.textContent = `アップロード中... ${i+1}/${selectedPdfs.length} (${fakeProgress}%)`;
                     }, 500);
                     const base64Raw = pdfData.base64.includes(',') ? pdfData.base64.split(',')[1] : pdfData.base64;
-                    const response = await fetch(UPLOAD_GAS_URL, { method: 'POST', body: JSON.stringify({ action: 'uploadPdf', filename: pdfData.name, pdfBase64: base64Raw, uid: currentUser.uid }) });
+                    // ===== 修正点④ PDFアップロードは PDF_GAS_URL を使用 =====
+                    const response = await fetch(PDF_GAS_URL, {
+                        method: 'POST',
+                        body: JSON.stringify({ action: 'uploadPdf', filename: pdfData.name, pdfBase64: base64Raw, uid: currentUser.uid })
+                    });
                     clearInterval(fakeInterval);
                     let data;
-                    try { data = await response.json(); } catch (err) { throw new Error("GASからの応答が不正です"); }
+                    try { data = await response.json(); } catch(err) { throw new Error("GASからの応答が不正です"); }
                     if (data.error) throw new Error(data.message || "アップロードに失敗しました");
                     const bar = document.getElementById('pdf-progress-bar'); const textEl = document.getElementById('pdf-progress-text');
                     if (bar) bar.style.width = `100%`; if (textEl) textEl.textContent = `100%`;
@@ -1530,10 +1550,10 @@ window.submitPost = async () => {
                 const pdfUrl = uploadedPdfUrls[0]?.url || '';
                 const pdfFilename = uploadedPdfUrls[0]?.filename || '';
                 if (editPostId) {
-                    await updateDoc(doc(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'problems', editPostId), { text, explanation, category, style, postType: 'pdf_upload', pdfUrl, pdfFilename, pdfUrls: uploadedPdfUrls, difficultyLevel, deviationValue, tags, allowComment: postAllowComment, isEdited: true, editedAt: serverTimestamp() });
+                    await updateDoc(doc(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'problems', editPostId), { text, explanation, category, style, postType: 'pdf_upload', pdfUrl, pdfFilename, pdfUrls: uploadedPdfUrls, difficultyLevel, deviationValue, tags, allowComment: postAllowComment, isEdited: true, editedAt: serverTimestamp(), qPatterns: qPatterns });
                     showToast("PDF投稿を上書き保存しました", "success");
                 } else {
-                    await addDoc(collection(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'problems'), { text, explanation, category, style, postType: 'pdf_upload', pdfUrl, pdfFilename, pdfUrls: uploadedPdfUrls, difficultyLevel, deviationValue, tags, authorId: currentUser.uid, authorName: currentUser.displayName, authorLang, authorRegion, isAdmin, adminRank: 5, likes: 0, timestamp: serverTimestamp(), allowComment: postAllowComment });
+                    await addDoc(collection(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'problems'), { text, explanation, category, style, postType: 'pdf_upload', pdfUrl, pdfFilename, pdfUrls: uploadedPdfUrls, difficultyLevel, deviationValue, tags, authorId: currentUser.uid, authorName: currentUser.displayName, authorLang, authorRegion, isAdmin, adminRank: 5, likes: 0, timestamp: serverTimestamp(), allowComment: postAllowComment, qPatterns: qPatterns });
                     try {
                         const today = new Date().toISOString().slice(0, 10);
                         const limitRef = doc(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'daily_limits', currentUser.uid);
@@ -1544,17 +1564,17 @@ window.submitPost = async () => {
                     } catch(e) {}
                     showToast("PDF投稿が完了しました", "success");
                 }
-            } catch (err) { progressOverlay.remove(); throw new Error("PDFアップロード失敗: " + err.message); }
+            } catch(err) { progressOverlay.remove(); throw new Error("PDFアップロード失敗: " + err.message); }
             clearDraft(); progressOverlay.remove(); closePostForm();
             updateSitemapToGitHub(); return;
         }
 
         // 通常投稿
         if (editPostId) {
-            await updateDoc(doc(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'problems', editPostId), { text, explanation, category, style, postType: currentPostMode, schoolName: currentPostMode === 'past_exam' ? schoolName : null, workbookName: currentPostMode === 'workbook' ? workbookName : null, questionNumber: currentPostMode === 'workbook' ? questionNumber : null, pageNumber: currentPostMode === 'workbook' ? pageNumber : null, difficultyLevel, deviationValue, images: selectedImages, tags, iconFolders: postIconFolders, iconSettings: postIconSettings, allowComment: postAllowComment, isEdited: true, editedAt: serverTimestamp() });
+            await updateDoc(doc(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'problems', editPostId), { text, explanation, category, style, postType: currentPostMode, schoolName: currentPostMode === 'past_exam' ? schoolName : null, workbookName: currentPostMode === 'workbook' ? workbookName : null, questionNumber: currentPostMode === 'workbook' ? questionNumber : null, pageNumber: currentPostMode === 'workbook' ? pageNumber : null, difficultyLevel, deviationValue, images: selectedImages, tags, iconFolders: postIconFolders, iconSettings: postIconSettings, allowComment: postAllowComment, isEdited: true, editedAt: serverTimestamp(), qPatterns: qPatterns });
             showToast("投稿を上書き保存しました", 'success');
         } else {
-            await addDoc(collection(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'problems'), { text, explanation, category, style, postType: currentPostMode, schoolName: currentPostMode === 'past_exam' ? schoolName : null, workbookName: currentPostMode === 'workbook' ? workbookName : null, questionNumber: currentPostMode === 'workbook' ? questionNumber : null, pageNumber: currentPostMode === 'workbook' ? pageNumber : null, difficultyLevel, deviationValue, images: selectedImages, tags, iconFolders: postIconFolders, iconSettings: postIconSettings, allowComment: postAllowComment, authorId: currentUser.uid, authorName: currentUser.displayName, authorLang, authorRegion, isAdmin, adminRank: 5, likes: 0, timestamp: serverTimestamp() });
+            await addDoc(collection(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'problems'), { text, explanation, category, style, postType: currentPostMode, schoolName: currentPostMode === 'past_exam' ? schoolName : null, workbookName: currentPostMode === 'workbook' ? workbookName : null, questionNumber: currentPostMode === 'workbook' ? questionNumber : null, pageNumber: currentPostMode === 'workbook' ? pageNumber : null, difficultyLevel, deviationValue, images: selectedImages, tags, iconFolders: postIconFolders, iconSettings: postIconSettings, allowComment: postAllowComment, authorId: currentUser.uid, authorName: currentUser.displayName, authorLang, authorRegion, isAdmin, adminRank: 5, likes: 0, timestamp: serverTimestamp(), qPatterns: qPatterns });
             showToast("投稿しました", 'success');
             try {
                 const today = new Date().toISOString().slice(0, 10);
@@ -1567,7 +1587,7 @@ window.submitPost = async () => {
         }
         clearDraft(); closePostForm();
         updateSitemapToGitHub();
-    } catch (err) { showToast("送信エラー: " + err.message, 'error'); }
+    } catch(err) { showToast("送信エラー: " + err.message, 'error'); }
     finally { btn.disabled = false; btn.textContent = isEditMode ? '上書きする' : '公開する'; }
 };
 
@@ -1586,7 +1606,7 @@ window.saveDraft = () => {
             allowComment: postAllowComment
         }));
         document.getElementById('save-status').textContent = '保存✔︎';
-        setTimeout(() => { const s = document.getElementById('save-status'); if(s) s.textContent = '保存…'; }, 2000);
+        setTimeout(() => { const s = document.getElementById('save-status'); if (s) s.textContent = '保存…'; }, 2000);
     } catch(e) {}
 };
 
@@ -1598,7 +1618,7 @@ const loadDraft = () => {
     if (d.images) { selectedImages = d.images; renderImagePreviews(); }
     if (d.pdfs) { selectedPdfs = d.pdfs; renderPdfPreviews(); }
     if (d.tags) { postHashtags = d.tags; renderHashtagListForm(); }
-    if (d.iconFolders) { postIconFolders = d.iconFolders; }
+    if (d.iconFolders) postIconFolders = d.iconFolders;
     if (d.iconSettings) { postIconSettings = d.iconSettings; document.getElementById('icon-setting-bubble').checked = d.iconSettings.showBubble; document.getElementById('icon-setting-name').checked = d.iconSettings.showName; }
     if (typeof d.allowComment !== 'undefined') { postAllowComment = d.allowComment; document.getElementById('allow-comment-toggle').checked = postAllowComment; }
     renderToolbarIconBadges();
@@ -1629,7 +1649,6 @@ window.togglePdfPanel = () => {
     document.getElementById('image-panel').classList.add('translate-y-full');
 };
 
-
 // ===== 閉じる =====
 window.closePostForm = () => {
     const title = document.getElementById('problem-text').value;
@@ -1640,7 +1659,6 @@ window.closePostForm = () => {
     window.location.href = 'index.html';
 };
 
-// ===== イベントリスナー =====
 window.addEventListener('popstate', () => {
     const ps = document.getElementById('post-form-screen');
     if (ps && !ps.classList.contains('hidden')) closePostForm();
@@ -1653,42 +1671,32 @@ window.updateSitemapToGitHub = async () => {
     try {
         const postsSnap = await getDocs(query(collection(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'problems'), orderBy('timestamp', 'desc'), limit(500)));
         const dicSnap = await getDocs(query(collection(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'dictionary'), orderBy('updatedAt', 'desc'), limit(500)));
-
         let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
         xml += `  <url>\n    <loc>${BASE_URL}/</loc>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n    <lastmod>${today}</lastmod>\n  </url>\n`;
         xml += `  <url>\n    <loc>${BASE_URL}/dictionary.html</loc>\n    <changefreq>daily</changefreq>\n    <priority>0.9</priority>\n    <lastmod>${today}</lastmod>\n  </url>\n`;
         xml += `  <url>\n    <loc>${BASE_URL}/help.html</loc>\n    <changefreq>monthly</changefreq>\n    <priority>0.5</priority>\n  </url>\n`;
-
         postsSnap.docs.forEach(docSnap => {
             const post = docSnap.data();
             if (post.isPrivate) return;
-            const lastmod = post.editedAt?.toDate ? post.editedAt.toDate().toISOString().slice(0, 10) : (post.timestamp?.toDate ? post.timestamp.toDate().toISOString().slice(0, 10) : today);
+            const lastmod = post.editedAt?.toDate ? post.editedAt.toDate().toISOString().slice(0,10) : (post.timestamp?.toDate ? post.timestamp.toDate().toISOString().slice(0,10) : today);
             const priority = (post.likes || 0) >= 10 ? '0.9' : (post.likes || 0) >= 5 ? '0.8' : '0.7';
             xml += `  <url>\n    <loc>${BASE_URL}/?post=${docSnap.id}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>${priority}</priority>\n    <lastmod>${lastmod}</lastmod>\n  </url>\n`;
         });
         dicSnap.docs.forEach(docSnap => {
             const word = docSnap.data();
-            const lastmod = word.updatedAt?.toDate ? word.updatedAt.toDate().toISOString().slice(0, 10) : today;
-            const encodedTitle = encodeURIComponent(word.title);
-            xml += `  <url>\n    <loc>${BASE_URL}/dictionary.html?word=${encodedTitle}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n    <lastmod>${lastmod}</lastmod>\n  </url>\n`;
+            const lastmod = word.updatedAt?.toDate ? word.updatedAt.toDate().toISOString().slice(0,10) : today;
+            xml += `  <url>\n    <loc>${BASE_URL}/dictionary.html?word=${encodeURIComponent(word.title)}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n    <lastmod>${lastmod}</lastmod>\n  </url>\n`;
         });
         xml += `</urlset>`;
-
-        fetch(GAS_SITEMAP_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ sitemapXml: xml })
-        }).then(response => response.json())
-          .then(result => { if (result.success) console.log('サイトマップが自動更新されました'); else console.error('サイトマップ更新エラー:', result.message); })
-          .catch(e => console.error("サイトマップ送信エラー:", e));
+        fetch(GAS_SITEMAP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ sitemapXml: xml }) })
+            .then(r => r.json()).then(result => { if (result.success) console.log('サイトマップ更新完了'); else console.error('サイトマップ更新エラー:', result.message); })
+            .catch(e => console.error("サイトマップ送信エラー:", e));
     } catch(e) { console.error("サイトマップ自動生成エラー:", e); }
 };
 
-// Service Worker
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/firebase-messaging-sw.js').catch(err => console.warn('SW登録失敗:', err));
 }
-
 </script>
 </body>
 </html>
