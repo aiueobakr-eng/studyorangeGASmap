@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f97316">
+<title>マイリスト - StudyOrange Plus</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,'Hiragino Sans',sans-serif;background:#0f0f0f;min-height:100dvh;color:#fff;}
+
+/* トップバー */
+#top-bar{
+  position:sticky;top:0;z-index:50;background:#0f0f0f;
+  padding:10px 16px;display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid #222;
+}
+#top-bar button{background:none;border:none;color:#fff;cursor:pointer;font-size:1rem;padding:4px;}
+#top-bar .logo{font-size:.85rem;font-weight:800;color:#f97316;flex:1;}
+
+/* プレイリストヘッダー */
+#playlist-header{
+  background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);
+  padding:24px 20px 20px;position:relative;overflow:hidden;
+}
+#playlist-header::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(249,115,22,.15),transparent);
+}
+#pl-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(249,115,22,.2);border:1px solid rgba(249,115,22,.4);
+  color:#f97316;font-size:.68rem;font-weight:700;padding:3px 10px;border-radius:20px;
+  margin-bottom:10px;position:relative;
+}
+#pl-title{font-size:1.3rem;font-weight:800;color:#fff;margin-bottom:8px;line-height:1.3;position:relative;}
+#pl-meta{font-size:.75rem;color:#aaa;position:relative;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+#pl-vis-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 10px;border-radius:20px;font-size:.68rem;font-weight:700;
+}
+#pl-actions{
+  display:flex;gap:8px;margin-top:16px;position:relative;
+}
+.pl-action-btn{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:8px 16px;border-radius:20px;font-size:.78rem;font-weight:700;
+  cursor:pointer;font-family:inherit;border:none;
+}
+
+/* 投稿リスト */
+#playlist-body{background:#0f0f0f;padding:8px 0 80px;}
+
+.pl-item{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:10px 16px;cursor:pointer;transition:background .15s;
+  border-bottom:1px solid #1a1a1a;
+}
+.pl-item:hover{background:#1a1a1a;}
+.pl-item.active{background:#1f1f1f;border-left:3px solid #f97316;}
+
+.pl-num{
+  font-size:.75rem;color:#aaa;font-weight:700;
+  min-width:24px;text-align:center;padding-top:2px;flex-shrink:0;
+}
+.pl-thumb{
+  width:80px;height:56px;border-radius:6px;background:#1a1a1a;
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  color:#f97316;font-size:.68rem;font-weight:700;overflow:hidden;position:relative;
+}
+.pl-thumb-overlay{
+  position:absolute;inset:0;background:rgba(249,115,22,.85);
+  display:flex;align-items:center;justify-content:center;
+}
+.pl-info{flex:1;min-width:0;}
+.pl-item-title{
+  font-size:.85rem;font-weight:700;color:#fff;line-height:1.4;
+  margin-bottom:4px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.pl-item-meta{font-size:.68rem;color:#aaa;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+
+/* 空 */
+.empty-pl{text-align:center;padding:60px 20px;color:#444;}
+.empty-pl i{font-size:2.5rem;margin-bottom:16px;display:block;}
+
+/* ローディング */
+.loading-pl{text-align:center;padding:48px 20px;color:#555;}
+
+/* 全リスト表示モード */
+#all-lists-view{padding:12px 16px 80px;}
+.all-list-card{
+  background:#1a1a1a;border-radius:14px;padding:14px 16px;
+  margin-bottom:12px;cursor:pointer;transition:background .15s;
+  display:flex;align-items:center;gap:14px;border:1px solid #222;
+}
+.all-list-card:hover{background:#222;}
+.all-list-thumb{
+  width:60px;height:44px;border-radius:8px;background:#0f0f0f;
+  flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:#f97316;font-weight:800;
+}
+
+/* ★ インライン投稿詳細オーバーレイ */
+#post-detail-overlay{
+  position:fixed;inset:0;z-index:100;
+  background:#0f0f0f;overflow-y:auto;
+  display:none;flex-direction:column;
+}
+#post-detail-overlay.open{display:flex;}
+#post-detail-topbar{
+  position:sticky;top:0;z-index:10;background:#0f0f0f;
+  padding:10px 16px;display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid #222;
+}
+#post-detail-topbar button{background:none;border:none;color:#fff;cursor:pointer;font-size:1rem;padding:4px;}
+#post-detail-content{
+  padding:20px 16px 80px;max-width:640px;width:100%;margin:0 auto;
+}
+.detail-category-badge{
+  display:inline-block;font-size:.65rem;font-weight:700;
+  padding:3px 10px;border-radius:20px;margin-bottom:12px;
+}
+.detail-title{
+  font-size:1.1rem;font-weight:800;color:#fff;line-height:1.5;
+  margin-bottom:16px;word-break:break-word;
+}
+.detail-body{
+  font-size:.88rem;color:#ccc;line-height:1.8;
+  white-space:pre-wrap;word-break:break-word;margin-bottom:20px;
+}
+.detail-meta-row{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:14px 0;border-top:1px solid #222;margin-top:8px;
+  font-size:.75rem;color:#666;
+}
+.detail-open-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:10px 20px;background:#f97316;color:#fff;
+  border:none;border-radius:20px;font-size:.82rem;font-weight:700;
+  cursor:pointer;font-family:inherit;margin-top:16px;
+}
+</style>
+</head>
+<body>
+
+<div id="top-bar">
+  <button id="top-back-btn"><i class="fa-solid fa-arrow-left"></i></button>
+  <span class="logo">StudyOrange <span style="font-size:.6rem;border:1px solid #f97316;border-radius:3px;padding:0 4px;">Plus</span></span>
+  <button id="share-btn" onclick="shareCurrent()" title="共有">
+    <i class="fa-solid fa-arrow-up-from-bracket"></i>
+  </button>
+</div>
+
+<!-- プレイリストヘッダー -->
+<div id="playlist-header" style="display:none;">
+  <div id="pl-badge"><i class="fa-solid fa-list"></i> プレイリスト</div>
+  <div id="pl-title">読み込み中…</div>
+  <div id="pl-meta">
+    <span id="pl-count"></span>
+    <span id="pl-vis-badge"></span>
+  </div>
+  <div id="pl-actions"></div>
+</div>
+
+<!-- メインコンテンツ -->
+<div id="playlist-body">
+  <div class="loading-pl">
+    <i class="fa-solid fa-spinner fa-spin" style="font-size:1.5rem;color:#f97316;display:block;margin-bottom:12px;"></i>
+    読み込み中…
+  </div>
+</div>
+
+<!-- 全公開リスト表示 -->
+<div id="all-lists-view" style="display:none;"></div>
+
+<!-- ★ インライン投稿詳細オーバーレイ -->
+<div id="post-detail-overlay">
+  <div id="post-detail-topbar">
+    <button onclick="closePostDetail()"><i class="fa-solid fa-arrow-left"></i></button>
+    <span style="font-size:.88rem;font-weight:700;flex:1;color:#fff;" id="post-detail-topbar-title">マイリストに戻る</span>
+    <button onclick="openInMainApp()" title="メインアプリで開く" style="font-size:.75rem;padding:5px 10px;border-radius:16px;border:1px solid #333;color:#aaa;">
+      <i class="fa-solid fa-arrow-up-right-from-square"></i>
+    </button>
+  </div>
+  <div id="post-detail-content">
+    <div class="loading-pl"><i class="fa-solid fa-spinner fa-spin" style="color:#f97316;font-size:1.5rem;"></i></div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp, getApps, getApp } from
+  "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getFirestore, doc, getDoc, getDocs,
+         collection, query, orderBy, where }
+  from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+const FB = {
+  apiKey:            "AIzaSyDZxmTb1uQOutxzhyrkgQc_8rHcrqmGnFU",
+  authDomain:        "skyseed-7ea9c.firebaseapp.com",
+  projectId:         "skyseed-7ea9c",
+  storageBucket:     "skyseed-7ea9c.firebasestorage.app",
+  messagingSenderId: "137778308922",
+  appId:             "1:137778308922:web:2cf39b48dfc0e3eb345203"
+};
+const ROOM = "study-orange-default";
+const fbApp = getApps().length ? getApp() : initializeApp(FB);
+const db    = getFirestore(fbApp);
+
+const params = new URLSearchParams(location.search);
+const uid    = params.get("uid");
+const lid    = params.get("lid");
+
+const esc = s => String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const VIS_LABEL = { public:"🌐 公開", limited:"🔗 限定公開", private:"🔒 非公開" };
+const VIS_BG    = { public:"rgba(34,197,94,.15)", limited:"rgba(245,158,11,.15)", private:"rgba(148,163,184,.15)" };
+const VIS_C     = { public:"#22c55e", limited:"#f59e0b", private:"#94a3b8" };
+const catLbl    = { elementary:"小学生", junior:"中学生", high:"高校生" };
+const catBg     = { elementary:"#fef9c3", junior:"#dcfce7", high:"#dbeafe" };
+const catC      = { elementary:"#92400e", junior:"#166534", high:"#1d4ed8" };
+
+let currentList   = null;
+let currentPosts  = [];
+let currentIndex  = -1;
+let authorName    = "";
+let _currentOpenPostId = null;
+
+// ── 戻るボタン制御 ────────────────────────────────────────────────
+document.getElementById("top-back-btn").addEventListener("click", () => {
+  history.back();
+});
+
+async function init() {
+  if (!uid) { showError("URLが不正です"); return; }
+
+  try {
+    const usnap = await getDoc(doc(db,"artifacts",ROOM,"public","data","users",uid));
+    authorName = usnap.exists() ? (usnap.data().displayName || "") : "";
+  } catch {}
+
+  if (lid === "all") {
+    await loadAllLists();
+  } else if (lid) {
+    await loadSingleList(lid);
+  } else {
+    showError("リストが指定されていません");
+  }
+}
+
+// ── 単一リスト表示 ───────────────────────────────────────────────
+async function loadSingleList(listId) {
+  try {
+    const lsnap = await getDoc(doc(db,"artifacts",ROOM,"public","data","mylists",uid,"lists",listId));
+    if (!lsnap.exists()) { showError("リストが見つかりません"); return; }
+    currentList = { id: lsnap.id, ...lsnap.data() };
+
+    document.title = currentList.name + " - StudyOrange Plus";
+
+    // アイテム取得（orderBy のみ、where なしなのでインデックス不要）
+    const isnap = await getDocs(
+      query(collection(db,"artifacts",ROOM,"public","data","mylists",uid,"lists",listId,"items"),
+            orderBy("addedAt","asc"))
+    );
+    const items = isnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+    currentPosts = (await Promise.all(items.map(async item => {
+      try {
+        const ps = await getDoc(doc(db,"artifacts",ROOM,"public","data","problems",item.postId||item.id));
+        if (ps.exists()) return { id: ps.id, ...ps.data(), addedAt: item.addedAt };
+      } catch {}
+      return null;
+    }))).filter(Boolean);
+
+    renderHeader();
+    renderPlaylist();
+  } catch(e) {
+    console.error("[mylist-view] loadSingleList error:", e);
+    showError("読み込みに失敗しました");
+  }
+}
+
+function renderHeader() {
+  const header = document.getElementById("playlist-header");
+  header.style.display = "block";
+  document.getElementById("pl-title").textContent = currentList.name;
+  document.getElementById("pl-count").textContent = `${currentPosts.length} 件`;
+  const vis = currentList.visibility || "private";
+  const vb  = document.getElementById("pl-vis-badge");
+  vb.textContent = VIS_LABEL[vis] || "";
+  vb.style.background = VIS_BG[vis] || "transparent";
+  vb.style.color = VIS_C[vis] || "#aaa";
+
+  const actions = document.getElementById("pl-actions");
+  actions.innerHTML = `
+    <button onclick="location.href='mypage.html?uid=${uid}'"
+      class="pl-action-btn" style="background:rgba(255,255,255,.1);color:#fff;">
+      <i class="fa-solid fa-user"></i> ${esc(authorName)}
+    </button>`;
+}
+
+function renderPlaylist() {
+  const body = document.getElementById("playlist-body");
+  if (!currentPosts.length) {
+    body.innerHTML = `<div class="empty-pl">
+      <i class="fa-solid fa-list" style="color:#333;"></i>
+      このリストにはまだ記事がありません
+    </div>`;
+    return;
+  }
+
+  body.innerHTML = currentPosts.map((p, i) => {
+    const isActive = i === currentIndex;
+    const badge = catBg[p.category]
+      ? `<span style="font-size:.6rem;font-weight:700;padding:1px 6px;border-radius:6px;
+                      background:${catBg[p.category]};color:${catC[p.category]};">${catLbl[p.category]}</span>`
+      : "";
+    const likes = p.likes || 0;
+
+    return `
+      <div class="pl-item${isActive?' active':''}" onclick="goToPost('${p.id}',${i})" data-idx="${i}">
+        <div class="pl-num">${isActive ? '<i class="fa-solid fa-play" style="color:#f97316;font-size:.65rem;"></i>' : i+1}</div>
+        <div class="pl-thumb">
+          ${isActive ? `<div class="pl-thumb-overlay"><i class="fa-solid fa-play" style="color:#fff;font-size:1rem;"></i></div>` : ""}
+          <span style="color:#444;font-size:.6rem;text-align:center;padding:4px;">${esc((p.text||"").substring(0,10))}</span>
+        </div>
+        <div class="pl-info">
+          <div class="pl-item-title">${esc(p.text||"（タイトルなし）")}</div>
+          <div class="pl-item-meta">
+            ${badge}
+            <span><i class="fa-solid fa-heart" style="color:#f9a8d4;"></i> ${likes}</span>
+            <span>${p.authorName ? esc(p.authorName) : ""}</span>
+          </div>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+// ★ 投稿タップ → インラインオーバーレイで表示
+window.goToPost = function(postId, idx) {
+  currentIndex = idx;
+  _currentOpenPostId = postId;
+  renderPlaylist(); // アクティブ状態を更新
+
+  const overlay = document.getElementById("post-detail-overlay");
+  const content = document.getElementById("post-detail-content");
+  const topbarTitle = document.getElementById("post-detail-topbar-title");
+
+  if (currentList) {
+    topbarTitle.textContent = currentList.name;
+  }
+
+  content.innerHTML = `<div class="loading-pl"><i class="fa-solid fa-spinner fa-spin" style="color:#f97316;font-size:1.5rem;"></i></div>`;
+  overlay.classList.add("open");
+  overlay.scrollTop = 0;
+
+  // postデータはすでに currentPosts に入っている
+  const p = currentPosts[idx];
+  if (p) {
+    renderPostDetail(p);
+  } else {
+    content.innerHTML = `<div class="empty-pl"><i class="fa-solid fa-triangle-exclamation" style="color:#ef4444;"></i><div style="margin-top:8px;color:#666;font-size:.85rem;">記事が見つかりません</div></div>`;
+  }
+};
+
+function renderPostDetail(p) {
+  const content = document.getElementById("post-detail-content");
+  const badge = catBg[p.category]
+    ? `<span class="detail-category-badge" style="background:${catBg[p.category]};color:${catC[p.category]};">${catLbl[p.category]}</span>`
+    : "";
+  const date = p.timestamp?.toDate ? p.timestamp.toDate().toLocaleDateString("ja-JP") : "";
+  const body = p.body || p.content || "";
+
+  content.innerHTML = `
+    ${badge}
+    <div class="detail-title">${esc(p.text || "（タイトルなし）")}</div>
+    ${body ? `<div class="detail-body">${esc(body)}</div>` : ""}
+    <div class="detail-meta-row">
+      <span><i class="fa-solid fa-user" style="color:#555;margin-right:4px;"></i>${esc(p.authorName || "")}</span>
+      <span><i class="fa-solid fa-heart" style="color:#f9a8d4;margin-right:4px;"></i>${p.likes || 0}</span>
+      ${date ? `<span>${date}</span>` : ""}
+    </div>
+    <button class="detail-open-btn" onclick="openInMainApp()">
+      <i class="fa-solid fa-arrow-up-right-from-square"></i> 詳細ページで開く
+    </button>`;
+}
+
+// ★ オーバーレイを閉じてリストに戻る
+window.closePostDetail = function() {
+  const overlay = document.getElementById("post-detail-overlay");
+  overlay.classList.remove("open");
+};
+
+// ★ メインアプリで開く
+window.openInMainApp = function() {
+  if (_currentOpenPostId) {
+    location.href = `/?post=${_currentOpenPostId}`;
+  }
+};
+
+// ── 全公開リスト表示 ─────────────────────────────────────────────
+// ★ Fix: orderBy を削除してクライアント側でソート（複合インデックス不要）
+async function loadAllLists() {
+  document.getElementById("playlist-body").style.display = "none";
+  const area = document.getElementById("all-lists-view");
+  area.style.display = "block";
+
+  try {
+    // where のみ（orderBy なし）で取得し、クライアントでソート
+    const snap = await getDocs(
+      query(
+        collection(db,"artifacts",ROOM,"public","data","mylists",uid,"lists"),
+        where("visibility","==","public")
+      )
+    );
+    const lists = snap.docs
+      .map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
+
+    document.title = (authorName || "公開") + "のマイリスト - StudyOrange Plus";
+
+    if (!lists.length) {
+      area.innerHTML = `<div class="empty-pl">
+        <i class="fa-regular fa-bookmark" style="color:#333;"></i>
+        公開リストがありません
+      </div>`;
+      return;
+    }
+
+    area.innerHTML = `
+      <div style="padding:8px 0 16px;">
+        <div style="font-size:.75rem;color:#666;margin-bottom:12px;">
+          ${esc(authorName)} さんの公開リスト（${lists.length}件）
+        </div>
+        ${lists.map(l => `
+          <div class="all-list-card" onclick="location.href='mylist-view.html?uid=${uid}&lid=${l.id}'">
+            <div class="all-list-thumb">
+              <span style="font-size:1.1rem;">${l.itemCount||0}</span>
+              <span style="font-size:.52rem;color:#666;">件</span>
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:.9rem;font-weight:700;color:#fff;margin-bottom:3px;
+                          white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(l.name)}</div>
+              <div style="font-size:.7rem;color:#22c55e;">🌐 公開</div>
+            </div>
+            <i class="fa-solid fa-chevron-right" style="color:#444;flex-shrink:0;"></i>
+          </div>`).join("")}
+      </div>`;
+  } catch(e) {
+    console.error("[mylist-view] loadAllLists error:", e);
+    area.innerHTML = `<div class="empty-pl"><i class="fa-solid fa-triangle-exclamation" style="color:#ef4444;"></i>読み込みに失敗しました</div>`;
+  }
+}
+
+// ── 共有 ─────────────────────────────────────────────────────────
+window.shareCurrent = async function() {
+  const url  = location.href;
+  const name = currentList?.name || "マイリスト";
+  if (navigator.share) {
+    try { await navigator.share({ title: name + " - StudyOrange Plus", url }); } catch {}
+  } else {
+    try { await navigator.clipboard.writeText(url); alert("URLをコピーしました"); }
+    catch { alert(url); }
+  }
+};
+
+function showError(msg) {
+  document.getElementById("playlist-body").innerHTML = `
+    <div class="empty-pl">
+      <i class="fa-solid fa-triangle-exclamation" style="color:#ef4444;"></i>
+      <div style="margin-top:8px;color:#666;font-size:.85rem;">${esc(msg)}</div>
+      <button onclick="history.back()" style="margin-top:16px;padding:8px 20px;background:#f97316;
+              color:#fff;border:none;border-radius:20px;font-size:.82rem;font-weight:700;cursor:pointer;">
+        戻る
+      </button>
+    </div>`;
+}
+
+init();
+</script>
+</body>
+</html>

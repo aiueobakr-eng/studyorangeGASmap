@@ -1,28 +1,192 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" prefix="og: https://ogp.me/ns#">
 <head>
-  <meta name="google-site-verification" content="v9oD13wdTBvbmBA6SVpK-Hp0LyNey_U8OA04icUd-Uw">
-  <meta name="description" id="meta-description" content="小・中・高の勉強を人とAIで解決！「studyOrange」は、全ての人に平等な教育を届けるための次世代学習コミュニティです。">
+  <!-- ===== 文字コード・ビューポート（最優先） ===== -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+  <!-- ===== ① タイトル（最重要 SEO 要素・60文字以内） ===== -->
+  <title>StudyOrange（スタディオレンジ）Plus | 小中高の勉強をAIと解決する学習コミュニティ</title>
+
+  <!-- ===== ② メタディスクリプション（120〜155文字） ===== -->
+  <meta name="description" id="meta-description"
+    content="StudyOrange Plus（スタディオレンジ Plus）は、小学生・中学生・高校生の勉強をAIと仲間で解決できる無料の学習コミュニティ。Study Orange で数学・英語・理科などを投稿・解説・議論しよう。">
+
+  <!-- ===== ③ メタキーワード（Bing / Yahoo! に効果あり） ===== -->
+  <meta name="keywords"
+    content="StudyOrange,スタディオレンジ,スタディーオレンジ,Study Orange,studyorange plus,スタディオレンジプラス,勉強 AI,学習コミュニティ,小学生 勉強,中学生 勉強,高校生 勉強,AI 学習,無料 勉強アプリ,数学 質問,英語 質問,理科 質問,学習アプリ,探究学習,勉強コミュニティ">
+
+  <!-- ===== ④ クロール制御・正規 URL ===== -->
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <link rel="canonical" href="https://skyseed-7ea9c.web.app/">
+
+  <!-- ===== Google Search Console 認証 ===== -->
+  <meta name="google-site-verification" content="v9oD13wdTBvbmBA6SVpK-Hp0LyNey_U8OA04icUd-Uw">
+
+  <!-- ===== ⑤ OGP（Facebook / LINE / Slack 等でのリンクプレビュー） ===== -->
+  <meta property="og:type"         content="website">
+  <meta property="og:site_name"    content="StudyOrange Plus（スタディオレンジ Plus）">
+  <meta property="og:title"        id="og-title"
+    content="StudyOrange Plus | 小中高の勉強をAIと解決する学習コミュニティ">
+  <meta property="og:description"  id="og-description"
+    content="スタディオレンジ（StudyOrange Plus）は、小学生・中学生・高校生が数学・英語・理科などをAIと仲間で解決できる無料の学習コミュニティです。">
+  <meta property="og:url"          id="og-url" content="https://skyseed-7ea9c.web.app/">
+  <meta property="og:image"        content="https://skyseed-7ea9c.web.app/ogp.png">
+  <meta property="og:image:width"  content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt"    content="StudyOrange Plus（スタディオレンジ）- 小中高の学習コミュニティ">
+  <meta property="og:locale"       content="ja_JP">
+
+  <!-- ===== ⑥ Twitter Card ===== -->
+  <meta name="twitter:card"        content="summary_large_image">
+  <meta name="twitter:title"       content="StudyOrange Plus（スタディオレンジ）| 小中高の勉強をAIと解決">
+  <meta name="twitter:description" content="スタディオレンジ（StudyOrange）は小中高生の学習をAIと仲間で解決する無料コミュニティ。数学・英語・理科など全科目対応。">
+  <meta name="twitter:image"       content="https://skyseed-7ea9c.web.app/ogp.png">
+
+  <!-- ===== ⑦ PWA / モバイル ===== -->
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#FF6F00">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="StudyOrange">
+  <meta name="apple-mobile-web-app-title" content="StudyOrange Plus">
   <link rel="apple-touch-icon" href="/icon.png">
-
-  <meta property="og:type" content="article">
-  <meta property="og:site_name" content="StudyOrange Plus">
-  <meta property="og:title" id="og-title" content="StudyOrange Plus - 探究と議論の学習ラボ">
-  <meta property="og:description" id="og-description" content="小・中・高の勉強を人とAIで解決！「studyOrange」は、全ての人に平等な教育を届けるための次世代学習コミュニティです。">
-  <meta property="og:url" id="og-url" content="https://skyseed-7ea9c.web.app">
-  <meta property="og:image" content="https://skyseed-7ea9c.web.app/icon.png">
-  <meta name="twitter:card" content="summary">
-
-  <title>StudyOrange Plus - 探究と議論の学習ラボ</title>
   <link rel="icon" type="image/png" href="icon.png">
 
+  <!-- ===== ⑧ JSON-LD 構造化データ（リッチリザルト・ナレッジパネル・FAQ） ===== -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://skyseed-7ea9c.web.app/#website",
+        "url": "https://skyseed-7ea9c.web.app/",
+        "name": "StudyOrange Plus",
+        "alternateName": [
+          "スタディオレンジ Plus",
+          "スタディーオレンジ",
+          "Study Orange",
+          "StudyOrange",
+          "studyorange plus",
+          "スタディオレンジプラス"
+        ],
+        "description": "小学生・中学生・高校生の勉強をAIと仲間で解決する無料の学習コミュニティ",
+        "inLanguage": "ja",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": {
+            "@type": "EntryPoint",
+            "urlTemplate": "https://skyseed-7ea9c.web.app/?q={search_term_string}"
+          },
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://skyseed-7ea9c.web.app/#organization",
+        "name": "StudyOrange Plus",
+        "alternateName": [
+          "スタディオレンジ",
+          "スタディーオレンジ",
+          "Study Orange",
+          "StudyOrange"
+        ],
+        "url": "https://skyseed-7ea9c.web.app/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://skyseed-7ea9c.web.app/icon.png",
+          "width": 512,
+          "height": 512
+        },
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "customer support",
+          "url": "https://forms.gle/x4N834nrduxHzkjt9"
+        },
+        "sameAs": [
+          "https://skyseed-7ea9c.web.app/"
+        ]
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://skyseed-7ea9c.web.app/#webpage",
+        "url": "https://skyseed-7ea9c.web.app/",
+        "name": "StudyOrange Plus（スタディオレンジ）| 小中高の勉強をAIと解決する学習コミュニティ",
+        "description": "スタディオレンジ（StudyOrange Plus）は、小学生・中学生・高校生が数学・英語・理科などをAIと仲間で解決できる無料の学習コミュニティです。",
+        "isPartOf": { "@id": "https://skyseed-7ea9c.web.app/#website" },
+        "publisher": { "@id": "https://skyseed-7ea9c.web.app/#organization" },
+        "inLanguage": "ja",
+        "breadcrumb": {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "ホーム",
+              "item": "https://skyseed-7ea9c.web.app/"
+            }
+          ]
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "StudyOrange（スタディオレンジ）とは何ですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "StudyOrange Plus（スタディオレンジ プラス）は、小学生・中学生・高校生の勉強をAIと仲間が一緒に解決する無料の学習コミュニティです。数学・英語・理科・社会など全科目の問題を投稿・解説・議論できます。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "StudyOrangeは無料で使えますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "はい、StudyOrange Plus（スタディオレンジ）は基本機能を完全無料でご利用いただけます。Googleアカウントでログインするだけで投稿・コメント・AI機能がすべて使えます。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "StudyOrangeで対応している科目は何ですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "StudyOrange Plus（スタディオレンジ）では、数学・英語・国語・理科・社会・算数・物理・化学・生物・地理・歴史・古文など、小学生・中学生・高校生のほぼ全科目に対応しています。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "スタディオレンジ（StudyOrange）はどうやって使いますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Googleアカウントでログイン後、わからない問題や解説を投稿するだけで、他のユーザーやAIが回答・コメントしてくれます。SmartphoneやPCどちらからでも無料でアクセスできます。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "StudyOrangeはアプリですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "StudyOrange Plus（スタディオレンジ）はWebアプリです。iPhoneやAndroidのブラウザからアクセスでき、ホーム画面に追加（PWA）すれば通常のアプリのように使えます。インストール不要です。"
+            }
+          }
+        ]
+      },
+      {
+        "@type": "EducationalOrganization",
+        "name": "StudyOrange Plus",
+        "alternateName": "スタディオレンジ",
+        "url": "https://skyseed-7ea9c.web.app/",
+        "description": "小学生・中学生・高校生の学習を支援するAI活用型オンライン学習コミュニティ",
+        "educationalLevel": ["小学生", "中学生", "高校生"],
+        "teaches": ["数学", "英語", "国語", "理科", "社会", "算数", "物理", "化学", "生物", "地理", "歴史"]
+      }
+    ]
+  }
+  </script>
+
+  <!-- ===== 外部リソース ===== -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
@@ -494,6 +658,19 @@
     /* ===== Utilities ===== */
     .hidden { display: none !important; }
     [contenteditable]:empty:before { content: attr(placeholder); color: #aaa; display: block; }
+
+    /* ===== SEO 用アクセシブル非表示 ===== */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+      border: 0;
+    }
   </style>
 
 <script>
@@ -536,10 +713,27 @@
 
 <body>
 
+<!-- ===== SEO 用アクセシブルテキスト（Googleクローラー向け・表示なし） ===== -->
+<div class="sr-only" aria-label="サイト説明">
+  <h1>StudyOrange Plus（スタディオレンジ プラス）- 小中高の勉強をAIと解決する学習コミュニティ</h1>
+  <p>
+    StudyOrange（スタディオレンジ、Study Orange、スタディーオレンジ、studyorange plus）は、
+    小学生・中学生・高校生が数学・英語・国語・理科・社会などの勉強の悩みをAIと仲間で
+    一緒に解決できる無料の次世代学習コミュニティです。
+    問題の投稿・解説・議論ができるスタディオレンジで、みんなで学ぼう。
+  </p>
+  <nav aria-label="主なコンテンツ">
+    <ul>
+      <li><a href="/">ホーム - StudyOrange Plus（スタディオレンジ）</a></li>
+    </ul>
+  </nav>
+</div>
+
 <div id="top-bar" class="fixed top-0 left-0 right-0 h-10 z-50 flex items-center justify-end px-4 shadow-sm no-print">
   <button id="notif-bell-btn" onclick="toggleNotifPanel(event)"
     class="bg-white text-orange-600 hover:bg-orange-50 w-8 h-8 rounded-full shadow flex items-center justify-center mr-2 relative transition-colors no-print"
-    title="通知">
+    title="通知"
+    aria-label="通知を開く">
     <i id="notif-bell-icon" class="fa-regular fa-bell text-sm text-gray-400"></i>
     <span id="notif-bell-dot"    class="hidden absolute top-0.5 right-0.5 w-2 h-2 bg-green-500 rounded-full border border-white"></span>
     <span id="notif-unread-dot"  class="hidden absolute top-0.5 right-0.5 w-2 h-2 bg-green-500 rounded-full border border-white"></span>
@@ -567,18 +761,18 @@
     </div>
   </div>
 
-  <a href="https://forms.gle/x4N834nrduxHzkjt9" target="_blank"
+  <a href="https://forms.gle/x4N834nrduxHzkjt9" target="_blank" rel="noopener"
     class="bg-white text-orange-600 px-3 py-1 rounded-full text-xs font-bold mr-2">問い合わせ</a>
-  <a href="https://square.link/u/Ynmr3HGj" target="_blank"
+  <a href="https://square.link/u/Ynmr3HGj" target="_blank" rel="noopener"
     class="bg-white text-orange-600 px-3 py-1 rounded-full text-xs font-bold">応援する</a>
 </div>
 
 <div id="app-screen">
 
-  <header id="main-header" class="no-print">
+  <header id="main-header" class="no-print" role="banner">
     <div class="header-top">
-      <div class="logo-wrap" onclick="resetSearch()">
-        <img src="icon.png" alt="icon" class="w-7 h-7 rounded-full">
+      <div class="logo-wrap" onclick="resetSearch()" role="link" aria-label="StudyOrange Plus トップページ">
+        <img src="icon.png" alt="StudyOrange Plus（スタディオレンジ）アイコン" class="w-7 h-7 rounded-full" width="28" height="28">
         <span class="logo-title">StudyOrange <span class="logo-plus">Plus</span></span>
       </div>
       <div style="position:relative;">
@@ -612,46 +806,47 @@
               class="w-full px-4 py-3 text-sm font-bold text-red-500 hover:bg-red-50 transition-colors text-left">ログアウト</button>
           </div>
         </div>
-        <button id="admin-gear-btn" onclick="openAdminModal()" class="text-gray-400 hidden ml-2">
+        <button id="admin-gear-btn" onclick="openAdminModal()" class="text-gray-400 hidden ml-2" aria-label="管理者設定">
           <i class="fa-solid fa-gear"></i>
         </button>
       </div>
     </div>
 
     <div style="display:flex;align-items:center;background:#f3f4f6;border-radius:12px;overflow:hidden;margin-bottom:10px;">
-      <form onsubmit="window.executeSearch(); return false;" style="position:relative;flex:1;min-width:0;display:flex;">
-        <button type="submit" title="検索" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;z-index:10;color:#bbb;">
+      <form onsubmit="window.executeSearch(); return false;" style="position:relative;flex:1;min-width:0;display:flex;" role="search" aria-label="StudyOrange 投稿検索">
+        <button type="submit" title="検索" aria-label="検索する" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;z-index:10;color:#bbb;">
           <i class="fa-solid fa-magnifying-glass" style="font-size:.75rem;"></i>
         </button>
         <input type="text" id="search-input"
           placeholder="キーワード・問題を検索"
           autocomplete="off"
+          aria-label="キーワードや問題を入力"
           oninput="window._blockLiveSearch(event)"
           style="width:100%;padding:9px 12px 9px 36px;background:transparent;border:none;outline:none;font-size:.85rem;font-family:inherit;color:#333;">
       </form>
       <div style="width:1px;height:22px;background:#d1d5db;flex-shrink:0;"></div>
-      <button id="search-filter-btn" onclick="window.toggleSearchFilter()" title="絞り込み"
+      <button id="search-filter-btn" onclick="window.toggleSearchFilter()" title="絞り込み" aria-label="絞り込みフィルターを開く"
         style="padding:0 14px;height:100%;min-height:38px;background:none;border:none;cursor:pointer;color:#64748b;font-size:.88rem;flex-shrink:0;display:flex;align-items:center;">
         <i class="fa-solid fa-sliders"></i>
       </button>
     </div>
 
-    <div class="filter-bar">
-      <div class="style-filter-group">
-        <button onclick="setStyleFilter('all')"     id="style-filter-all"     class="active-filter">すべて</button>
-        <button onclick="setStyleFilter('note')"    id="style-filter-note">解説</button>
-        <button onclick="setStyleFilter('discuss')" id="style-filter-discuss">議論</button>
+    <div class="filter-bar" role="toolbar" aria-label="表示フィルター">
+      <div class="style-filter-group" role="group" aria-label="投稿スタイルフィルター">
+        <button onclick="setStyleFilter('all')"     id="style-filter-all"     class="active-filter" aria-pressed="true">すべて</button>
+        <button onclick="setStyleFilter('note')"    id="style-filter-note"    aria-pressed="false">解説</button>
+        <button onclick="setStyleFilter('discuss')" id="style-filter-discuss" aria-pressed="false">議論</button>
       </div>
-      <button onclick="toggleSortMode()" id="sort-mode-btn">
+      <button onclick="toggleSortMode()" id="sort-mode-btn" aria-label="並び替え">
         <i class="fa-solid fa-clock"></i> 新着
       </button>
     </div>
   </header>
 
-  <div id="search-filter-panel" class="hidden" style="background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:14px;margin:0 12px 10px;box-shadow:0 4px 16px rgba(0,0,0,.08);">
+  <div id="search-filter-panel" class="hidden" style="background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:14px;margin:0 12px 10px;box-shadow:0 4px 16px rgba(0,0,0,.08);" role="region" aria-label="詳細絞り込みパネル">
     <div style="margin-bottom:12px;">
       <div style="font-size:.72rem;font-weight:700;color:#888;margin-bottom:8px;">投稿タイプ</div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+      <div style="display:flex;flex-wrap:wrap;gap:6px;" role="group" aria-label="投稿タイプで絞り込む">
         <label class="so-chip-label"><input type="checkbox" name="sf-type" value="normal" checked> 問題ブログ</label>
         <label class="so-chip-label"><input type="checkbox" name="sf-type" value="workbook" checked> 問題集</label>
         <label class="so-chip-label"><input type="checkbox" name="sf-type" value="past_exam" checked> 過去問</label>
@@ -666,7 +861,7 @@
           複数選択
         </label>
       </div>
-      <div style="display:flex;gap:6px;" id="sf-grade-group">
+      <div style="display:flex;gap:6px;" id="sf-grade-group" role="group" aria-label="学年を選ぶ">
         <label class="so-chip-label"><input type="radio" name="sf-grade" value="" checked onchange="window.updateSfSubjects()"> 指定なし</label>
         <label class="so-chip-label"><input type="radio" name="sf-grade" value="elementary" onchange="window.updateSfSubjects()"> 小学生</label>
         <label class="so-chip-label"><input type="radio" name="sf-grade" value="junior" onchange="window.updateSfSubjects()"> 中学生</label>
@@ -675,14 +870,14 @@
     </div>
     <div id="sf-subject-area" class="hidden" style="margin-bottom:12px;">
       <div style="font-size:.72rem;font-weight:700;color:#888;margin-bottom:8px;">科目</div>
-      <div id="sf-subjects" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+      <div id="sf-subjects" style="display:flex;flex-wrap:wrap;gap:6px;" role="group" aria-label="科目を選ぶ"></div>
     </div>
     <div id="sf-range-area" class="hidden" style="margin-bottom:12px;">
       <div style="font-size:.72rem;font-weight:700;color:#888;margin-bottom:6px;">範囲で指定する</div>
       <button onclick="window.openRangeSelector()" style="width:100%;padding:8px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:.78rem;font-weight:700;background:#fff;cursor:pointer;color:#555;display:flex;align-items:center;justify-content:center;gap:6px;">
         <i class="fa-solid fa-list-ul" style="color:#f97316;"></i> 単元・範囲を選ぶ
       </button>
-      <div id="sf-selected-range" style="margin-top:6px;font-size:.7rem;color:#f97316;font-weight:700;min-height:16px;"></div>
+      <div id="sf-selected-range" style="margin-top:6px;font-size:.7rem;color:#f97316;font-weight:700;min-height:16px;" aria-live="polite"></div>
     </div>
     <div style="display:flex;gap:8px;margin-top:4px;">
       <button onclick="applySearchFilter()" style="flex:1;background:#f97316;color:#fff;border:none;border-radius:10px;padding:8px;font-size:.8rem;font-weight:700;cursor:pointer;">適用</button>
@@ -690,18 +885,18 @@
     </div>
   </div>
 
-  <div id="search-message-area" class="hidden" style="margin: 0 12px 10px; padding: 14px; background: #fff; border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+  <div id="search-message-area" class="hidden" style="margin: 0 12px 10px; padding: 14px; background: #fff; border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: 0 2px 8px rgba(0,0,0,0.04);" aria-live="polite">
     <div id="search-message-text" style="font-size: 0.9rem; color: #f97316; font-weight: 700; margin-bottom: 8px; display:flex; align-items:center; gap:6px;"></div>
     <div id="search-suggestions" style="font-size: 0.8rem; color: #555; line-height: 1.6;"></div>
   </div>
 
-  <div id="timeline-view" class="pb-24" style="padding-bottom:96px;">
-    <div id="timeline"></div>
-  </div>
+  <main id="timeline-view" class="pb-24" style="padding-bottom:96px;" role="main" aria-label="投稿タイムライン">
+    <div id="timeline" aria-live="polite"></div>
+  </main>
 
-  <div id="detail-view" class="hidden flex flex-col">
+  <div id="detail-view" class="hidden flex flex-col" role="article">
     <div class="sticky top-0 bg-white border-b px-4 py-3 flex items-center gap-3 z-50">
-      <button onclick="closeDetail()" class="text-gray-500 p-1"><i class="fa-solid fa-arrow-left"></i></button>
+      <button onclick="closeDetail()" class="text-gray-500 p-1" aria-label="戻る"><i class="fa-solid fa-arrow-left"></i></button>
       <span class="font-bold flex-1">投稿詳細</span>
       <button class="so-furigana-btn" onclick="applyFurigana()" id="detail-furigana-btn"
         style="font-size:.72rem;padding:5px 10px;border-radius:20px;border:1.5px solid #e5e7eb;background:#fff;color:#555;cursor:pointer;display:flex;align-items:center;gap:4px;white-space:nowrap;">
@@ -712,16 +907,14 @@
         <i class="fa-solid fa-print"></i> 印刷
       </button>
       <div style="position:relative;">
-        <button id="detail-more-btn" onclick="toggleDetailMenu()" title="メニュー"
+        <button id="detail-more-btn" onclick="toggleDetailMenu()" title="メニュー" aria-label="その他のメニュー"
           style="font-size:1rem;padding:5px 10px;border-radius:20px;border:1.5px solid #e5e7eb;background:#fff;color:#555;cursor:pointer;display:flex;align-items:center;">
           <i class="fa-solid fa-ellipsis-vertical"></i>
         </button>
 
-        <!-- ★ 変更: detail-menu-dropdown にマイリストボタンを追加 -->
         <div id="detail-menu-dropdown" class="hidden"
           style="position:absolute;right:0;top:calc(100%+4px);background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);border:1px solid #f0f0f0;min-width:160px;overflow:hidden;z-index:60;">
 
-          <!-- ★ マイリストに追加ボタン（新規） -->
           <button id="mylist-menu-btn"
             onclick="window.toggleMyList(window._detailPostId)"
             style="width:100%;text-align:left;padding:12px 16px;font-size:.85rem;font-weight:700;
@@ -731,7 +924,6 @@
             <i class="fa-regular fa-bookmark"></i> マイリストに追加
           </button>
 
-          <!-- 通報（既存） -->
           <button onclick="window.openReportModal('post', window._detailPostId); document.getElementById('detail-menu-dropdown').classList.add('hidden');"
             style="width:100%;text-align:left;padding:12px 16px;font-size:.85rem;font-weight:700;color:#ef4444;background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-family:inherit;">
             <i class="fa-solid fa-flag"></i> 通報
@@ -742,11 +934,13 @@
     <div id="detail-content" class="p-4 max-w-3xl mx-auto w-full"></div>
   </div>
 
-</div><button id="fab-btn" onclick="openPostForm()">
+</div>
+
+<button id="fab-btn" onclick="openPostForm()" aria-label="新しい投稿を作成">
   <i class="fa-solid fa-pen-nib"></i>
 </button>
 
-<div id="login-required-modal" class="hidden modal-overlay">
+<div id="login-required-modal" class="hidden modal-overlay" role="dialog" aria-modal="true" aria-label="ログインが必要です">
   <div class="modal-box">
     <h3 class="font-bold text-lg mb-4">ログインが必要です</h3>
     <button onclick="selectGoogleLogin()"
@@ -755,13 +949,13 @@
   </div>
 </div>
 
-<div id="admin-modal" class="hidden fixed inset-0 z-[55] flex items-center justify-center bg-black/50 backdrop-blur-sm no-print">
+<div id="admin-modal" class="hidden fixed inset-0 z-[55] flex items-center justify-center bg-black/50 backdrop-blur-sm no-print" role="dialog" aria-modal="true">
   <div class="bg-white p-6 rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden max-h-[90vh] flex flex-col">
     <h3 class="text-lg font-bold text-gray-800 mb-4 flex-shrink-0 flex items-center gap-2">
       <i class="fa-solid fa-database text-orange-500"></i> データ管理
     </h3>
     <div id="admin-login-view" class="flex-shrink-0">
-      <input type="password" id="admin-password" class="w-full border p-2 rounded-lg mb-4 outline-none focus:ring-2 focus:ring-orange-300" placeholder="管理者パスワード">
+      <input type="password" id="admin-password" class="w-full border p-2 rounded-lg mb-4 outline-none focus:ring-2 focus:ring-orange-300" placeholder="管理者パスワード" autocomplete="current-password">
       <div class="flex justify-end gap-2">
         <button onclick="closeAdminModal()" class="px-4 py-2 text-gray-500 hover:bg-gray-100 rounded-lg text-sm">キャンセル</button>
         <button onclick="verifyAdmin()" class="px-4 py-2 bg-gray-800 text-white rounded-lg text-sm font-bold">認証</button>
@@ -789,7 +983,7 @@
   </div>
 </div>
 
-<div id="downtime-alert" class="fixed top-14 right-2 z-[60] hidden flex-col items-end pointer-events-none no-print">
+<div id="downtime-alert" class="fixed top-14 right-2 z-[60] hidden flex-col items-end pointer-events-none no-print" role="alert" aria-live="assertive">
   <div id="downtime-alert-normal" class="bg-yellow-400 text-white px-3 py-2 rounded-lg shadow-lg text-xs font-bold flex items-center gap-2 border border-yellow-500 pointer-events-auto">
     <i class="fa-solid fa-calendar-clock"></i>
     <span id="downtime-msg-normal">ダウンタイムは --月--日 --:-- から開始します。</span>
@@ -800,13 +994,13 @@
   </div>
 </div>
 
-<div id="admin-mail-modal" class="fixed inset-0 z-[130] bg-black/50 hidden flex items-center justify-center backdrop-blur-sm p-4 no-print">
+<div id="admin-mail-modal" class="fixed inset-0 z-[130] bg-black/50 hidden flex items-center justify-center backdrop-blur-sm p-4 no-print" role="dialog" aria-modal="true">
   <div class="bg-white w-full max-w-lg rounded-2xl shadow-xl flex flex-col max-h-[90vh]">
     <div class="p-5 border-b flex items-center justify-between">
       <h3 class="font-bold text-lg text-gray-800 flex items-center gap-2">
         <i class="fa-solid fa-paper-plane text-orange-500"></i> 運営メール送信
       </h3>
-      <button onclick="closeAdminMailModal()" class="text-gray-400 hover:text-gray-600 text-xl">×</button>
+      <button onclick="closeAdminMailModal()" class="text-gray-400 hover:text-gray-600 text-xl" aria-label="閉じる">×</button>
     </div>
     <div class="p-5 overflow-y-auto flex-1 space-y-4">
       <div>
@@ -820,7 +1014,7 @@
             class="flex-1 px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-orange-300 outline-none">
           <button onclick="lookupMailTargetUser()" class="px-3 py-2 bg-gray-100 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-200">検索</button>
         </div>
-        <p id="mail-target-status" class="text-xs mt-1 text-gray-400"></p>
+        <p id="mail-target-status" class="text-xs mt-1 text-gray-400" aria-live="polite"></p>
       </div>
       <div>
         <p class="text-xs font-bold text-gray-500 mb-2">タイトル</p>
@@ -847,7 +1041,7 @@
   </div>
 </div>
 
-<div id="moderation-modal" class="fixed inset-0 z-[67] bg-black/50 hidden flex items-center justify-center backdrop-blur-sm p-4 no-print">
+<div id="moderation-modal" class="fixed inset-0 z-[67] bg-black/50 hidden flex items-center justify-center backdrop-blur-sm p-4 no-print" role="dialog" aria-modal="true">
   <div class="bg-white w-full max-w-md rounded-2xl shadow-xl p-6 flex flex-col">
     <h3 class="font-bold text-lg text-gray-800 mb-4 flex items-center gap-2">
       <i class="fa-solid fa-shield-halved text-red-500"></i> ユーザー制限設定
@@ -890,16 +1084,15 @@
   </div>
 </div>
 
-<button id="logout-btn" class="hidden"></button>
+<button id="logout-btn" class="hidden" aria-hidden="true"></button>
 
-<!-- ★ 変更: search-patterns.js と mylist.js を main.js より先に読み込む -->
 <script type="module" src="js/search-patterns.js"></script>
 <script type="module" src="js/mylist.js"></script>
 <script type="module" src="js/main.js"></script>
 
-<div id="account-page" class="fixed inset-0 z-[60] bg-white hidden flex-col top-10 overflow-y-auto no-print animate-fade-in">
+<div id="account-page" class="fixed inset-0 z-[60] bg-white hidden flex-col top-10 overflow-y-auto no-print animate-fade-in" role="region" aria-label="アカウント管理">
   <div class="sticky top-0 bg-white/95 backdrop-blur border-b border-gray-100 p-4 flex items-center gap-3 shadow-sm">
-    <button onclick="closeAccountPage()" class="text-gray-500 hover:text-orange-600 p-2 rounded-full hover:bg-orange-50 transition-colors">
+    <button onclick="closeAccountPage()" class="text-gray-500 hover:text-orange-600 p-2 rounded-full hover:bg-orange-50 transition-colors" aria-label="戻る">
       <i class="fa-solid fa-arrow-left text-lg"></i>
     </button>
     <span class="font-bold text-gray-800">アカウント管理</span>
@@ -929,11 +1122,11 @@
           </label>
         </label>
       </div>
-      <div id="account-name-history" class="space-y-1 text-xs text-gray-500"></div>
+      <div id="account-name-history" class="space-y-1 text-xs text-gray-500" aria-live="polite"></div>
     </div>
     <div class="bg-white border border-orange-100 rounded-2xl p-5 shadow-sm">
       <h3 class="font-bold text-gray-700 mb-3">学年設定 <span class="text-xs text-gray-400 font-normal">（タイムラインの優先表示に使用）</span></h3>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;" role="group" aria-label="学年を選択">
         <label class="so-radio-btn"><input type="radio" name="account-grade" value="" onchange="saveAccountGrade(this.value)" checked> 指定なし</label>
         <label class="so-radio-btn"><input type="radio" name="account-grade" value="elementary" onchange="saveAccountGrade(this.value)"> 小学生</label>
         <label class="so-radio-btn"><input type="radio" name="account-grade" value="junior"     onchange="saveAccountGrade(this.value)"> 中学生</label>
@@ -958,7 +1151,7 @@
         placeholder="自分のこと、得意な科目などを書いてみましょう！"
         oninput="document.getElementById('account-bio-counter').textContent=this.value.length+' / 300'"></textarea>
       <div class="flex justify-between items-center mt-2">
-        <span id="account-bio-counter" class="text-xs text-gray-400">0 / 300</span>
+        <span id="account-bio-counter" class="text-xs text-gray-400" aria-live="polite">0 / 300</span>
         <button onclick="saveAccountBio()"
           class="px-4 py-2 bg-orange-500 text-white rounded-xl text-sm font-bold hover:bg-orange-600 shadow-sm">
           保存
@@ -968,28 +1161,28 @@
   </div>
 </div>
 
-<div id="myarticle-page" class="fixed inset-0 z-[60] bg-white hidden flex-col top-10 no-print animate-fade-in overflow-hidden">
+<div id="myarticle-page" class="fixed inset-0 z-[60] bg-white hidden flex-col top-10 no-print animate-fade-in overflow-hidden" role="region" aria-label="自分の記事">
   <div class="sticky top-0 bg-white/95 backdrop-blur border-b border-gray-100 p-4 flex items-center gap-3 shadow-sm shrink-0">
-    <button onclick="closeMyArticlePage()" class="text-gray-500 hover:text-orange-600 p-2 rounded-full hover:bg-orange-50 transition-colors">
+    <button onclick="closeMyArticlePage()" class="text-gray-500 hover:text-orange-600 p-2 rounded-full hover:bg-orange-50 transition-colors" aria-label="戻る">
       <i class="fa-solid fa-arrow-left text-lg"></i>
     </button>
     <span class="font-bold text-gray-800">自分の記事</span>
   </div>
-  <div class="flex bg-gray-100 p-1 rounded-xl mx-4 mt-3 shrink-0">
-    <button onclick="switchMyArticleTab('posts')" id="ma-tab-posts"
+  <div class="flex bg-gray-100 p-1 rounded-xl mx-4 mt-3 shrink-0" role="tablist" aria-label="記事タブ">
+    <button onclick="switchMyArticleTab('posts')" id="ma-tab-posts" role="tab" aria-selected="true"
       class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-white text-orange-600 shadow-sm">投稿</button>
-    <button onclick="switchMyArticleTab('comments')" id="ma-tab-comments"
+    <button onclick="switchMyArticleTab('comments')" id="ma-tab-comments" role="tab" aria-selected="false"
       class="flex-1 py-1.5 rounded-lg text-xs font-bold text-gray-500 hover:bg-gray-200">コメント</button>
   </div>
-  <div id="ma-posts-section" class="flex flex-col flex-1 min-h-0">
+  <div id="ma-posts-section" class="flex flex-col flex-1 min-h-0" role="tabpanel">
     <div class="flex items-center gap-2 px-4 py-2 border-b border-gray-100 shrink-0 flex-wrap">
-      <div class="flex bg-gray-100 p-1 rounded-xl">
+      <div class="flex bg-gray-100 p-1 rounded-xl" role="group" aria-label="並び替え">
         <button onclick="setMyArticleSort('timestamp')" id="ma-sort-time"
           class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-orange-600 shadow-sm">最新順</button>
         <button onclick="setMyArticleSort('likes')" id="ma-sort-likes"
           class="px-3 py-1.5 rounded-lg text-xs font-bold text-gray-500 hover:bg-gray-200">評価順</button>
       </div>
-      <div class="flex bg-gray-100 p-1 rounded-xl ml-auto">
+      <div class="flex bg-gray-100 p-1 rounded-xl ml-auto" role="group" aria-label="順序">
         <button onclick="setMyArticleOrder('desc')" id="ma-order-desc"
           class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-orange-600 shadow-sm">
           <i class="fa-solid fa-arrow-down-wide-short"></i> 降順</button>
@@ -998,19 +1191,19 @@
           <i class="fa-solid fa-arrow-up-wide-short"></i> 昇順</button>
       </div>
     </div>
-    <div id="myarticle-list" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+    <div id="myarticle-list" class="flex-1 overflow-y-auto p-4 space-y-3" aria-live="polite"></div>
   </div>
-  <div id="ma-comments-section" class="hidden flex flex-col flex-1 min-h-0" style="padding-top:0;">
-    <div id="mycomment-list" class="flex-1 overflow-y-auto p-4 space-y-3" style="padding-top:12px;"></div>
+  <div id="ma-comments-section" class="hidden flex flex-col flex-1 min-h-0" role="tabpanel" style="padding-top:0;">
+    <div id="mycomment-list" class="flex-1 overflow-y-auto p-4 space-y-3" style="padding-top:12px;" aria-live="polite"></div>
   </div>
 </div>
 
-<div id="official-fullscreen-modal" class="fixed inset-0 z-[250] bg-white hidden flex-col no-print">
+<div id="official-fullscreen-modal" class="fixed inset-0 z-[250] bg-white hidden flex-col no-print" role="dialog" aria-modal="true" aria-label="運営からのお知らせ">
   <div class="flex-1 overflow-y-auto p-6 flex flex-col items-center justify-center">
     <div class="w-full max-w-lg">
       <div class="flex items-center gap-3 mb-6">
         <div class="w-12 h-12 rounded-full bg-orange-100 flex items-center justify-center flex-shrink-0">
-          <i class="fa-solid fa-bullhorn text-orange-500 text-xl"></i>
+          <i class="fa-solid fa-bullhorn text-orange-500 text-xl" aria-hidden="true"></i>
         </div>
         <div>
           <p class="text-xs font-bold text-orange-500 mb-0.5">StudyOrange Plus 運営より</p>
@@ -1037,17 +1230,18 @@
 </div>
 
 <div id="official-msg-view-modal"
-  class="fixed inset-0 z-[120] bg-black/50 hidden flex items-center justify-center backdrop-blur-sm p-4 no-print">
+  class="fixed inset-0 z-[120] bg-black/50 hidden flex items-center justify-center backdrop-blur-sm p-4 no-print"
+  role="dialog" aria-modal="true">
   <div class="bg-white w-full max-w-md rounded-2xl shadow-xl flex flex-col max-h-[80vh]">
     <div class="p-5 border-b flex items-center gap-3">
       <div class="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center shrink-0">
-        <i class="fa-solid fa-bullhorn text-orange-500"></i>
+        <i class="fa-solid fa-bullhorn text-orange-500" aria-hidden="true"></i>
       </div>
       <div class="flex-1 min-w-0">
         <h3 id="official-msg-view-title" class="font-bold text-gray-800 text-base"></h3>
         <p id="official-msg-view-date" class="text-xs text-gray-400 mt-0.5"></p>
       </div>
-      <button onclick="closeOfficialMsgView()" class="text-gray-400 hover:text-gray-600 text-xl shrink-0">×</button>
+      <button onclick="closeOfficialMsgView()" class="text-gray-400 hover:text-gray-600 text-xl shrink-0" aria-label="閉じる">×</button>
     </div>
     <div class="p-5 overflow-y-auto flex-1">
       <p id="official-msg-view-body" class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap"></p>
@@ -1307,33 +1501,33 @@ document.addEventListener("change",function(e){
 </script>
 
 
-<div id="range-selector-modal" style="position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;">
+<div id="range-selector-modal" style="position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;" role="dialog" aria-modal="true" aria-label="単元・範囲選択">
   <div style="background:#fff;width:100%;max-width:640px;border-radius:20px 20px 0 0;max-height:85vh;display:flex;flex-direction:column;overflow:hidden;">
     <div style="padding:14px 16px;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
       <div style="display:flex;align-items:center;gap:10px;">
-        <button id="range-back-btn" onclick="window.rangeGoBack()" class="hidden" style="background:none;border:none;cursor:pointer;color:#666;font-size:1rem;padding:4px;"><i class="fa-solid fa-arrow-left"></i></button>
+        <button id="range-back-btn" onclick="window.rangeGoBack()" class="hidden" style="background:none;border:none;cursor:pointer;color:#666;font-size:1rem;padding:4px;" aria-label="戻る"><i class="fa-solid fa-arrow-left"></i></button>
         <div>
           <div style="font-size:.7rem;color:#bbb;" id="range-breadcrumb">中学1年生 › 数学</div>
           <div style="font-size:.9rem;font-weight:700;color:#111;" id="range-header-title">単元を選ぶ</div>
         </div>
       </div>
-      <button onclick="window.closeRangeSelector()" style="background:none;border:none;cursor:pointer;color:#999;font-size:1.1rem;"><i class="fa-solid fa-xmark"></i></button>
+      <button onclick="window.closeRangeSelector()" style="background:none;border:none;cursor:pointer;color:#999;font-size:1.1rem;" aria-label="閉じる"><i class="fa-solid fa-xmark"></i></button>
     </div>
-    <div style="display:flex;border-bottom:1px solid #f0f0f0;flex-shrink:0;background:#fafafa;" id="range-year-tabs">
-      <button onclick="window.selectRangeYear(1)" id="range-year-1"
+    <div style="display:flex;border-bottom:1px solid #f0f0f0;flex-shrink:0;background:#fafafa;" id="range-year-tabs" role="tablist" aria-label="学年タブ">
+      <button onclick="window.selectRangeYear(1)" id="range-year-1" role="tab" aria-selected="true"
         style="flex:1;padding:9px 0;font-size:.78rem;font-weight:700;border:none;cursor:pointer;background:#fff;color:#f97316;border-bottom:2px solid #f97316;">
         中学1年生
       </button>
-      <button onclick="window.selectRangeYear(2)" id="range-year-2"
+      <button onclick="window.selectRangeYear(2)" id="range-year-2" role="tab" aria-selected="false"
         style="flex:1;padding:9px 0;font-size:.78rem;font-weight:700;border:none;cursor:pointer;background:transparent;color:#ccc;" disabled title="近日公開">
         中学2年生 <span style="font-size:.6rem;">(近日)</span>
       </button>
-      <button onclick="window.selectRangeYear(3)" id="range-year-3"
+      <button onclick="window.selectRangeYear(3)" id="range-year-3" role="tab" aria-selected="false"
         style="flex:1;padding:9px 0;font-size:.78rem;font-weight:700;border:none;cursor:pointer;background:transparent;color:#ccc;" disabled title="近日公開">
         中学3年生 <span style="font-size:.6rem;">(近日)</span>
       </button>
     </div>
-    <div id="range-content" style="flex:1;overflow-y:auto;padding:12px;"></div>
+    <div id="range-content" style="flex:1;overflow-y:auto;padding:12px;" aria-live="polite"></div>
     <div style="padding:12px 16px;border-top:1px solid #f0f0f0;flex-shrink:0;">
       <button onclick="window.applyRangeSelection()" style="width:100%;padding:10px;background:#f97316;color:#fff;border:none;border-radius:12px;font-size:.88rem;font-weight:700;cursor:pointer;">
         この範囲を適用する
@@ -1343,13 +1537,13 @@ document.addEventListener("change",function(e){
 </div>
 
 
-<div id="broadcast-mail-modal" class="fixed inset-0 z-[130] bg-black/50 hidden flex items-center justify-center backdrop-blur-sm p-4 no-print">
+<div id="broadcast-mail-modal" class="fixed inset-0 z-[130] bg-black/50 hidden flex items-center justify-center backdrop-blur-sm p-4 no-print" role="dialog" aria-modal="true">
   <div class="bg-white w-full max-w-lg rounded-2xl shadow-xl flex flex-col max-h-[90vh]">
     <div class="p-5 border-b flex items-center justify-between flex-shrink-0">
       <h3 class="font-bold text-lg text-gray-800 flex items-center gap-2">
         <i class="fa-solid fa-bullhorn text-orange-500"></i> メール送信
       </h3>
-      <button onclick="closeBroadcastMailModal()" class="text-gray-400 hover:text-gray-600 text-xl">×</button>
+      <button onclick="closeBroadcastMailModal()" class="text-gray-400 hover:text-gray-600 text-xl" aria-label="閉じる">×</button>
     </div>
     <div class="p-5 overflow-y-auto flex-1 space-y-4">
       <div>
@@ -1363,7 +1557,7 @@ document.addEventListener("change",function(e){
             class="flex-1 px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-orange-300 outline-none">
           <button onclick="window.lookupBcTargetUser()" class="px-3 py-2 bg-gray-100 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-200">検索</button>
         </div>
-        <p id="bc-target-status" class="text-xs mt-1 text-gray-400"></p>
+        <p id="bc-target-status" class="text-xs mt-1 text-gray-400" aria-live="polite"></p>
       </div>
       <div>
         <p class="text-xs font-bold text-gray-500 mb-2">テンプレート</p>
@@ -1500,20 +1694,21 @@ document.addEventListener("change",function(e){
 </script>
 
 
-<div id="report-modal" class="fixed inset-0 z-[200] bg-black/50 hidden flex items-center justify-center backdrop-blur-sm p-4 no-print">
+<div id="report-modal" class="fixed inset-0 z-[200] bg-black/50 hidden flex items-center justify-center backdrop-blur-sm p-4 no-print" role="dialog" aria-modal="true" aria-label="通報">
   <div class="bg-white w-full max-w-md rounded-2xl shadow-xl flex flex-col max-h-[85vh]">
     <div class="p-5 border-b flex items-center justify-between flex-shrink-0">
       <h3 id="report-modal-title" class="font-bold text-lg text-gray-800 flex items-center gap-2">
         <i class="fa-solid fa-flag text-red-500"></i> 投稿を通報
       </h3>
-      <button onclick="closeReportModal()" class="text-gray-400 hover:text-gray-600 text-xl">×</button>
+      <button onclick="closeReportModal()" class="text-gray-400 hover:text-gray-600 text-xl" aria-label="閉じる">×</button>
     </div>
     <div class="p-5 overflow-y-auto flex-1">
       <p class="text-sm text-gray-500 mb-4">通報理由を選択してください。</p>
-      <div id="report-reasons-list" class="space-y-2"></div>
+      <div id="report-reasons-list" class="space-y-2" role="group" aria-label="通報理由"></div>
       <div id="report-other-input" class="hidden mt-3">
         <textarea id="report-other-text" rows="3" placeholder="詳細を入力してください..."
-          class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-orange-300 outline-none resize-none font-sans"></textarea>
+          class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-orange-300 outline-none resize-none font-sans"
+          aria-label="通報の詳細"></textarea>
       </div>
     </div>
     <div class="p-4 border-t flex gap-3 flex-shrink-0">
@@ -1525,6 +1720,25 @@ document.addEventListener("change",function(e){
     </div>
   </div>
 </div>
+
+<!-- ===== SEO フッターコンテンツ（検索エンジン向け補足テキスト） ===== -->
+<footer class="sr-only" aria-label="フッター情報">
+  <nav aria-label="サイト情報">
+    <h2>StudyOrange Plus（スタディオレンジ）について</h2>
+    <p>
+      StudyOrange Plus（スタディオレンジ・Study Orange・スタディーオレンジ）は、
+      小学生・中学生・高校生が数学・英語・国語・理科・社会などの勉強をAIと仲間で解決できる
+      無料の学習コミュニティです。studyorange plus で問題を投稿・解説・議論しましょう。
+      探究学習・議論型学習・AI活用学習に対応した次世代の勉強サポートサービスです。
+    </p>
+    <ul>
+      <li>対象: 小学生・中学生・高校生</li>
+      <li>科目: 数学・英語・国語・理科・社会・算数・物理・化学・生物・地理・歴史・古文</li>
+      <li>機能: AI質問・問題投稿・解説・議論・コメント・問題集・過去問</li>
+      <li>料金: 無料</li>
+    </ul>
+  </nav>
+</footer>
 
 </body>
 </html>
