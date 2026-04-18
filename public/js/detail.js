@@ -118,6 +118,72 @@ function _renderSkeleton() {
   </div>`;
 }
 
+// ── ★★★ 削除ボタンをドロップダウンに動的追加 ★★★ ──
+// オーナーか admin のときだけ「削除」ボタンを表示する。
+// renderDetailContent から呼ばれるので、ページ遷移のたびに更新される。
+function _updateDeleteButton(post) {
+  const dropdown = document.getElementById("detail-menu-dropdown");
+  if (!dropdown) return;
+
+  // 既存の削除ボタンを除去してから再追加（二重追加防止）
+  document.getElementById("detail-delete-btn")?.remove();
+
+  const { currentUser, isAdmin } = getState();
+  const isOwner = currentUser && post.authorId === currentUser.uid;
+  if (!isOwner && !isAdmin) return;  // 権限なし → 追加しない
+
+  const btn = document.createElement("button");
+  btn.id = "detail-delete-btn";
+  btn.style.cssText = [
+    "width:100%", "text-align:left", "padding:12px 16px",
+    "font-size:.85rem", "font-weight:700", "color:#ef4444",
+    "background:none", "border:none", "border-top:1px solid #f5f5f5",
+    "cursor:pointer", "display:flex", "align-items:center",
+    "gap:8px", "font-family:inherit",
+  ].join(";");
+  btn.innerHTML = '<i class="fa-solid fa-trash"></i> この投稿を削除';
+  btn.onclick = () => {
+    document.getElementById("detail-menu-dropdown")?.classList.add("hidden");
+    window.deleteDetailPost(post.id);
+  };
+  dropdown.appendChild(btn);
+}
+
+// ── ★★★ 投稿削除（詳細ビューから） ★★★ ──
+// Firestoreの削除 + Drive画像削除を window.deletePostWithImages に委譲する。
+// main.js で定義されているグローバル関数を呼ぶだけなので、
+// このファイル単体に firebase の deleteDoc を追加する必要はない。
+window.deleteDetailPost = async function(postId) {
+  if (!postId) return;
+  if (!confirm("この投稿を完全に削除しますか？\n※添付画像も削除されます。この操作は取り消せません。")) return;
+
+  const btn = document.getElementById("detail-delete-btn");
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 削除中…'; }
+
+  try {
+    // main.js で定義: Firestore削除 + Drive画像削除（fire and forget）
+    if (typeof window.deletePostWithImages === "function") {
+      await window.deletePostWithImages(postId);
+    } else {
+      // フォールバック: main.js が読み込まれていない場合（通常は起きない）
+      const { deleteDoc, doc: firestoreDoc } = await import(
+        "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js"
+      );
+      await deleteDoc(firestoreDoc(db, "artifacts", APP_ROOM_ID, "public", "data", "problems", postId));
+    }
+
+    showToast("投稿を削除しました", "success");
+    closeDetail();
+
+    // タイムラインをリフレッシュ（renderTimeline がグローバルに公開されている）
+    if (typeof window.renderTimeline === "function") window.renderTimeline();
+
+  } catch(e) {
+    showToast("削除に失敗しました: " + e.message, "error");
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-trash"></i> この投稿を削除'; }
+  }
+};
+
 // ── 投稿詳細を開く ──
 export async function openDetail(postId) {
   if (!postId) return;
@@ -148,7 +214,7 @@ export async function openDetail(postId) {
   }
 
   updatePageSEO?.(post);
-  window._detailPostId = postId; // 通報モーダル用
+  window._detailPostId = postId; // 通報モーダル・削除用
   renderDetailContent(post);
   requestAnimationFrame(() => {
     initCommentListener(postId, targetCommentId);
@@ -182,10 +248,8 @@ function _processCommands(html, post) {
   // ── PDF URL をブラウザ表示用に変換 ──
   function _toPdfViewUrl(url) {
     if (!url) return url;
-    // Google Drive: uc?export=download&id=xxx → file/d/xxx/preview
     const dlMatch = url.match(/drive\.google\.com\/uc\?.*?id=([a-zA-Z0-9_-]+)/);
     if (dlMatch) return `https://drive.google.com/file/d/${dlMatch[1]}/preview`;
-    // Google Drive: /d/xxx/view or /d/xxx/edit → /d/xxx/preview
     const viewMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
     if (viewMatch) return `https://drive.google.com/file/d/${viewMatch[1]}/preview`;
     return url;
@@ -194,7 +258,6 @@ function _processCommands(html, post) {
   // ── PDF表示 ──
   const pdfUrls = post.pdfUrls ?? (post.pdfUrl ? [{ url: post.pdfUrl, filename: post.pdfFilename ?? "添付PDF" }] : []);
 
-  // {{pdf:N}} 個別PDF
   content = content.replace(/\{\{pdf:(\d+)\}\}/g, (_, numStr) => {
     const idx = parseInt(numStr) - 1;
     const pdf = pdfUrls[idx];
@@ -212,7 +275,6 @@ function _processCommands(html, post) {
       </a>`;
   });
 
-  // {{pdf}} まとめてフォルダ表示
   content = content.replace(/\{\{pdf\}\}/g, () => {
     if (pdfUrls.length > 0) {
       const items = pdfUrls.map(pdf => {
@@ -255,7 +317,6 @@ function _processCommands(html, post) {
       onclick="window._openImageModal('${src}')" loading="lazy">`;
   });
 
-  // 本文に挿入されていない画像を末尾に表示
   const unusedImages = images.filter((_, i) => !usedImageIndices.has(i));
   if (unusedImages.length > 0) {
     content += unusedImages.map(img => {
@@ -426,7 +487,6 @@ export function renderDetailContent(post) {
   const { currentPage, isGuestMode } = getState();
   const pages   = splitIntoPages?.(post.explanation || "") ?? [post.explanation ?? ""];
   const raw     = pages[currentPage] ?? "";
-  // コマンドを処理してHTMLに変換
   const content = _processCommands(raw, post);
 
   const gradeLabel = { elementary:"小学生", junior:"中学生", high:"高校生" }[post.category] ?? "応用";
@@ -438,7 +498,6 @@ export function renderDetailContent(post) {
     univ: "background:#f3e8ff;color:#6b21a8;",
   };
 
-  // 編集日表示
   const editedHtml = post.isEdited && post.editedAt
     ? `<span style="font-size:.72rem;color:#bbb;margin-left:8px;">
         <i class="fa-solid fa-pencil" style="font-size:.65rem;"></i> ${formatDate?.(post.editedAt) ?? ""}に更新
@@ -464,13 +523,11 @@ export function renderDetailContent(post) {
 
   container.innerHTML = `
     <div class="mb-6">
-      <!-- バッジ・日付 -->
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
         <span style="font-size:.72rem;font-weight:700;padding:4px 12px;border-radius:20px;${gradeColors[colorKey]}">${gradeLabel}</span>
         <span style="font-size:.75rem;color:#bbb;">${formatDate?.(post.timestamp) ?? ""}</span>
         ${editedHtml}
       </div>
-      <!-- 投稿者名（タップでマイページへ） -->
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:14px;cursor:pointer;"
         onclick="window.location.href='mypage.html?uid=${post.authorId}'">
         <i class="fa-solid fa-circle-user" style="color:#ddd;font-size:1rem;"></i>
@@ -478,28 +535,18 @@ export function renderDetailContent(post) {
         ${post.isAdmin ? '<i class="fa-solid fa-circle-check" style="color:#3b82f6;font-size:.75rem;"></i>' : ""}
         <i class="fa-solid fa-chevron-right" style="font-size:.6rem;color:#ccc;margin-left:2px;"></i>
       </div>
-
-      <!-- タイトル -->
       <h1 style="font-size:1.6rem;font-weight:800;color:#111;margin-bottom:12px;line-height:1.35;">
         ${escHtml(post.text)}
       </h1>
       <div style="height:1px;background:#f0f0f0;margin-bottom:16px;"></div>
-
-      <!-- 本文（コマンド処理済み） -->
       <div id="detail-content-text"
         style="color:#222;line-height:1.75;margin-bottom:32px;margin-top:0;">
         ${content.trim()}
       </div>
-
-      <!-- タグ -->
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
         ${renderHashtagBadges?.(post.tags) ?? ""}
       </div>
-
-      <!-- 自己紹介カード + 共有（コメントより上） -->
       <div id="detail-author-card-wrap" style="margin-bottom:24px;"></div>
-
-      <!-- コメントセクション -->
       <div id="detail-answers-section" class="no-print">
         <div class="so-answers-header">
           <span class="so-answers-title">コメント</span>
@@ -513,19 +560,18 @@ export function renderDetailContent(post) {
     </div>`;
 
   tryRenderMath?.(container);
-
-  // 自己紹介カードと共有・通報エリアを末尾に追加（コメントセクションの後）
   _appendAuthorCard(post);
+
+  // ★★★ 削除ボタンをドロップダウンに追加（オーナー/admin のみ）★★★
+  _updateDeleteButton(post);
 }
 
 // ── 自己紹介カード + 共有ボタン ──
 function _appendAuthorCard(post) {
-  // プレースホルダーをリセット
   const placeholder = document.getElementById("detail-author-card-wrap");
   if (!placeholder) return;
   placeholder.innerHTML = "";
 
-  // 共有ボタン
   const shareRow = document.createElement("div");
   shareRow.style.cssText = "display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-top:16px;border-top:1px solid #f0f0f0;";
   const shareBtn = document.createElement("button");
@@ -535,7 +581,6 @@ function _appendAuthorCard(post) {
   shareRow.appendChild(shareBtn);
   placeholder.appendChild(shareRow);
 
-  // カード本体
   const card = document.createElement("div");
   card.id = "detail-author-card";
   card.style.cssText = "background:#f9fafb;border:1.5px solid #e5e7eb;border-radius:16px;padding:16px;display:flex;gap:14px;align-items:flex-start;";
@@ -579,11 +624,9 @@ function _appendAuthorCard(post) {
   card.appendChild(textDiv);
   placeholder.appendChild(card);
 
-  // ── Firestoreからユーザー情報を取得して色・bio・アイコンを反映 ──
   import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js").then(function(m) {
     return m.getDoc(m.doc(db, "artifacts", APP_ROOM_ID, "public", "data", "users", post.authorId));
   }).then(function(uSnap) {
-    // カードがまだDOMに存在するか確認
     const cardEl  = document.getElementById("detail-author-card");
     const bioEl   = document.getElementById("detail-author-bio");
     const iconEl  = document.getElementById("detail-author-icon");
@@ -592,7 +635,6 @@ function _appendAuthorCard(post) {
 
     const ud = uSnap.exists() ? uSnap.data() : {};
 
-    // bioPublic が明示的に false → カード削除
     if (ud.bioPublic === false) {
       cardEl.parentElement && cardEl.parentElement.remove
         ? cardEl.parentElement.innerHTML = ""
@@ -600,7 +642,6 @@ function _appendAuthorCard(post) {
       return;
     }
 
-    // ── barColorでカードを着色 ──
     var barColor = (ud.barColor||ud.mainColor||"").startsWith("#") ? (ud.barColor||ud.mainColor) : "#f97316";
     var hx = barColor.slice(1);
     if (hx.length === 3) hx = hx[0]+hx[0]+hx[1]+hx[1]+hx[2]+hx[2];
@@ -618,7 +659,6 @@ function _appendAuthorCard(post) {
       mpBtn.style.color       = barColor;
     }
 
-    // アイコン画像
     if (ud.iconImageUrl && iconEl) {
       var img = document.createElement("img");
       img.src = ud.iconImageUrl;
@@ -627,14 +667,12 @@ function _appendAuthorCard(post) {
       iconEl.appendChild(img);
     }
 
-    // bio表示（bioPublicがundefinedや未設定=公開として扱う）
     bioEl.textContent = ud.bio || "自己紹介はまだありません。";
-  }).catch(function(e) {
+  }).catch(function() {
     var bioEl = document.getElementById("detail-author-bio");
     if (bioEl) bioEl.textContent = "";
   });
 }
-
 
 // ── 投稿詳細の印刷 ──
 window.printDetail = () => {

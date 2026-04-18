@@ -20,6 +20,14 @@
         "destination": "/dictionary.html"
       },
       {
+        "source": "/blog",
+        "destination": "/blog.html"
+      },
+      {
+        "source": "/blog.html",
+        "destination": "/blog.html"
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }

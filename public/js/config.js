@@ -1,7 +1,6 @@
 // ============================================================
 // config.js — Firebase設定・定数定義
 // ============================================================
-
 export const FIREBASE_CONFIG = {
   apiKey:            "AIzaSyDZxmTb1uQOutxzhyrkgQc_8rHcrqmGnFU",
   authDomain:        "skyseed-7ea9c.firebaseapp.com",
@@ -14,9 +13,15 @@ export const FIREBASE_CONFIG = {
 
 export const APP_ROOM_ID = "study-orange-default";
 
+/** AIテキスト審査・OCR用GAS */
 export const GAS_URL =
   "https://script.google.com/macros/s/AKfycbyWp5vxxVeduV2ftXbh4_VXNpwh-RtKG3ibn2ctNl9Wej7OhG333CA5ee80tufecvNi/exec";
 
+/** ★★★ 追加: 画像アップロード・削除用GAS（uploadImage / deleteImage / deleteFile / deletePdf） ★★★ */
+export const IMAGE_GAS_URL =
+  "https://script.google.com/macros/s/AKfycbwhzOS8-ig8wRCgJVvCyh8iO8zV0WpUQ5ckYSlFrQWWJqAuXaQqjNosvFwWqRLinDdqFQ/exec";
+
+/** PDFアップロード専用GAS（uploadPdf） */
 export const UPLOAD_GAS_URL =
   "https://script.google.com/macros/s/AKfycbzZS7TAVQWOuM_YisyasfBF9zAstLq-0q5d-tQ4AvPv2sFsCXwxMuYsXfFfj7QPhUbttA/exec";
 
@@ -44,20 +49,20 @@ export const DAILY_COMMENT_LIMIT = 20;
 
 /** 通報理由マスター */
 export const REPORT_REASONS = [
-  { value: "spam",          label: "スパム・宣伝・広告" },
-  { value: "inappropriate", label: "不適切・有害なコンテンツ" },
-  { value: "harassment",    label: "ハラスメント・嫌がらせ" },
-  { value: "copyright",     label: "著作権侵害・盗作", postOnly: true },
-  { value: "misinformation",label: "誤情報・デマ" },
-  { value: "other",         label: "その他" },
+  { value: "spam",           label: "スパム・宣伝・広告" },
+  { value: "inappropriate",  label: "不適切・有害なコンテンツ" },
+  { value: "harassment",     label: "ハラスメント・嫌がらせ" },
+  { value: "copyright",      label: "著作権侵害・盗作", postOnly: true },
+  { value: "misinformation", label: "誤情報・デマ" },
+  { value: "other",          label: "その他" },
 ];
 
 /** 偏差値デフォルトマッピング */
 export const DEVIATION_MAP = {
-  basic:    30,
-  normal:   50,
-  advanced: 55,
-  hard:     65,
-  none:      0,
-  custom:   50,
+  basic:   30,
+  normal:  50,
+  advanced:55,
+  hard:    65,
+  none:     0,
+  custom:  50,
 };

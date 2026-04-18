@@ -1,6 +1,4 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
+<html lang="ja"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>投稿作成 - StudyOrange Plus</title>
@@ -18,6 +16,7 @@
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://www.google.com/recaptcha/api.js"></script>
     <style>
         body { font-family: 'Noto Sans JP', 'Zen Maru Gothic', sans-serif; background-color: #ffffff; color: #3E2723; padding-top: 0px; overscroll-behavior-y: none; }
         .glass-panel { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(255, 160, 0, 0.1); }
@@ -89,38 +88,15 @@
         .st-circle-label { font-size: 0.44rem; font-weight: bold; color: #555; line-height: 1.1; letter-spacing: -0.5px; }
         .st-circle-num { font-size: 0.78rem; font-weight: bold; color: #555; line-height: 1; }
         .st-content { flex: 1; font-size: 0.85rem; padding-top: 7px; line-height: 1.55; }
-        /* 問題コマンド用スタイル */
-        .q-box-wrap {
-            background: #f5f3ff;
-            border: 2px solid #a78bfa;
-            border-radius: 12px;
-            padding: 20px 16px 16px;
-            margin: 20px 0;
-            position: relative;
-            box-shadow: 0 4px 10px rgba(124, 58, 237, 0.1);
-        }
-        .q-box-label {
-            position: absolute;
-            top: -14px;
-            left: 16px;
-            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
-            color: white;
-            font-size: 0.75rem;
-            font-weight: bold;
-            padding: 3px 12px;
-            border-radius: 20px;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            box-shadow: 0 2px 6px rgba(124, 58, 237, 0.3);
-        }
+        .q-box-wrap { background: #f5f3ff; border: 2px solid #a78bfa; border-radius: 12px; padding: 20px 16px 16px; margin: 20px 0; position: relative; box-shadow: 0 4px 10px rgba(124, 58, 237, 0.1); }
+        .q-box-label { position: absolute; top: -14px; left: 16px; background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: white; font-size: 0.75rem; font-weight: bold; padding: 3px 12px; border-radius: 20px; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 2px 6px rgba(124, 58, 237, 0.3); }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
     <div id="toast-container" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 pointer-events-none"></div>
 
-    <div id="post-form-screen" class="hidden fixed inset-0 z-50 bg-white flex flex-col" style="overscroll-behavior:none;overflow:hidden;">
+    <div id="post-form-screen" class="fixed inset-0 z-50 bg-white flex flex-col" style="overscroll-behavior:none;overflow:hidden;">
         <div class="flex-none flex justify-between items-center p-3 border-b border-gray-100 bg-white shadow-sm z-20" style="-webkit-user-select:none;">
             <div class="flex items-center gap-2">
                 <button onclick="closePostForm()" class="text-gray-500 p-2 hover:bg-gray-100 rounded-full transition-colors"><i class="fa-solid fa-arrow-left text-lg"></i></button>
@@ -138,7 +114,7 @@
         <div id="editor-container" class="flex-1 flex flex-col overflow-hidden">
         <div class="flex-1 overflow-hidden relative order-1">
             <div id="editor-slide-wrapper" class="flex h-full" style="width:200%;transform:translateX(0);transition:transform 0.3s ease-out;">
-                <div id="editor-panel-container" class="overflow-y-auto flex flex-col bg-white" style="width:50%;-webkit-overflow-scrolling:touch;height:100%;">
+                <div id="editor-panel-container" class="overflow-y-auto flex flex-col bg-white" style="width: 50%;">
                     <form id="post-form" onsubmit="return false;" class="max-w-3xl mx-auto w-full flex flex-col flex-1">
                         <input type="hidden" id="edit-post-id" value="">
                         <div class="px-5 pt-6 flex-none">
@@ -209,7 +185,7 @@
                 <div data-tool-id="collapsible" class="shrink-0"><button type="button" onclick="insertCollapsible()" class="px-3 py-1.5 hover:bg-gray-100 rounded-lg text-xs font-bold text-gray-600 flex items-center gap-1"><i class="fa-solid fa-chevron-down"></i> 開閉</button></div>
                 <div data-tool-id="con" class="shrink-0"><button type="button" onclick="insertConTag()" class="px-3 py-1.5 hover:bg-gray-100 rounded-lg text-xs font-bold text-gray-600 flex items-center gap-1" title="目次タグを挿入"><i class="fa-regular fa-file-lines" style="color:#3B82F6;"></i> 目次</button></div>
                 <div data-tool-id="an" class="shrink-0"><button type="button" onclick="insertAnTag()" class="px-3 py-1.5 hover:bg-gray-100 rounded-lg text-xs font-bold text-gray-600 flex items-center gap-1" title="セクション見出しアンカーを挿入"><i class="fa-solid fa-heading" style="color:#7b1fa2;"></i> AN</button></div>
-                <div data-tool-id="ch" class="shrink-0"><button type="button" onclick="insertChTag()" class="px-3 py-1.5 hover:bg-gray-100 rounded-lg text-xs font-bold flex items-center gap-1" title="チェックボックスタグを挿入" style="color:#5a3e00;"><span style="color:#F5C518;font-weight:bold;font-size:1rem;line-height:1;">&#10003;</span> check</button></div>
+                <div data-tool-id="ch" class="shrink-0"><button type="button" onclick="insertChTag()" class="px-3 py-1.5 hover:bg-gray-100 rounded-lg text-xs font-bold flex items-center gap-1" title="チェックボックスタグを挿入" style="color:#5a3e00;"><span style="color:#F5C518;font-weight:bold;font-size:1rem;line-height:1;">✓</span> check</button></div>
                 <div data-tool-id="po" class="shrink-0"><button type="button" onclick="insertPoTag()" class="px-3 py-1.5 hover:bg-gray-100 rounded-lg text-xs font-bold text-orange-600 flex items-center gap-1" title="ポイントタグを挿入"><i class="fa-solid fa-lightbulb" style="color:#FF8F00;"></i> point</button></div>
                 <div data-tool-id="st" class="shrink-0"><button type="button" onclick="insertStTag()" class="px-3 py-1.5 hover:bg-gray-100 rounded-lg text-xs font-bold text-gray-600 flex items-center gap-1" title="STEPタグを挿入"><i class="fa-solid fa-list-ol"></i> STEP</button></div>
                 <div data-tool-id="q" class="shrink-0"><button type="button" onclick="insertQTag()" class="px-3 py-1.5 hover:bg-gray-100 rounded-lg text-xs font-bold text-indigo-600 flex items-center gap-1" title="問題タグを挿入"><i class="fa-solid fa-q"></i> 問題</button></div>
@@ -225,7 +201,7 @@
         <button class="absolute top-4 right-4 text-white text-4xl hover:text-orange-400">×</button>
     </div>
 
-    <div id="toolbar-sort-modal" class="fixed inset-0 z-[120] bg-black/50 hidden flex items-center justify-center p-4 backdrop-blur-sm no-print">
+    <div id="toolbar-sort-modal" class="fixed inset-0 z-[120] bg-black/50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
         <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl flex flex-col max-h-[80vh] overflow-hidden animate-slide-up">
             <div class="p-4 border-b flex justify-between items-center bg-gray-50">
                 <h3 class="font-bold text-gray-800"><i class="fa-solid fa-wrench text-gray-500 mr-2"></i>ツールの並び替え</h3>
@@ -285,7 +261,7 @@
                         <button type="button" onclick="switchPostMode('normal')" id="tab-normal" class="flex-1 py-1.5 rounded text-xs font-bold transition-all bg-white text-orange-600 shadow-sm">問題ブログ</button>
                         <button type="button" onclick="switchPostMode('workbook')" id="tab-workbook" class="flex-1 py-1.5 rounded text-xs font-bold transition-all text-gray-500 hover:bg-gray-50">問題集</button>
                         <button type="button" onclick="switchPostMode('past_exam')" id="tab-past_exam" class="flex-1 py-1.5 rounded text-xs font-bold transition-all text-gray-500 hover:bg-gray-50">過去問</button>
-                        <button type="button" onclick="switchPostMode('pdf_upload')" id="tab-pdf_upload" class="hidden flex-1 py-1.5 rounded text-xs font-bold transition-all text-gray-500 hover:bg-gray-50">PDF投稿</button>
+                        <button type="button" onclick="switchPostMode('pdf_upload')" id="tab-pdf_upload" class="flex-1 py-1.5 rounded text-xs font-bold transition-all text-gray-500 hover:bg-gray-50">PDF投稿</button>
                     </div>
                 </div>
                 <div>
@@ -405,7 +381,7 @@
         </div>
     </div>
 
-    <div id="loading-screen" class="fixed inset-0 z-[200] bg-white flex items-center justify-center">
+    <div id="loading-screen" class="fixed inset-0 z-[200] bg-white flex items-center justify-center hidden" style="opacity: 0; transition: opacity 0.2s;">
         <style>
             .dot-loader { display:flex; gap:10px; }
             .dot-loader span { width:12px; height:12px; border-radius:50%; background:#FF8F00; opacity:0; animation:dotFade 1.4s infinite; }
@@ -440,10 +416,10 @@ const APP_ROOM_ID = 'study-orange-default';
 // AIテキスト審査・OCR用GAS
 const GAS_URL = "https://script.google.com/macros/s/AKfycbyWp5vxxVeduV2ftXbh4_VXNpwh-RtKG3ibn2ctNl9Wej7OhG333CA5ee80tufecvNi/exec";
 
-// ===== 修正点① 画像アップロード専用GAS（新URL）=====
+// 画像アップロード専用GAS
 const IMAGE_GAS_URL = "https://script.google.com/macros/s/AKfycbwhzOS8-ig8wRCgJVvCyh8iO8zV0WpUQ5ckYSlFrQWWJqAuXaQqjNosvFwWqRLinDdqFQ/exec";
 
-// ===== 修正点② PDFアップロード専用GAS（元のURL）=====
+// PDFアップロード専用GAS
 const PDF_GAS_URL = "https://script.google.com/macros/s/AKfycbzZS7TAVQWOuM_YisyasfBF9zAstLq-0q5d-tQ4AvPv2sFsCXwxMuYsXfFfj7QPhUbttA/exec";
 
 const app = initializeApp(firebaseConfig);
@@ -472,31 +448,25 @@ let isPreviewMode = false;
 let linkCommandState = { type: 'source' };
 let activeVariantMenu = null;
 let allPostsCache = [];
-const hlColorMap = { pink: '#fce7f3', blue: '#dbeafe', green: '#dcfce7' };
 
-// ===== 計算式抽出関数（追加） =====
+// ★★★ 追加: 孤児画像管理用変数 ★★★
+let originalImageUrls = [];   // 編集読み込み時の画像URL一覧
+let _toolbarInteracting = false; // ツールバー操作中フラグ（キーボード落下防止）
+
+// ===== 計算式抽出関数 =====
 function generateQPatterns(bodyText) {
     const qRegex = /\{\{[qQ]\|([^}]+)\}\}/g;
     const patterns = [];
     let match;
-
     while ((match = qRegex.exec(bodyText)) !== null) {
         const originalExpr = match[1].trim();
-        
-        // 1. 完全一致用
         patterns.push(originalExpr);
-
-        // 2. パターン検索用（数字を 'n' に置換）
         const normalized = originalExpr.replace(/\d+(\.\d+)?/g, 'n');
         patterns.push(normalized);
-        
-        // 3. 左辺のみのパターン（イコールがある場合）
         if (normalized.includes('=')) {
             patterns.push(normalized.split('=')[0].trim());
         }
     }
-
-    // 重複を削除して返す
     return [...new Set(patterns)];
 }
 
@@ -577,9 +547,11 @@ function renderToolbarSortList() {
     ).join('');
 }
 
-// ===== モバイルキーボード対応 =====
+// ===== ★★★ モバイルキーボード対応（_toolbarInteracting フラグを組み込み） ★★★ =====
 if (window.visualViewport) {
     const adjustViewport = () => {
+        // ツールバー操作中はリセットをスキップ（キーボードが閉じているように見えるバグ防止）
+        if (_toolbarInteracting) return;
         const screen = document.getElementById('post-form-screen');
         if (!screen || screen.classList.contains('hidden')) return;
         const isKeyboardOpen = window.visualViewport.height < window.screen.height * 0.75;
@@ -594,9 +566,12 @@ if (window.visualViewport) {
     };
     window.visualViewport.addEventListener('resize', adjustViewport);
     document.addEventListener('focusout', () => {
+        // ツールバー操作によるフォーカス移動ではリセットしない
+        if (_toolbarInteracting) return;
         const screen = document.getElementById('post-form-screen');
         if (!screen || screen.classList.contains('hidden')) return;
         setTimeout(() => {
+            if (_toolbarInteracting) return;
             screen.style.height = ''; screen.style.top = ''; screen.style.position = '';
             const ep = document.querySelector('#editor-slide-wrapper > div');
             if (ep) ep.style.height = '';
@@ -655,11 +630,10 @@ async function compressImage(file, maxWidth = 1200, quality = 0.8) {
     });
 }
 
-// ===== 修正点③ 画像アップロードは IMAGE_GAS_URL を使用 =====
 async function uploadImageToStorage(base64Data, path) {
     const base64 = base64Data.includes(',') ? base64Data.split(',')[1] : base64Data;
     const filename = path.split('/').pop() || 'image.jpg';
-    const response = await fetch(IMAGE_GAS_URL, {  // ← IMAGE_GAS_URL に変更
+    const response = await fetch(IMAGE_GAS_URL, {
         method: 'POST',
         body: JSON.stringify({ action: 'uploadImage', filename, imageBase64: base64 })
     });
@@ -706,6 +680,63 @@ function calculateRemainingDays(penaltyUntil) {
     if (!penaltyUntil) return 0;
     const until = penaltyUntil.toDate ? penaltyUntil.toDate() : new Date(penaltyUntil);
     return Math.ceil((until - new Date()) / (1000 * 60 * 60 * 24));
+}
+
+// ★★★ 追加: 孤児画像管理ヘルパー ★★★
+/**
+ * 投稿データから全ての画像URLを抽出する
+ */
+function extractAllImageUrls(postData) {
+    const urls = new Set();
+    // 通常添付画像
+    (postData.images || []).forEach(img => {
+        const url = (typeof img === 'string') ? img : img?.src;
+        if (url && url.startsWith('http')) urls.add(url);
+    });
+    // アイコンフォルダ画像
+    (postData.iconFolders || []).forEach(folder => {
+        (folder.images || []).forEach(url => {
+            if (url && url.startsWith('http')) urls.add(url);
+        });
+    });
+    return [...urls];
+}
+
+/**
+ * 現在エディタで選択中の全画像URLを取得する
+ */
+function getCurrentImageUrls() {
+    const urls = new Set();
+    selectedImages.forEach(img => {
+        const url = (typeof img === 'string') ? img : img?.src;
+        if (url && url.startsWith('http')) urls.add(url);
+    });
+    postIconFolders.forEach(folder => {
+        (folder.images || []).forEach(url => {
+            if (url && url.startsWith('http')) urls.add(url);
+        });
+    });
+    return [...urls];
+}
+
+/**
+ * 編集前にあって編集後にない画像をGASで削除（fire and forget）
+ */
+async function deleteOrphanedImages(oldUrls, newUrls) {
+    const newSet = new Set(newUrls);
+    const toDelete = oldUrls.filter(url => !newSet.has(url));
+    if (toDelete.length === 0) return;
+    console.log(`🗑️ 孤児画像削除: ${toDelete.length} 件`, toDelete);
+    for (const url of toDelete) {
+        try {
+            await fetch(IMAGE_GAS_URL, {
+                method: 'POST',
+                body: JSON.stringify({ action: 'deleteFile', fileUrl: url })
+            });
+        } catch(e) {
+            console.warn('画像削除スキップ:', url, e.message);
+        }
+    }
 }
 
 // ===== プレビュー =====
@@ -783,7 +814,7 @@ const processTextWithImages = (text, images, iconFolders = [], iconSettings = { 
         return `<div class="st-wrap">${rows}</div>`;
     });
 
-    // 問題コマンドの処理（{{q|...}} または {{Q|...}}）
+    // 問題コマンドの処理
     content = content.replace(/\{\{[qQ]\|([\s\S]*?)\}\}/g, (match, body) => {
         return `<div class="q-box-wrap"><span class="q-box-label"><i class="fa-solid fa-book-open-reader"></i>&nbsp;問題</span><div style="font-size:0.9rem;line-height:1.7;color:#333;margin-top:2px;">${body.trim()}</div></div>`;
     });
@@ -890,7 +921,7 @@ window.insertHighlight = (color) => {
     const sel = window.getSelection();
     if (!sel || sel.rangeCount === 0 || sel.isCollapsed) { showToast('テキストを選択してから押してください', 'info'); editor.focus(); return; }
     if (!editor.contains(sel.getRangeAt(0).commonAncestorContainer)) { editor.focus(); return; }
-    document.execCommand('hiliteColor', false, hlColorMap[color]);
+    document.execCommand('hiliteColor', false, { pink: '#fce7f3', blue: '#dbeafe', green: '#dcfce7' }[color]);
     saveDraft(); editor.focus();
 };
 
@@ -1096,7 +1127,7 @@ window.handleImageSelect = async (e) => {
             const compressed = await compressImage(file);
             if (currentUser) {
                 const path = `posts/${currentUser.uid}/${Date.now()}_${Math.random().toString(36).slice(2)}.jpg`;
-                const url = await uploadImageToStorage(compressed, path); // IMAGE_GAS_URL を内部で使用
+                const url = await uploadImageToStorage(compressed, path);
                 selectedImages.push({ src: url, size: 3, id: Date.now() + Math.random() });
             } else {
                 selectedImages.push({ src: compressed, size: 3, id: Date.now() + Math.random() });
@@ -1257,7 +1288,7 @@ window.addIconImage = async (inputElem, folderId) => {
         const compressed = await compressImage(file, 300, 0.8);
         if (currentUser) {
             const path = `icons/${currentUser.uid}/${Date.now()}_${Math.random().toString(36).slice(2)}.jpg`;
-            const url = await uploadImageToStorage(compressed, path); // IMAGE_GAS_URL を内部で使用
+            const url = await uploadImageToStorage(compressed, path);
             folder.images.push(url);
         } else { folder.images.push(compressed); }
         renderIconFoldersManager(); saveDraft(); await saveIconFoldersToFirestore(); showToast("アイコンを追加しました", "success");
@@ -1442,6 +1473,10 @@ async function loadPostForEditing(postId) {
         document.getElementById('icon-setting-name').checked = postIconSettings.showName;
         renderHashtagListForm(); renderImagePreviews(); renderPdfPreviews(); renderToolbarIconBadges();
         document.getElementById('submit-btn').textContent = '上書きする';
+
+        // ★★★ 追加: 編集前の全画像URLを記録（孤児検出のため）★★★
+        originalImageUrls = extractAllImageUrls(post);
+
         showToast('投稿を読み込みました', 'success');
     } catch(e) { showToast('読み込みに失敗しました: ' + e.message, 'error'); }
 }
@@ -1495,8 +1530,8 @@ window.submitPost = async () => {
         const authorRegion = guessRegion();
         const tags = [...postHashtags];
         explanation = processUrlPreviews(explanation);
-        
-        // 追加: 本文から計算式パターンを抽出
+
+        // 本文から計算式パターンを抽出
         const qPatterns = generateQPatterns(explanation);
 
         const plainTextForCheck = (text + "\n" + explanation.replace(/<[^>]*>/g,'')).substring(0, 1000);
@@ -1509,7 +1544,7 @@ window.submitPost = async () => {
         }
         btn.textContent = '保存処理中...';
 
-        // ===== PDF投稿（PDF_GAS_URL を使用）=====
+        // ===== PDF投稿 =====
         if (currentPostMode === 'pdf_upload') {
             const progressOverlay = document.createElement('div');
             progressOverlay.className = "fixed top-20 right-4 z-[9999] bg-white p-4 rounded-xl shadow-2xl border border-gray-200 animate-slide-in-right flex flex-col gap-2 w-72";
@@ -1534,7 +1569,6 @@ window.submitPost = async () => {
                         btn.textContent = `アップロード中... ${i+1}/${selectedPdfs.length} (${fakeProgress}%)`;
                     }, 500);
                     const base64Raw = pdfData.base64.includes(',') ? pdfData.base64.split(',')[1] : pdfData.base64;
-                    // ===== 修正点④ PDFアップロードは PDF_GAS_URL を使用 =====
                     const response = await fetch(PDF_GAS_URL, {
                         method: 'POST',
                         body: JSON.stringify({ action: 'uploadPdf', filename: pdfData.name, pdfBase64: base64Raw, uid: currentUser.uid })
@@ -1550,6 +1584,10 @@ window.submitPost = async () => {
                 const pdfUrl = uploadedPdfUrls[0]?.url || '';
                 const pdfFilename = uploadedPdfUrls[0]?.filename || '';
                 if (editPostId) {
+                    // ★★★ 追加: 孤児画像を削除 ★★★
+                    const currentUrls = getCurrentImageUrls();
+                    deleteOrphanedImages(originalImageUrls, currentUrls).catch(console.warn);
+
                     await updateDoc(doc(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'problems', editPostId), { text, explanation, category, style, postType: 'pdf_upload', pdfUrl, pdfFilename, pdfUrls: uploadedPdfUrls, difficultyLevel, deviationValue, tags, allowComment: postAllowComment, isEdited: true, editedAt: serverTimestamp(), qPatterns: qPatterns });
                     showToast("PDF投稿を上書き保存しました", "success");
                 } else {
@@ -1569,8 +1607,12 @@ window.submitPost = async () => {
             updateSitemapToGitHub(); return;
         }
 
-        // 通常投稿
+        // ===== 通常投稿 =====
         if (editPostId) {
+            // ★★★ 追加: 孤児画像を削除 ★★★
+            const currentUrls = getCurrentImageUrls();
+            deleteOrphanedImages(originalImageUrls, currentUrls).catch(console.warn);
+
             await updateDoc(doc(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'problems', editPostId), { text, explanation, category, style, postType: currentPostMode, schoolName: currentPostMode === 'past_exam' ? schoolName : null, workbookName: currentPostMode === 'workbook' ? workbookName : null, questionNumber: currentPostMode === 'workbook' ? questionNumber : null, pageNumber: currentPostMode === 'workbook' ? pageNumber : null, difficultyLevel, deviationValue, images: selectedImages, tags, iconFolders: postIconFolders, iconSettings: postIconSettings, allowComment: postAllowComment, isEdited: true, editedAt: serverTimestamp(), qPatterns: qPatterns });
             showToast("投稿を上書き保存しました", 'success');
         } else {
@@ -1633,6 +1675,7 @@ const clearDraft = () => {
     selectedImages = []; selectedPdfs = []; postHashtags = [];
     postIconFolders = []; postIconSettings = { showBubble: true, showName: true };
     isPreviewMode = false; postAllowComment = true;
+    originalImageUrls = []; // ★★★ 追加: リセット
     document.getElementById('allow-comment-toggle').checked = true;
     renderHashtagListForm(); renderImagePreviews(); renderPdfPreviews(); renderToolbarIconBadges(); updatePdfToolbarIcon();
 };
@@ -1654,7 +1697,7 @@ window.closePostForm = () => {
     const title = document.getElementById('problem-text').value;
     const body = document.getElementById('explanation-text').innerHTML;
     if ((title || (body && body !== '<br>')) && !document.getElementById('edit-post-id').value) {
-        if (!confirm('編集中の内容が破棄されます。よろしいですか？')) return;
+        if (!confirm('編集中の内容は端末のキャッシュに保存されます。よろしいですか？キャンセルで編集に戻る')) return;
     }
     window.location.href = 'index.html';
 };
@@ -1669,6 +1712,7 @@ window.updateSitemapToGitHub = async () => {
     const BASE_URL = 'https://skyseed-7ea9c.web.app';
     const today = new Date().toISOString().slice(0, 10);
     try {
+        const { getDocs, query, orderBy, limit } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
         const postsSnap = await getDocs(query(collection(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'problems'), orderBy('timestamp', 'desc'), limit(500)));
         const dicSnap = await getDocs(query(collection(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'dictionary'), orderBy('updatedAt', 'desc'), limit(500)));
         let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
@@ -1697,6 +1741,41 @@ window.updateSitemapToGitHub = async () => {
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/firebase-messaging-sw.js').catch(err => console.warn('SW登録失敗:', err));
 }
+
+// ★★★ ツールバーのフォーカス保護（キーボード落下バグ修正）★★★
+// ─────────────────────────────────────────────────────────
+// 【Desktop】mousedown で preventDefault → エディタのフォーカスを奪わない
+// 【Mobile】touchstart/touchend で _toolbarInteracting フラグを立て、
+//          adjustViewport と focusout ハンドラのリセットをブロックする
+// ─────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    const toolbar = document.getElementById('editor-toolbar');
+    if (!toolbar) return;
+
+    // Desktop fix: ツールボタンのmousedownでエディタのblurを防ぐ
+    toolbar.addEventListener('mousedown', (e) => {
+        // file input / range / label は通常動作させる
+        if (e.target.closest('input[type="file"]') ||
+            e.target.closest('input[type="range"]') ||
+            e.target.closest('label')) return;
+        e.preventDefault(); // ← これでエディタがblurしなくなる
+    });
+
+    // Mobile fix: タッチ中は viewport リセットをブロック
+    toolbar.addEventListener('touchstart', () => {
+        _toolbarInteracting = true;
+    }, { passive: true });
+
+    toolbar.addEventListener('touchend', () => {
+        // focusout / visualViewport resize が発火し終えるのを少し待つ
+        setTimeout(() => { _toolbarInteracting = false; }, 400);
+    }, { passive: true });
+
+    toolbar.addEventListener('touchcancel', () => {
+        setTimeout(() => { _toolbarInteracting = false; }, 400);
+    }, { passive: true });
+});
 </script>
+
 </body>
 </html>

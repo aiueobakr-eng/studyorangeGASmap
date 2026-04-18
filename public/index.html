@@ -729,42 +729,50 @@
   </nav>
 </div>
 
-<div id="top-bar" class="fixed top-0 left-0 right-0 h-10 z-50 flex items-center justify-end px-4 shadow-sm no-print">
-  <button id="notif-bell-btn" onclick="toggleNotifPanel(event)"
-    class="bg-white text-orange-600 hover:bg-orange-50 w-8 h-8 rounded-full shadow flex items-center justify-center mr-2 relative transition-colors no-print"
-    title="通知"
-    aria-label="通知を開く">
-    <i id="notif-bell-icon" class="fa-regular fa-bell text-sm text-gray-400"></i>
-    <span id="notif-bell-dot"    class="hidden absolute top-0.5 right-0.5 w-2 h-2 bg-green-500 rounded-full border border-white"></span>
-    <span id="notif-unread-dot"  class="hidden absolute top-0.5 right-0.5 w-2 h-2 bg-green-500 rounded-full border border-white"></span>
-  </button>
+<!-- ===== TOP BAR（変更済み） ===== -->
+<div id="top-bar" class="fixed top-0 left-0 right-0 h-10 z-50 flex items-center justify-between px-4 shadow-sm no-print">
 
-  <div id="notif-panel" class="hidden fixed right-2 top-12 bg-white rounded-2xl shadow-xl border border-gray-100 z-[200] w-72 overflow-hidden animate-fade-in no-print">
-    <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100">
-      <span class="font-bold text-gray-800 text-sm">通知</span>
-      <div class="flex gap-2">
-        <button onclick="toggleNotification()" class="text-xs text-gray-400 hover:text-orange-500 px-2 py-1 rounded-lg hover:bg-orange-50 transition-colors">設定</button>
-        <button onclick="closeNotifPanel()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+  <a href="blog.html"
+    class="bg-white text-orange-600 px-3 py-1 rounded-full text-xs font-bold">開発話</a>
+
+  <div class="flex items-center">
+    <button id="notif-bell-btn" onclick="toggleNotifPanel(event)"
+      class="bg-white text-orange-600 hover:bg-orange-50 w-8 h-8 rounded-full shadow flex items-center justify-center mr-2 relative transition-colors no-print"
+      title="通知"
+      aria-label="通知を開く">
+      <i id="notif-bell-icon" class="fa-regular fa-bell text-sm text-gray-400"></i>
+      <span id="notif-bell-dot"    class="hidden absolute top-0.5 right-0.5 w-2 h-2 bg-green-500 rounded-full border border-white"></span>
+      <span id="notif-unread-dot"  class="hidden absolute top-0.5 right-0.5 w-2 h-2 bg-green-500 rounded-full border border-white"></span>
+    </button>
+
+    <div id="notif-panel" class="hidden fixed right-2 top-12 bg-white rounded-2xl shadow-xl border border-gray-100 z-[200] w-72 overflow-hidden animate-fade-in no-print">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+        <span class="font-bold text-gray-800 text-sm">通知</span>
+        <div class="flex gap-2">
+          <button onclick="toggleNotification()" class="text-xs text-gray-400 hover:text-orange-500 px-2 py-1 rounded-lg hover:bg-orange-50 transition-colors">設定</button>
+          <button onclick="closeNotifPanel()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+      <div class="flex bg-gray-100 p-1 mx-3 my-2 rounded-lg">
+        <button onclick="switchNotifTab('personal')" id="notif-tab-personal"
+          class="flex-1 py-1 rounded-md text-xs font-bold bg-white text-orange-600 shadow-sm">個人</button>
+        <button onclick="switchNotifTab('official')" id="notif-tab-official"
+          class="flex-1 py-1 rounded-md text-xs font-bold text-gray-500">運営</button>
+      </div>
+      <div id="notif-list" class="max-h-64 overflow-y-auto divide-y divide-gray-50">
+        <div class="text-center py-8 text-gray-400 text-xs">通知はありません</div>
+      </div>
+      <div id="notif-official-list" class="hidden max-h-64 overflow-y-auto divide-y divide-gray-50">
+        <div class="text-center py-8 text-gray-400 text-xs">運営からのメッセージはありません</div>
       </div>
     </div>
-    <div class="flex bg-gray-100 p-1 mx-3 my-2 rounded-lg">
-      <button onclick="switchNotifTab('personal')" id="notif-tab-personal"
-        class="flex-1 py-1 rounded-md text-xs font-bold bg-white text-orange-600 shadow-sm">個人</button>
-      <button onclick="switchNotifTab('official')" id="notif-tab-official"
-        class="flex-1 py-1 rounded-md text-xs font-bold text-gray-500">運営</button>
-    </div>
-    <div id="notif-list" class="max-h-64 overflow-y-auto divide-y divide-gray-50">
-      <div class="text-center py-8 text-gray-400 text-xs">通知はありません</div>
-    </div>
-    <div id="notif-official-list" class="hidden max-h-64 overflow-y-auto divide-y divide-gray-50">
-      <div class="text-center py-8 text-gray-400 text-xs">運営からのメッセージはありません</div>
-    </div>
+
+    <a href="https://forms.gle/x4N834nrduxHzkjt9" target="_blank" rel="noopener"
+      class="bg-white text-orange-600 px-3 py-1 rounded-full text-xs font-bold mr-2">問い合わせ</a>
+    <a href="https://square.link/u/Ynmr3HGj" target="_blank" rel="noopener"
+      class="bg-white text-orange-600 px-3 py-1 rounded-full text-xs font-bold">応援する</a>
   </div>
 
-  <a href="https://forms.gle/x4N834nrduxHzkjt9" target="_blank" rel="noopener"
-    class="bg-white text-orange-600 px-3 py-1 rounded-full text-xs font-bold mr-2">問い合わせ</a>
-  <a href="https://square.link/u/Ynmr3HGj" target="_blank" rel="noopener"
-    class="bg-white text-orange-600 px-3 py-1 rounded-full text-xs font-bold">応援する</a>
 </div>
 
 <div id="app-screen">
@@ -1251,6 +1259,34 @@
 
 
 <script>
+// ============================================================
+// ===== Google Drive URL → 直接表示可能な URL に変換 =====
+// js/main.js 側で window.convertGDriveToEmbedUrl を参照する
+// ============================================================
+window.convertGDriveToEmbedUrl = function(url) {
+  if (!url || typeof url !== 'string') return url;
+  if (!url.includes('drive.google.com')) return url;
+
+  var fileId = null;
+
+  // パターン1: /d/FILE_ID/
+  var m1 = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+  if (m1) fileId = m1[1];
+
+  // パターン2: ?id=FILE_ID または &id=FILE_ID
+  if (!fileId) {
+    var m2 = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    if (m2) fileId = m2[1];
+  }
+
+  if (fileId) {
+    // thumbnail エンドポイントは公開共有ファイルで確実に動作する
+    return 'https://drive.google.com/thumbnail?id=' + fileId + '&sz=w1200';
+  }
+
+  return url;
+};
+
 // ============================================================
 // ===== グローバル状態変数を先に初期化 =====
 // ============================================================

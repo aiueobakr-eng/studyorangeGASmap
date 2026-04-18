@@ -5,13 +5,15 @@ import {
   collection, query, where, getDocs, doc,
   updateDoc, deleteDoc, increment,
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-import { db }          from "./firebase.js";
-import { APP_ROOM_ID } from "./config.js";
-import { getState }    from "./store.js";
-import { showToast }   from "./ui.js";
-import { escHtml, formatDate } from "./utils.js";
+import { db }                         from "./firebase.js";
+import { APP_ROOM_ID, IMAGE_GAS_URL } from "./config.js";
+import { getState }                   from "./store.js";
+import { showToast }                  from "./ui.js";
+import { escHtml, formatDate }        from "./utils.js";
 
-const UPLOAD_GAS_URL = "https://script.google.com/macros/s/AKfycbwhzOS8-ig8wRCgJVvCyh8iO8zV0WpUQ5ckYSlFrQWWJqAuXaQqjNosvFwWqRLinDdqFQ/exec";
+// ★ IMAGE_GAS_URL は config.js からインポート済み（ローカル定義は不要）
+// IMAGE_GAS が処理するアクション:
+//   uploadImage / deleteImage / deleteFile / deletePdf
 
 let _sortBy = "timestamp";
 let _order  = "desc";
@@ -25,7 +27,6 @@ export function openMyArticlePage() {
   renderMyArticleList();
 }
 
-// ページを閉じる（history.backを使わず直接非表示にする）
 export function closeMyArticlePage() {
   document.getElementById("myarticle-page")?.classList.add("hidden");
   document.getElementById("myarticle-page")?.classList.remove("flex");
@@ -150,11 +151,9 @@ function renderMyArticleList() {
 
 // 投稿を開く（ページを閉じてからopenDetail）
 window._maOpenPost = (postId) => {
-  // まずページを非表示
   document.getElementById("myarticle-page")?.classList.add("hidden");
   document.getElementById("myarticle-page")?.classList.remove("flex");
   window.history.replaceState({}, "", "/");
-  // openDetailを直接呼ぶ
   window.openDetail?.(postId);
 };
 
@@ -210,26 +209,50 @@ window._editMyPost = (postId) => {
   setTimeout(() => { window.location.href = `edit.html?post=${postId}`; }, 50);
 };
 
-// ── 投稿削除 ──
+// ── ★★★ 投稿削除（Firestore + Drive画像 + PDF + コメント） ★★★ ──
 window._deleteMyPost = async (postId) => {
-  if (!confirm("この投稿を削除しますか？")) return;
+  if (!confirm("この投稿を削除しますか？\n※添付画像・アイコン画像も削除されます。")) return;
+
   const { allPostsCache } = getState();
   const post = allPostsCache?.find(p => p.id === postId);
+
   try {
+    // ① コメントサブコレクションを先に削除
     const cmSnap = await getDocs(
       collection(db, "artifacts", APP_ROOM_ID, "public", "data", `comments_${postId}`)
     );
-    await Promise.all(cmSnap.docs.map(d => deleteDoc(d.ref)));
-
-    const pdfs = post?.pdfUrls ?? (post?.pdfUrl ? [{ url: post.pdfUrl }] : []);
-    for (const pdf of pdfs) {
-      try { await fetch(UPLOAD_GAS_URL, { method: "POST", body: JSON.stringify({ action: "deletePdf", url: pdf.url }) }); }
-      catch (_) {}
+    if (!cmSnap.empty) {
+      await Promise.all(cmSnap.docs.map(d => deleteDoc(d.ref)));
     }
-    await deleteDoc(doc(db, "artifacts", APP_ROOM_ID, "public", "data", "problems", postId));
+
+    // ② PDFをGASで削除（fire and forget）
+    //    IMAGE_GAS は uploadImage / deletePdf / deleteImage / deleteFile を一括処理
+    const pdfs = post?.pdfUrls ?? (post?.pdfUrl ? [{ url: post.pdfUrl }] : []);
+    pdfs.forEach(pdf => {
+      if (!pdf?.url) return;
+      fetch(IMAGE_GAS_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "deletePdf", url: pdf.url }),
+      }).catch(() => {});
+    });
+
+    // ③ Firestoreの投稿削除 + Drive画像削除
+    //    window.deletePostWithImages は main.js で定義:
+    //      - getDoc → 画像URLを取得
+    //      - deleteDoc → Firestoreから削除
+    //      - 画像URLごとに GAS deleteFile を fire-and-forget
+    if (typeof window.deletePostWithImages === "function") {
+      await window.deletePostWithImages(postId);
+    } else {
+      // フォールバック（main.js が未ロードの場合）
+      await deleteDoc(doc(db, "artifacts", APP_ROOM_ID, "public", "data", "problems", postId));
+    }
+
     showToast("削除しました", "success");
     renderMyArticleList();
-  } catch (e) { showToast("削除失敗: " + e.message, "error"); }
+  } catch (e) {
+    showToast("削除失敗: " + e.message, "error");
+  }
 };
 
 // ── コメント一覧 ──
@@ -257,7 +280,6 @@ async function _renderMyCommentList() {
       return;
     }
 
-    // 空白なしでリスト描画
     c.innerHTML = comments.map(cm => `
       <div class="bg-white border border-gray-100 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
         onclick="window._maOpenComment('${cm.postId}','${cm.id}')">
@@ -278,16 +300,11 @@ async function _renderMyCommentList() {
 
 // コメントをタップ → 投稿を開いてコメント位置へスクロール
 window._maOpenComment = (postId, commentId) => {
-  // ページを完全に閉じる
   document.getElementById("myarticle-page")?.classList.add("hidden");
   document.getElementById("myarticle-page")?.classList.remove("flex");
   window.history.replaceState({}, "", "/");
-
-  // 投稿を開く
   window.openDetail?.(postId);
 
-  // コメントが描画されるまで待ってからスクロール
-  // initCommentListenerのonSnapshotが来るまで最大3秒リトライ
   let tries = 0;
   const interval = setInterval(() => {
     const el = document.getElementById(`comment-${commentId}`);

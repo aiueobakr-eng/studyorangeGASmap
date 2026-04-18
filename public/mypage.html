@@ -65,7 +65,6 @@ body { font-family:-apple-system,'Hiragino Sans',sans-serif; background:var(--bg
   font-weight:700; color:#555; text-decoration:none; background:#fff;
 }
 
-/* ★ 公開マイリストボタンエリア */
 #public-mylist-btn-area {
   display:none; padding:10px 20px; background:#fff; border-bottom:1px solid #f0f0f0;
 }
@@ -127,7 +126,6 @@ body { font-family:-apple-system,'Hiragino Sans',sans-serif; background:var(--bg
 .post-card-title { font-size:.9rem; font-weight:700; color:#111; line-height:1.4; margin-bottom:8px; }
 .post-card-meta { font-size:.7rem; color:#bbb; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 
-/* ★ マイリスト管理エリア */
 #mylist-manager-wrap { display:none; padding:12px 16px 80px; }
 #mylist-manager-area { }
 
@@ -173,8 +171,6 @@ body { font-family:-apple-system,'Hiragino Sans',sans-serif; background:var(--bg
 </div>
 
 <div id="profile-links" style="display:none;"></div>
-
-<!-- ★ 公開マイリストボタン（1つでも公開リストがあれば表示） -->
 <div id="public-mylist-btn-area"></div>
 
 <div id="color-settings">
@@ -219,7 +215,6 @@ body { font-family:-apple-system,'Hiragino Sans',sans-serif; background:var(--bg
   <button class="sort-btn" id="sort-pop" onclick="doSort('pop')">
     <i class="fa-solid fa-fire"></i> 人気
   </button>
-  <!-- ★ マイリスト管理タブ（オーナーのみ表示） -->
   <button class="sort-btn" id="sort-ml" onclick="doSort('ml')" style="display:none;">
     <i class="fa-regular fa-bookmark" style="color:#f97316;"></i> マイリスト管理
   </button>
@@ -230,7 +225,6 @@ body { font-family:-apple-system,'Hiragino Sans',sans-serif; background:var(--bg
   <div class="post-card sk" style="height:76px;"></div>
 </div>
 
-<!-- ★ マイリスト管理ラッパー -->
 <div id="mylist-manager-wrap">
   <div id="mylist-manager-area"></div>
 </div>
@@ -259,8 +253,16 @@ const ROOM = "study-orange-default";
 const fbApp = getApps().length ? getApp() : initializeApp(FB);
 const auth = getAuth(fbApp), db = getFirestore(fbApp);
 
+// アップロード・削除を担う GAS（同一エンドポイント）
 const GAS1 = "https://script.google.com/macros/s/AKfycbz8Er9c_0Nenu2fxTA8B2ZVziJ_IbE25qG7gc20gyQFGlV8GPve6zLP_F9xg-Ff6Y8W_g/exec";
-const ICONS = { youtube:{fa:"fa-brands fa-youtube",l:"YouTube"}, x:{fa:"fa-brands fa-x-twitter",l:"X"}, twitter:{fa:"fa-brands fa-twitter",l:"Twitter"}, instagram:{fa:"fa-brands fa-instagram",l:"Instagram"}, link:{fa:"fa-solid fa-link",l:"リンク"} };
+
+const ICONS = {
+  youtube:   { fa:"fa-brands fa-youtube",    l:"YouTube"   },
+  x:         { fa:"fa-brands fa-x-twitter",  l:"X"         },
+  twitter:   { fa:"fa-brands fa-twitter",    l:"Twitter"   },
+  instagram: { fa:"fa-brands fa-instagram",  l:"Instagram" },
+  link:      { fa:"fa-solid fa-link",        l:"リンク"     },
+};
 
 let tUid=null, cUid=null, isOwner=false, editMode=false, following=false, notifyOn=false;
 let posts=[], sortMode="new", eLinks=[], hasHdr=false, barColor="#f97316";
@@ -283,7 +285,6 @@ onAuthStateChanged(auth, async u => {
     document.getElementById("sort-ml").style.display = "";
   }
 
-  // ★ 公開マイリストボタンを表示チェック
   await window.checkPublicLists?.(tUid);
 });
 
@@ -292,7 +293,7 @@ function applyColor(c) {
   document.documentElement.style.setProperty("--c1", c);
   document.getElementById("top-bar").style.background = c;
   const p = document.getElementById("color-preview-bar"); if (p) p.style.background = c;
-  const s = document.getElementById("save-color-btn"); if (s) s.style.background = c;
+  const s = document.getElementById("save-color-btn");   if (s) s.style.background = c;
   let tm = document.querySelector('meta[name="theme-color"]');
   if (!tm) { tm = document.createElement("meta"); tm.name = "theme-color"; document.head.appendChild(tm); }
   tm.content = c;
@@ -302,7 +303,11 @@ function applyColor(c) {
   document.body.style.background = `rgba(${r},${g},${b},0.07)`;
 }
 
-window.onCC = c => { applyColor(c); document.getElementById("main-hex").textContent = c; document.getElementById("main-cp").value = c; };
+window.onCC = c => {
+  applyColor(c);
+  document.getElementById("main-hex").textContent = c;
+  document.getElementById("main-cp").value = c;
+};
 window.saveColors = async () => {
   if (!isOwner) return;
   await setDoc(doc(db,"artifacts",ROOM,"public","data","users",cUid), { barColor, mainColor: barColor }, { merge: true });
@@ -320,9 +325,18 @@ async function loadProfile() {
   else ne.style.display = "none";
   const be = document.getElementById("profile-bio"); be.className = ""; be.style = "";
   if (d.bio && d.bioPublic !== false) be.textContent = d.bio; else be.style.display = "none";
-  if (d.headerImageUrl) { hasHdr=true; document.getElementById("header-banner-img").src=d.headerImageUrl; document.getElementById("header-section").classList.add("has-image"); }
-  if (d.iconImageUrl) { const i=document.getElementById("profile-icon-img"); i.src=d.iconImageUrl; i.style.display="block"; document.getElementById("profile-icon-placeholder").style.display="none"; }
-  eLinks = d.externalLinks || []; renderLinks();
+  if (d.headerImageUrl) {
+    hasHdr = true;
+    document.getElementById("header-banner-img").src = d.headerImageUrl;
+    document.getElementById("header-section").classList.add("has-image");
+  }
+  if (d.iconImageUrl) {
+    const i = document.getElementById("profile-icon-img");
+    i.src = d.iconImageUrl; i.style.display = "block";
+    document.getElementById("profile-icon-placeholder").style.display = "none";
+  }
+  eLinks = d.externalLinks || [];
+  renderLinks();
 }
 
 function renderLinks() {
@@ -340,6 +354,7 @@ function renderLinks() {
     }).join("");
   }
 }
+
 function renderLinkEdit() {
   const ls = [0,1,2].map(i => eLinks[i] || { icon:"link", url:"" });
   document.getElementById("link-rows").innerHTML = ls.map((l, i) => {
@@ -347,6 +362,7 @@ function renderLinkEdit() {
     return `<div class='link-edit-row'><select class='link-icon-sel' id='li${i}'>${opts}</select><input class='link-url-inp' id='lu${i}' type='url' placeholder='https://...' value='${esc(l.url||"")}'></div>`;
   }).join("");
 }
+
 window.saveLinks = async () => {
   if (!isOwner) return;
   const ls = [0,1,2].map(i => ({ icon: document.getElementById("li"+i)?.value||"link", url: (document.getElementById("lu"+i)?.value||"").trim() })).filter(l => l.url);
@@ -359,10 +375,15 @@ window.saveLinks = async () => {
 
 async function loadPosts() {
   try {
-    const snap = await getDocs(query(collection(db,"artifacts",ROOM,"public","data","problems"), where("authorId","==",tUid), limit(100)));
+    const snap = await getDocs(query(
+      collection(db,"artifacts",ROOM,"public","data","problems"),
+      where("authorId","==",tUid), limit(100)
+    ));
     posts = snap.docs.map(d => ({ id:d.id, ...d.data() })).filter(p => !p.isPrivate || isOwner);
     renderPosts();
-  } catch(e) { document.getElementById("posts-grid").innerHTML = "<div style='grid-column:1/-1;text-align:center;padding:40px 0;color:#bbb;'>投稿を読み込めませんでした</div>"; }
+  } catch(e) {
+    document.getElementById("posts-grid").innerHTML = "<div style='grid-column:1/-1;text-align:center;padding:40px 0;color:#bbb;'>投稿を読み込めませんでした</div>";
+  }
 }
 
 function renderPosts() {
@@ -383,24 +404,20 @@ function renderPosts() {
   }).join("");
 }
 
-// ★ doSort（マイリスト管理タブ対応）
 window.doSort = async m => {
   sortMode = m;
   document.getElementById("sort-new").classList.toggle("active", m === "new");
   document.getElementById("sort-pop").classList.toggle("active", m === "pop");
   const mlBtn = document.getElementById("sort-ml");
   if (mlBtn) mlBtn.classList.toggle("active", m === "ml");
-
-  const grid = document.getElementById("posts-grid");
+  const grid   = document.getElementById("posts-grid");
   const mlWrap = document.getElementById("mylist-manager-wrap");
-
   if (m === "ml") {
-    grid.style.display = "none";
+    grid.style.display   = "none";
     mlWrap.style.display = "block";
-    // マイリスト管理UIを描画（mylist.js の関数）
     await window.renderMyListManager?.(tUid, "mylist-manager-area");
   } else {
-    grid.style.display = "";
+    grid.style.display   = "";
     mlWrap.style.display = "none";
     renderPosts();
   }
@@ -416,13 +433,17 @@ window.toggleEditMode = () => {
 };
 window._iconClick = () => { if (isOwner && editMode) document.getElementById("icon-upload").click(); };
 
+// ── 画像アップロード（GAS 経由）──
 async function upload(file, prefix) {
   return new Promise((res, rej) => {
     const r = new FileReader();
     r.onload = async e => {
       try {
-        const b64 = e.target.result.split(",")[1];
-        const resp = await fetch(GAS1, { method:"POST", body:JSON.stringify({ action:"uploadImage", filename:prefix+"_"+Date.now()+".jpg", imageBase64:b64 }) });
+        const b64  = e.target.result.split(",")[1];
+        const resp = await fetch(GAS1, {
+          method: "POST",
+          body: JSON.stringify({ action:"uploadImage", filename:`${prefix}_${Date.now()}.jpg`, imageBase64: b64 }),
+        });
         const d = await resp.json();
         if (d.error) rej(new Error(d.message)); else res(d.url);
       } catch(err) { rej(err); }
@@ -430,23 +451,85 @@ async function upload(file, prefix) {
     r.readAsDataURL(file);
   });
 }
+
+// ★★★ 旧ファイルをGASで削除（fire and forget）★★★
+function _deleteOldFile(oldUrl) {
+  if (!oldUrl) return;
+  fetch(GAS1, {
+    method: "POST",
+    body: JSON.stringify({ action: "deleteImage", url: oldUrl }),
+  }).catch(() => {}); // ネットワークエラーは無視
+}
+
+// ── ★★★ ヘッダー画像アップロード（旧画像を削除してから差し替え）★★★ ──
 window.doHeaderUpload = async e => {
-  const f = e.target.files[0]; if (!f) return; toast("アップロード中…");
-  try { const u = await upload(f,"hdr_"+cUid); await setDoc(doc(db,"artifacts",ROOM,"public","data","users",cUid),{headerImageUrl:u},{merge:true}); hasHdr=true; document.getElementById("header-banner-img").src=u; document.getElementById("header-section").classList.add("has-image"); toast("ヘッダーを更新しました"); }
-  catch(err) { toast("失敗: "+err.message); }
-  e.target.value = "";
-};
-window.doIconUpload = async e => {
-  const f = e.target.files[0]; if (!f) return; toast("アップロード中…");
-  try { const u = await upload(f,"ico_"+cUid); await setDoc(doc(db,"artifacts",ROOM,"public","data","users",cUid),{iconImageUrl:u},{merge:true}); const i=document.getElementById("profile-icon-img"); i.src=u; i.style.display="block"; document.getElementById("profile-icon-placeholder").style.display="none"; toast("アイコンを更新しました"); }
-  catch(err) { toast("失敗: "+err.message); }
+  const f = e.target.files[0]; if (!f) return;
+  toast("アップロード中…");
+  try {
+    // ① Firestoreから現在の（旧）ヘッダーURLを取得
+    const snap   = await getDoc(doc(db, "artifacts", ROOM, "public", "data", "users", cUid));
+    const oldUrl = snap.exists() ? (snap.data().headerImageUrl ?? null) : null;
+
+    // ② 新しいファイルをアップロード
+    const newUrl = await upload(f, "hdr_" + cUid);
+
+    // ③ Firestoreを新しいURLで更新
+    await setDoc(
+      doc(db, "artifacts", ROOM, "public", "data", "users", cUid),
+      { headerImageUrl: newUrl },
+      { merge: true }
+    );
+
+    // ④ UIを更新
+    hasHdr = true;
+    document.getElementById("header-banner-img").src = newUrl;
+    document.getElementById("header-section").classList.add("has-image");
+
+    // ⑤ 旧ファイルをGASで削除（fire and forget）
+    _deleteOldFile(oldUrl);
+
+    toast("ヘッダーを更新しました");
+  } catch(err) { toast("失敗: " + err.message); }
   e.target.value = "";
 };
 
+// ── ★★★ アイコン画像アップロード（旧画像を削除してから差し替え）★★★ ──
+window.doIconUpload = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  toast("アップロード中…");
+  try {
+    // ① 旧アイコンURLを取得
+    const snap   = await getDoc(doc(db, "artifacts", ROOM, "public", "data", "users", cUid));
+    const oldUrl = snap.exists() ? (snap.data().iconImageUrl ?? null) : null;
+
+    // ② 新しいファイルをアップロード
+    const newUrl = await upload(f, "ico_" + cUid);
+
+    // ③ Firestoreを更新
+    await setDoc(
+      doc(db, "artifacts", ROOM, "public", "data", "users", cUid),
+      { iconImageUrl: newUrl },
+      { merge: true }
+    );
+
+    // ④ UIを更新
+    const i = document.getElementById("profile-icon-img");
+    i.src = newUrl; i.style.display = "block";
+    document.getElementById("profile-icon-placeholder").style.display = "none";
+
+    // ⑤ 旧ファイルをGASで削除（fire and forget）
+    _deleteOldFile(oldUrl);
+
+    toast("アイコンを更新しました");
+  } catch(err) { toast("失敗: " + err.message); }
+  e.target.value = "";
+};
+
+// ── サブフォロー ──
 async function checkFollow() {
   const s = await getDoc(doc(db,"artifacts",ROOM,"public","data","sub_follows",cUid,"following",tUid));
-  following = s.exists() && s.data().active !== false;
-  notifyOn = s.exists() ? (s.data().notifyOnPost || false) : false;
+  following  = s.exists() && s.data().active !== false;
+  notifyOn   = s.exists() ? (s.data().notifyOnPost || false) : false;
   updFollowUI();
 }
 function updFollowUI() {
@@ -465,36 +548,54 @@ function updFollowUI() {
 window.toggleSubfolDropdown = async () => {
   if (!cUid) { toast("ログインが必要です"); return; }
   if (!following) {
-    await setDoc(doc(db,"artifacts",ROOM,"public","data","sub_follows",cUid,"following",tUid),{active:true,followedAt:serverTimestamp(),notifyOnPost:false});
+    await setDoc(doc(db,"artifacts",ROOM,"public","data","sub_follows",cUid,"following",tUid),
+      { active:true, followedAt:serverTimestamp(), notifyOnPost:false });
     following=true; notifyOn=false; updFollowUI(); toast("サブフォローしました");
-  } else document.getElementById("subfol-dropdown").classList.toggle("open");
+  } else {
+    document.getElementById("subfol-dropdown").classList.toggle("open");
+  }
 };
 window.setNotif = async on => {
   notifyOn = on;
-  await setDoc(doc(db,"artifacts",ROOM,"public","data","sub_follows",cUid,"following",tUid),{notifyOnPost:on},{merge:true});
-  toast(on?"🔔 通知オンにしました":"🔕 通知オフにしました");
-  document.getElementById("subfol-dropdown").classList.remove("open"); updFollowUI();
+  await setDoc(doc(db,"artifacts",ROOM,"public","data","sub_follows",cUid,"following",tUid),
+    { notifyOnPost: on }, { merge: true });
+  toast(on ? "🔔 通知オンにしました" : "🔕 通知オフにしました");
+  document.getElementById("subfol-dropdown").classList.remove("open");
+  updFollowUI();
 };
 window.unFollow = async () => {
   if (!confirm("サブフォローを解除しますか？")) return;
-  await setDoc(doc(db,"artifacts",ROOM,"public","data","sub_follows",cUid,"following",tUid),{active:false},{merge:true});
-  following=false; document.getElementById("subfol-dropdown").classList.remove("open"); updFollowUI(); toast("解除しました");
+  await setDoc(doc(db,"artifacts",ROOM,"public","data","sub_follows",cUid,"following",tUid),
+    { active: false }, { merge: true });
+  following = false;
+  document.getElementById("subfol-dropdown").classList.remove("open");
+  updFollowUI(); toast("解除しました");
 };
-document.addEventListener("click", e => { if (!e.target.closest("#subfol-bar")) document.getElementById("subfol-dropdown")?.classList.remove("open"); });
+document.addEventListener("click", e => {
+  if (!e.target.closest("#subfol-bar")) document.getElementById("subfol-dropdown")?.classList.remove("open");
+});
 
 window.shareChannel = async () => {
-  const url = location.origin+"/mypage.html?uid="+tUid;
-  const nm = document.getElementById("profile-name").textContent || "このユーザー";
-  if (navigator.share) { try { await navigator.share({ title:nm+" - StudyOrange Plus", url }); } catch {} }
-  else { try { await navigator.clipboard.writeText(url); toast("URLをコピーしました"); } catch { toast(url); } }
+  const url = location.origin + "/mypage.html?uid=" + tUid;
+  const nm  = document.getElementById("profile-name").textContent || "このユーザー";
+  if (navigator.share) {
+    try { await navigator.share({ title: nm + " - StudyOrange Plus", url }); } catch {}
+  } else {
+    try { await navigator.clipboard.writeText(url); toast("URLをコピーしました"); } catch { toast(url); }
+  }
 };
 
-function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/'/g,"&#39;"); }
-let tt=null;
-function toast(m) { const e=document.getElementById("toast-mp"); e.textContent=m; e.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>e.classList.remove("show"),2500); }
+function esc(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/'/g,"&#39;");
+}
+let tt = null;
+function toast(m) {
+  const e = document.getElementById("toast-mp");
+  e.textContent = m; e.classList.add("show");
+  clearTimeout(tt); tt = setTimeout(() => e.classList.remove("show"), 2500);
+}
 </script>
 
-<!-- ★ マイリスト機能モジュール -->
 <script type="module" src="js/mylist.js"></script>
 
 </body>

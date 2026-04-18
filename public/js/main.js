@@ -1,6 +1,6 @@
-import { doc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { doc, updateDoc, increment, getDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 import { db } from "./firebase.js";
-import { APP_ROOM_ID } from "./config.js";
+import { APP_ROOM_ID, IMAGE_GAS_URL } from "./config.js";
 import { initAuth, selectGoogleLogin, logout, registerNewUser, setupUserStatusListener } from "./auth.js";
 import { openAdminModal, closeAdminModal, setDowntime, executeModerationAction,
          openAdminMailModal, closeAdminMailModal, openModerationModal, closeModerationModal,
@@ -156,7 +156,7 @@ initAuth({
   onLoggedIn: (user) => {
     setupUserStatusListener(user.uid);
     setupNotificationListener();
-    setupDowntimeListener();   // ← ログイン後に起動
+    setupDowntimeListener();
     updateFilterUI();
     if (_initialPostId) {
       openDetail(_initialPostId);
@@ -169,7 +169,7 @@ initAuth({
     showToast("表示名を設定してください", "info");
   },
   onReady: () => {
-    setupDowntimeListener();   // ← ゲストでも起動
+    setupDowntimeListener();
     updateFilterUI();
     if (_initialPostId) {
       openDetail(_initialPostId);
@@ -194,7 +194,6 @@ async function handleLike(postId) {
       doc(db, "artifacts", APP_ROOM_ID, "public", "data", "problems", postId),
       { likes: increment(newVal ? 1 : -1) }
     );
-    // いいね通知（いいねした時のみ、自分以外の投稿に）
     if (newVal) {
       const { allPostsCache, currentUser } = getState();
       const post = allPostsCache?.find(p => p.id === postId);
@@ -214,6 +213,94 @@ async function handleLike(postId) {
     showToast("いいねに失敗しました", "error");
   }
 }
+
+// ============================================================
+// ★★★ 画像削除ヘルパー（孤児ファイル対策）★★★
+//
+// 使い方（detail.js など削除処理がある箇所から呼ぶ）:
+//
+//   // 投稿削除前に呼ぶだけでOK（Firestore削除 + Drive画像削除）
+//   await window.deletePostWithImages(postId);
+//
+// ============================================================
+
+/**
+ * 投稿データから全ての Drive 画像 URL を抽出する。
+ * - post.images[]  : 本文添付画像
+ * - post.iconFolders[].images[] : キャラアイコン
+ */
+function _extractAllImageUrls(postData) {
+  const urls = new Set();
+
+  (postData.images ?? []).forEach(img => {
+    const url = typeof img === "string" ? img : img?.src;
+    if (url?.startsWith("http")) urls.add(url);
+  });
+
+  (postData.iconFolders ?? []).forEach(folder => {
+    (folder.images ?? []).forEach(url => {
+      if (url?.startsWith("http")) urls.add(url);
+    });
+  });
+
+  return [...urls];
+}
+
+/**
+ * Drive 上のファイル 1 件をゴミ箱へ移動する（fire and forget 用）。
+ * GAS の action: "deleteFile" / "deleteImage" どちらでも対応済み。
+ */
+async function _deleteDriveFile(url) {
+  try {
+    await fetch(IMAGE_GAS_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "deleteFile", fileUrl: url }),
+    });
+  } catch (e) {
+    console.warn("Drive 画像削除スキップ:", url, e.message);
+  }
+}
+
+/**
+ * Firestore から投稿を削除し、紐づく Drive 画像も非同期で削除する。
+ *
+ * detail.js / admin.js から以下のように呼んでください:
+ *   await window.deletePostWithImages(postId);
+ *   // または fire-and-forget で
+ *   window.deletePostWithImages(postId).catch(console.error);
+ */
+window.deletePostWithImages = async (postId) => {
+  if (!postId) return;
+
+  const postRef  = doc(db, "artifacts", APP_ROOM_ID, "public", "data", "problems", postId);
+  const postSnap = await getDoc(postRef);
+
+  // 画像URLを先に取得してからFirestoreを削除
+  const imageUrls = postSnap.exists() ? _extractAllImageUrls(postSnap.data()) : [];
+
+  await deleteDoc(postRef);
+
+  // Drive 画像は非同期で削除（UIをブロックしない）
+  if (imageUrls.length > 0) {
+    console.log(`🗑️ 投稿削除 + Drive 画像 ${imageUrls.length} 件を削除`);
+    imageUrls.forEach(url => _deleteDriveFile(url));
+  }
+};
+
+/**
+ * 編集保存時に使う孤児画像削除。
+ * edit.html 内から呼ばれるが、念のりグローバルにも公開しておく。
+ *
+ * @param {string[]} oldUrls - 編集前の全画像URL
+ * @param {string[]} newUrls - 保存後の全画像URL
+ */
+window.deleteOrphanedImages = async (oldUrls, newUrls) => {
+  const newSet   = new Set(newUrls);
+  const toDelete = oldUrls.filter(url => !newSet.has(url));
+  if (toDelete.length === 0) return;
+  console.log(`🗑️ 孤児画像削除: ${toDelete.length} 件`);
+  toDelete.forEach(url => _deleteDriveFile(url));
+};
 
 // ============================================================
 // 絞り込みパネル制御
@@ -276,7 +363,6 @@ window.updateSfSubjects = () => {
     `<label class="so-chip-label" style="font-size:.72rem;"><input type="radio" name="sf-subject" value="" checked> すべて</label>`,
     ...subjects.map(s => `<label class="so-chip-label" style="font-size:.72rem;"><input type="radio" name="sf-subject" value="${s}" onchange="window.updateSfSubjects()"> ${s}</label>`)
   ].join("");
-  // 範囲選択ボタン表示
   const subject = document.querySelector('input[name="sf-subject"]:checked')?.value ?? "";
   const rangeArea = document.getElementById("sf-range-area");
   if (rangeArea) rangeArea.classList.toggle("hidden", subject !== "数学");

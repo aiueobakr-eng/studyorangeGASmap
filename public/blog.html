@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="HandheldFriendly" content="True">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>第1章：教育という名の「運」を、私は認めない。 | Study Orange</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* オレンジの主張を抑えた配色設定 */
+            --tsnc-main-color: #f39c12; 
+            --tsnc-text-color: #333333;
+            --tsnc-bg-color: #f4f8f8;
+            --tsnc-link-color: #e67e22;
+        }
+
+        body {
+            font-family: "Noto Sans JP", "Hiragino Sans", Helvetica, Arial, sans-serif;
+            background-color: var(--tsnc-bg-color);
+            color: var(--tsnc-text-color);
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        /* コンテンツ幅の指定 */
+        #content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .main-in {
+            background: #fff;
+            padding: 40px;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        @media (max-width: 767px) {
+            .main-in {
+                padding: 25px 20px;
+            }
+        }
+
+        /* 記事ヘッダー */
+        .entry-header {
+            margin-bottom: 30px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+        }
+
+        .entry-title {
+            font-size: 1.8rem;
+            font-weight: 900;
+            line-height: 1.4;
+            color: #111;
+        }
+
+        /* 見出し（参考コードの heading-h2-mark1 風） */
+        .entry-content h2 {
+            background: var(--tsnc-main-color);
+            color: #fff;
+            font-size: 1.25rem;
+            font-weight: 700;
+            padding: 12px 20px;
+            margin: 40px 0 20px;
+            position: relative;
+            border-radius: 2px;
+        }
+
+        /* 見出し（参考コードの heading-h3-mark2 風） */
+        .entry-content h3 {
+            border-bottom: 2px solid var(--tsnc-main-color);
+            color: #333;
+            font-size: 1.15rem;
+            font-weight: 700;
+            padding-bottom: 5px;
+            margin: 30px 0 15px;
+        }
+
+        /* 目次ボックス（参考コードの mkj 風） */
+        .mkj {
+            border: 1px solid #ddd;
+            background-color: #fff;
+            border-radius: 4px;
+            padding: 20px;
+            margin: 30px 0;
+        }
+        .mkj-title {
+            text-align: center;
+            font-weight: bold;
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 1rem;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        .mkj-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .mkj-list li {
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+        .mkj-list li::before {
+            content: "▶";
+            color: var(--tsnc-main-color);
+            margin-right: 10px;
+            font-size: 0.8rem;
+        }
+        .mkj-list a {
+            color: #333;
+            text-decoration: none;
+        }
+        .mkj-list a:hover {
+            color: var(--tsnc-link-color);
+            text-decoration: underline;
+        }
+
+        /* 強調ライン */
+        .marker {
+            background: linear-gradient(transparent 70%, #fff3cd 70%);
+            font-weight: bold;
+        }
+
+        /* 引用ブロック */
+        .custom-quote {
+            background: #f9f9f9;
+            border-left: 4px solid var(--tsnc-main-color);
+            padding: 20px;
+            margin: 30px 0;
+            font-style: italic;
+            color: #555;
+        }
+
+        /* 箇条書き */
+        .entry-content ul {
+            padding-left: 20px;
+            margin-bottom: 20px;
+        }
+        .entry-content ul li {
+            list-style: disc;
+            margin-bottom: 10px;
+        }
+
+        /* ナビゲーション（ロゴのみにシンプル化） */
+        #header-nav {
+            background-color: #fff;
+            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+        }
+        .nav-logo {
+            font-weight: 900;
+            font-size: 1.4rem;
+            color: var(--tsnc-main-color);
+            text-decoration: none;
+        }
+
+        /* フッター */
+        #footer {
+            background: #fff;
+            border-top: 1px solid #eee;
+            padding: 40px 0;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #999;
+            margin-top: 50px;
+        }
+
+        /* ホームに戻るボタン */
+        .btn-home {
+            display: inline-block;
+            background: #666;
+            color: #fff !important;
+            padding: 12px 35px;
+            border-radius: 2px;
+            font-weight: bold;
+            margin-top: 30px;
+            transition: 0.3s;
+            text-decoration: none;
+        }
+        .btn-home:hover {
+            background: #444;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+    <nav id="header-nav">
+        <div class="max-w-[800px] mx-auto px-5 text-center">
+            <a href="/" class="nav-logo">Study Orange</a>
+        </div>
+    </nav>
+
+    <div id="content">
+        <main class="main-in">
+            <article class="entry">
+                
+                <header class="entry-header">
+                    <p class="text-xs text-orange-500 font-bold mb-1">DEVELOPMENT STORY</p>
+                    <h1 class="entry-title">第1章：教育という名の「運」を、私は認めない。</h1>
+                </header>
+
+                <div class="entry-content text-gray-700">
+                    
+                    <p>まずは、このサイトを見つけてくれてありがとう。こんにちは、0hiyaです。</p>
+                    <p>私のサイト、ここからは開発秘話がございます。なぜこのサイトが作られたのか、是非ご購読下さい。</p>
+
+                    <div class="mkj">
+                        <p class="mkj-title">目次</p>
+                        <ul class="mkj-list">
+                            <li><a href="#01">ネットの海に、私の「答え」はなかった</a></li>
+                            <li><a href="#02">「教育」ではなく、ただの「集金」だった日々</a></li>
+                            <li><a href="#03">第一志望不合格。その「痛み」を灯明に変えて</a></li>
+                            <li><a href="#04">Study orange：勉強を、みんなの手に取り戻す</a></li>
+                        </ul>
+                    </div>
+
+                    <h2 id="01">01. ネットの海に、私の「答え」はなかった</h2>
+                    <p>私が高校受験の受験勉強中、私は塾無しで勉強をしていました。1日の9割は勉強に注いでいました。そして分からないことがあった時に、何度もスマホで検索しました。</p>
+                    <p class="italic text-gray-500 ml-4 border-l-2 pl-4">「この計算の解き方どうすればいいか」<br>「この問題はどう解くのが一番効率的なのか」</p>
+                    <p>しかし、画面に並ぶのは、実態のない宣伝ばかり。</p>
+                    
+                    <p class="my-6 text-center text-lg">
+                        <span class="marker">「酷く簡単な基礎知識なものばかりのサイトや」「続きは塾の体験でなど」</span>。
+                    </p>
+
+                    <p>検索結果の1ページ目から最後まで、私の知りたい「具体的なノウハウ」はどこにも落ちていませんでした。情報社会と言われながら、勉強の世界だけが、今もなお閉ざされた未開拓地のまま。その事実に、強い違和感を抱きました。</p>
+                    <p>今ではAIという便利なものがありますが、なかなか納得する回答は得られないもので、AIの勉強の教え方はそこらの素人よりも酷いものでした。そしてやはり人の経験上で基づいたものがかなり価値が高いです。実際に合格した人のノウハウなど。</p>
+
+                    <h2 id="02">02. 「教育」ではなく、ただの「集金」だった日々</h2>
+                    <p>それから、宅浪を辞め藁をも掴む思いで、私は高い授業料を払って個別指導塾に入りました。</p>
+                    <p>「ここなら、自分の欲しい情報が得られるだろう」。そう信じて、塾長に何度も、しつこいくらい質問をぶつけました。<br>「どうしたらいいですか？」「このやり方で合っていますか？」。</p>
+                    <p>しかし、返ってきたのは有益なアドバイスではなく、<span class="marker">「面倒くさそうな顔」と、建前だけの言葉</span>でした。</p>
+                    
+                    <div class="custom-quote">
+                        生徒を伸ばそうとしているのではない。講師を「商品」として扱い、成長したいと願う人間から、いかに効率よく金を巻き上げるかしか考えていない。
+                    </div>
+
+                    <p>「こんな歪んだ仕組みの中で、本気で頑張っている人間が報われないのは、絶対におかしい。」</p>
+                    <p>この時の怒りが、【Study orange】を作る原動力になりました。</p>
+
+                    <h2 id="03">03. 第一志望不合格。その「痛み」を灯明に変えて</h2>
+                    <p>現在、この記事を書いている私は高校2年生です。実は、私は第一志望の高校に不合格になりました。合格発表の日から、しばらくの間は深い憂鬱の中にいました。「自分の努力は何だったのか」と、自分を責める毎日でした。</p>
+                    <p>でも、今はこう思っています。</p>
+                    
+                    <p class="font-bold text-center text-xl my-8">
+                        <span class="marker">私のこの「失敗」は、誰かの「成功」のために活かせるのではないか。</span>
+                    </p>
+
+                    <p>もし、あの時私が必要としていた「本当の情報ややり方」を、誰でも無料で、平等に手に入れられる場所があったなら。家庭の経済状況や、塾の先生の当たり外れといった「運」に左右されず、純粋な努力が報われる場所があったなら。</p>
+
+                    <h2 id="04">04. Study orange：勉強を、みんなの手に取り戻す</h2>
+                    <p>私が作りたいのは、単なる学習サイトではありません。かつての私のように、暗闇の中で「解き方」を探している学生にとっての、温かなオレンジ色の光です。</p>
+                    
+                    <ul>
+                        <li>塾に通えなくても、最高に効率的な解き方に出会える。</li>
+                        <li>自分の失敗を共有することで、誰かの合格を支えることができる。</li>
+                        <li>「運」ではなく、「知恵」の共有で未来を切り拓く。</li>
+                    </ul>
+
+                    <p>私の失敗を、私の代で終わらせる。これから受験に向き合うすべての子たちが、私と同じ悔しさを味わわずに済むように。少しでも手伝いができるように。その一心で、私はこのプロジェクトに全てを懸けています。</p>
+
+                    <div class="text-center pt-10">
+                        <a href="/index.html" class="btn-home">
+                            ホームに戻る
+                        </a>
+                    </div>
+
+                </div>
+            </article>
+        </main>
+    </div>
+
+    <footer id="footer">
+        <div class="max-w-[800px] mx-auto text-center">
+            <p>&copy; 2026 Study Orange / 0hiya All Rights Reserved.</p>
+        </div>
+    </footer>
+
+</body>
+</html>
