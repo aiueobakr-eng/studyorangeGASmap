@@ -1261,42 +1261,51 @@ function renderTimeline() {
  
 function createPostCard(post) {
     const div = document.createElement('div');
-    div.className = "bg-white p-4 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow cursor-pointer group";
+    div.className = "so-card";
+    div.id = `post-card-${post.id}`;
     div.onclick = () => openDetail(post.id);
+
+    const devVal  = post.difficultyLevel === "none" ? 0 : (parseInt(post.deviationValue) || 50);
+    const gradeLabel = { elementary: "小学生", junior: "中学生", high: "高校生" }[post.category] ?? "応用";
+    const styleLabel = post.style === "discuss" ? "質問" : "解説";
+    const colorKey   = { elementary: "elem", junior: "jun", high: "high" }[post.category] ?? "univ";
+
     const verifiedBadge = post.isAdmin ? `<i class="fa-solid fa-circle-check text-blue-500 ml-1"></i>` : '';
-    const moderationBtn = isAdmin ? `<button onclick="event.stopPropagation(); openModerationModal('${post.authorId}', '${post.authorName}')" class="text-yellow-500 hover:text-yellow-600 text-xs ml-1"><i class="fa-solid fa-triangle-exclamation"></i></button>` : '';
-    const devVal = post.difficultyLevel === 'none' ? 0 : (parseInt(post.deviationValue) || 50);
-    const diffColor = devVal === 0 ? 'text-gray-400' : (devVal <= 45 ? 'text-green-600' : (devVal >= 56 ? 'text-red-600' : 'text-blue-600'));
-    const devDisplay = devVal === 0 ? '∅' : `SS${devVal}`;
-    const images = post.images || [];
-    const thumbs = images.length ? `<div class="flex gap-2 mt-2 overflow-hidden">${images.slice(0, 4).map(img => { const src = typeof img === 'string' ? img : img.src; return `<div class="w-16 h-16 rounded-lg bg-gray-100 bg-cover bg-center border border-gray-100 shrink-0" style="background-image: url('${src}')"></div>`; }).join('')}${images.length > 4 ? `<div class="w-16 h-16 rounded-lg bg-gray-100 flex items-center justify-center text-xs font-bold text-gray-500 border border-gray-100">+${images.length - 4}</div>` : ''}</div>` : '';
-    const hashtagsDisplay = renderHashtagBadges(post.tags || [], true);
-    let plainEx = (post.explanation || '').replace(/<[^>]*>/g, '').replace(/\{\{image:\d+(?::size:\d+)?\}\}/g, ' [画像] ').replace(/\{\{▲[^}]+\}\}/g, ' [開閉] ').replace(/\{\{page\d+\}\}/g, '').replace(/\{\{見出し[:|][^}]+\}\}/g, '').replace(/\{\{icon[\s\S]*?\}\}/g, ' [会話] ');
+    let preview = (post.explanation || '').replace(/<[^>]*>/g, '').trim().slice(0, 60);
+    if (preview.length >= 60) preview += '…';
+
     div.innerHTML = `
-        <div class="flex items-center gap-2 mb-2">
-            <div onclick="event.stopPropagation(); openProfileModal('${post.authorId}')" class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-xs text-gray-600 font-bold overflow-hidden cursor-pointer hover:bg-gray-300">${escHtml(post.authorName?.[0] || '?')}</div>
-            <span onclick="event.stopPropagation(); openProfileModal('${post.authorId}')" class="text-xs font-bold text-gray-700 flex items-center cursor-pointer hover:text-orange-600">${escHtml(post.authorName)} ${verifiedBadge}</span>
-            ${moderationBtn}
-            <span class="text-[10px] bg-gray-50 border px-1 rounded text-gray-400">${getFlagEmoji(post.authorRegion)}</span>
-            <span class="text-[10px] text-gray-400">${formatDate(post.timestamp)}</span>
-            <span class="cat-badge ${post.category === 'elementary' ? 'cat-elem' : post.category === 'junior' ? 'cat-junior' : post.category === 'high' ? 'cat-high' : 'cat-univ'}">${post.category}</span>
-            <span class="text-[10px] font-bold ${diffColor} border border-current px-1 rounded ml-1">${devDisplay}</span>
-            <span class="text-[10px] px-2 py-0.5 rounded-full ${post.style === 'note' ? 'style-note' : 'style-discuss'} ml-auto">${post.style === 'note' ? '<i class="fa-solid fa-file-pen"></i>' : '<i class="fa-solid fa-comments"></i>'}</span>
+      <div class="so-card-body">
+        <div class="so-badge-row">
+          <div class="so-badge-pair">
+            <span class="so-grade-badge so-grade-${colorKey}">${gradeLabel}</span>
+            <span class="so-style-badge so-style-${colorKey}">${styleLabel}</span>
+          </div>
         </div>
-        <h3 class="font-bold text-blue-900 text-base mb-1 line-clamp-1 group-hover:text-orange-600 transition-colors">
-            ${post.postType === 'past_exam' ? '<span class="text-[10px] bg-teal-100 text-teal-700 px-2 py-0.5 rounded font-bold mr-1">過去問</span>' : post.postType === 'workbook' ? '<span class="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded font-bold mr-1">問題集</span>' : ''}
-            ${post.text}
-        </h3>
-        ${hashtagsDisplay ? `<div class="mb-2 flex flex-wrap gap-1">${hashtagsDisplay}</div>` : ''}
-        ${post.workbookName ? `<div class="text-[10px] text-gray-500 mb-1 font-bold"><i class="fa-solid fa-book"></i> ${escHtml(post.workbookName)}</div>` : ''}
-        ${plainEx ? `<div class="text-xs text-gray-500 line-clamp-2">${plainEx}</div>` : ''}
-        ${thumbs}
-        <div class="flex items-center gap-3 mt-3 pt-2 border-t border-gray-50 text-xs text-gray-400">
-            <button id="like-btn-${post.id}" onclick="event.stopPropagation(); likePost('${post.id}')" class="flex items-center gap-1 hover:text-pink-500 transition-colors ${localStorage.getItem('liked_' + post.id) === 'true' ? 'text-pink-500' : ''} ${isGuestMode ? 'opacity-50 cursor-not-allowed' : ''}">
-                <i class="${localStorage.getItem('liked_' + post.id) === 'true' ? 'fa-solid' : 'fa-regular'} fa-heart"></i> <span id="like-count-${post.id}">${post.likes || 0}</span>
-            </button>
-            <span class="ml-auto text-orange-400 font-bold group-hover:underline">詳しく見る</span>
-        </div>`;
+        <div class="so-card-title">${post.isPrivate ? '<span class="so-type-badge" style="background:#555;color:#fff;"><i class="fa-solid fa-lock" style="font-size:.5rem;"></i> 非公開</span>' : ""}${escHtml(post.text)}</div>
+        ${post.workbookName ? `<div style="font-size:.6rem;color:#aaa;margin-bottom:4px;"><i class="fa-solid fa-book" style="margin-right:3px;"></i>${escHtml(post.workbookName)}</div>` : ""}
+        ${preview ? `<div class="so-card-preview">${preview}</div>` : ""}
+      </div>
+      <div class="so-card-divider"></div>
+      <div class="so-card-foot">
+        ${post.style === "discuss" ? `
+          <span class="so-card-author" style="color:#aaa; font-weight:500; text-decoration:none;">
+            ${(post.commentCount || 0) > 0 ? `${post.commentCount}件の回答` : "回答待ち"}
+          </span>
+        ` : `
+          <a class="so-card-author" onclick="event.stopPropagation(); openProfileModal('${post.authorId}')" style="cursor:pointer;">
+            ${escHtml(post.authorName || '不明なユーザー')}${verifiedBadge}
+          </a>
+        `}
+        <div class="so-card-dev">
+          <div class="so-dev-tri ${devVal >= 65 ? 'amber' : ''}"></div>
+          <span class="so-dev-num ${devVal >= 65 ? 'amber' : ''}">${devVal || '−'}</span>
+        </div>
+        <button class="so-like-btn" onclick="event.stopPropagation(); likePost('${post.id}')">
+          <span class="so-like-num ${localStorage.getItem('liked_' + post.id) === 'true' ? 'liked' : ''}" id="like-count-${post.id}">${post.likes || 0}</span>
+          <div class="so-like-dot ${localStorage.getItem('liked_' + post.id) === 'true' ? 'liked' : ''}"></div>
+        </button>
+      </div>`;
     return div;
 }
  
@@ -2158,30 +2167,8 @@ document.getElementById('logout-btn').addEventListener('click', () => {
     if (isGuestMode) location.reload(); else signOut(auth).then(() => location.reload()); 
 });
  
-window.addEventListener('DOMContentLoaded', async () => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const postId = urlParams.get('post'); const isEdit = urlParams.get('edit');
-    const profileUid = urlParams.get('profile');
-    if (profileUid) { setTimeout(() => openUserProfilePage(profileUid), 800); return; }
-    if (postId) {
-        pendingPostId = postId;
-        try {
-            const docSnap = await getDoc(doc(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'problems', postId));
-            if (docSnap.exists()) {
-                const postData = { id: docSnap.id, ...docSnap.data() };
-                if (!allPostsCache.find(p => p.id === postId)) allPostsCache.push(postData);
-                if (currentUser && !isGuestMode) {
-                    renderDetailView(postData); document.getElementById('detail-view').classList.remove('hidden'); updatePageSEO(postData);
-                    const q = query(collection(db, 'artifacts', APP_ROOM_ID, 'public', 'data', `comments_${postId}`), orderBy('timestamp', 'desc'), limit(50));
-                    currentDetailUnsubscribe = onSnapshot(q, (s) => { allCommentsCache = s.docs.map(d => ({ id: d.id, ...d.data() })); renderComments(); });
-                }
-            }
-        } catch (e) { 
-            console.error("URLからの記事取得に失敗:", e); 
-            showToast("URLからの記事取得エラー: " + e.message, "error"); // ★ 初期表示のエラーを検証可能に
-        }
-    } else if (isEdit && currentUser && !isGuestMode) { openPostForm(); }
-});
+// ★ 初期ロードの postId 処理は main.js (initAuth) で一元管理されるため
+//    ここでの重複処理を停止します。
  
 // ★ iOS BFCache対策：タブ復帰時に画面が崩れる問題を修正
 window.addEventListener('pageshow', (e) => {
@@ -2190,25 +2177,5 @@ window.addEventListener('pageshow', (e) => {
     }
 });
 
-window.addEventListener('popstate', () => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const postId = urlParams.get('post'); const isEdit = urlParams.get('edit');
-    // ★ ?profile=uid ルーティング
-    const profileUid = urlParams.get('profile');
-    if (profileUid) { openUserProfilePage(profileUid); return; }
-    // プロフィールページを閉じる
-    const pp = document.getElementById('user-profile-page');
-    if (pp && !pp.classList.contains('hidden')) { pp.classList.add('hidden'); pp.classList.remove('flex'); }
-    if (postId) {
-        const post = allPostsCache.find(p => p.id === postId);
-        if (post) { renderDetailView(post); document.getElementById('detail-view').classList.remove('hidden'); updatePageSEO(post); }
-    } else { document.getElementById('detail-view').classList.add('hidden'); updatePageSEO(); }
-    if (isEdit) {
-        document.getElementById('app-screen').classList.add('hidden');
-        document.getElementById('post-form-screen').classList.remove('hidden');
-    } else {
-        document.getElementById('app-screen').classList.remove('hidden');
-        document.getElementById('post-form-screen').classList.add('hidden');
-        document.getElementById('image-panel').classList.add('translate-y-full');
-    }
-});
+// ★ script.js 側の popstate リスナーは modular版と重複してフリーズの原因になるため、
+//    すべて削除またはコメントアウトしました。

@@ -492,7 +492,7 @@ function _createPostCard(post) {
   const isAmber = devVal > 0 && devVal >= 65;
   const isLiked = localStorage.getItem(`liked_${post.id}`) === "true";
   const gradeLabel = { elementary: "小学生", junior: "中学生", high: "高校生" }[post.category] ?? "応用";
-  const styleLabel = post.style === "discuss" ? "議論" : "解説";
+  const styleLabel = post.style === "discuss" ? "質問" : "解説";
   const colorKey   = { elementary: "elem", junior: "jun", high: "high" }[post.category] ?? "univ";
 
   const typeBadge = post.postType === "pdf_upload" ? '<span class="so-type-badge">PDF</span>'
@@ -538,12 +538,18 @@ function _createPostCard(post) {
     </div>
     <div class="so-card-divider"></div>
     <div class="so-card-foot">
-      <a class="so-card-author" href="mypage.html?uid=${post.authorId}"
-        onclick="event.stopPropagation();"
-        style="text-decoration:none;color:inherit;cursor:pointer;"
-        data-uid="${post.authorId}">
-        ${escHtml(post.authorName ?? "不明なユーザー")}${verifiedBadge}
-      </a>
+      ${post.style === "discuss" ? `
+        <span class="so-card-author" style="color:#aaa; font-weight:500; text-decoration:none;">
+          ${(post.commentCount || 0) > 0 ? `${post.commentCount}件の回答` : "回答待ち"}
+        </span>
+      ` : `
+        <a class="so-card-author" href="mypage.html?uid=${post.authorId}"
+          onclick="event.stopPropagation();"
+          style="text-decoration:none;color:inherit;cursor:pointer;"
+          data-uid="${post.authorId}">
+          ${escHtml(post.authorName ?? "不明なユーザー")}${verifiedBadge}
+        </a>
+      `}
       ${devHtml}
       <button class="so-like-btn like-btn" data-post-id="${post.id}"
         ${isGuestMode ? 'data-guest="true"' : ""}>

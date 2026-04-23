@@ -1,29 +1,16 @@
 <!DOCTYPE html>
 <html lang="ja" prefix="og: https://ogp.me/ns#">
 <head>
-  <!-- ===== 文字コード・ビューポート（最優先） ===== -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-
-  <!-- ===== ① タイトル（最重要 SEO 要素・60文字以内） ===== -->
   <title>StudyOrange（スタディオレンジ）Plus | 小中高の勉強をAIと解決する学習コミュニティ</title>
-
-  <!-- ===== ② メタディスクリプション（120〜155文字） ===== -->
   <meta name="description" id="meta-description"
     content="StudyOrange Plus（スタディオレンジ Plus）は、小学生・中学生・高校生の勉強をAIと仲間で解決できる無料の学習コミュニティ。Study Orange で数学・英語・理科などを投稿・解説・議論しよう。">
-
-  <!-- ===== ③ メタキーワード（Bing / Yahoo! に効果あり） ===== -->
   <meta name="keywords"
     content="StudyOrange,スタディオレンジ,スタディーオレンジ,Study Orange,studyorange plus,スタディオレンジプラス,勉強 AI,学習コミュニティ,小学生 勉強,中学生 勉強,高校生 勉強,AI 学習,無料 勉強アプリ,数学 質問,英語 質問,理科 質問,学習アプリ,探究学習,勉強コミュニティ">
-
-  <!-- ===== ④ クロール制御・正規 URL ===== -->
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
   <link rel="canonical" href="https://skyseed-7ea9c.web.app/">
-
-  <!-- ===== Google Search Console 認証 ===== -->
   <meta name="google-site-verification" content="v9oD13wdTBvbmBA6SVpK-Hp0LyNey_U8OA04icUd-Uw">
-
-  <!-- ===== ⑤ OGP（Facebook / LINE / Slack 等でのリンクプレビュー） ===== -->
   <meta property="og:type"         content="website">
   <meta property="og:site_name"    content="StudyOrange Plus（スタディオレンジ Plus）">
   <meta property="og:title"        id="og-title"
@@ -36,14 +23,10 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt"    content="StudyOrange Plus（スタディオレンジ）- 小中高の学習コミュニティ">
   <meta property="og:locale"       content="ja_JP">
-
-  <!-- ===== ⑥ Twitter Card ===== -->
   <meta name="twitter:card"        content="summary_large_image">
   <meta name="twitter:title"       content="StudyOrange Plus（スタディオレンジ）| 小中高の勉強をAIと解決">
   <meta name="twitter:description" content="スタディオレンジ（StudyOrange）は小中高生の学習をAIと仲間で解決する無料コミュニティ。数学・英語・理科など全科目対応。">
   <meta name="twitter:image"       content="https://skyseed-7ea9c.web.app/ogp.png">
-
-  <!-- ===== ⑦ PWA / モバイル ===== -->
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#FF6F00">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -52,7 +35,6 @@
   <link rel="apple-touch-icon" href="/icon.png">
   <link rel="icon" type="image/png" href="icon.png">
 
-  <!-- ===== ⑧ JSON-LD 構造化データ（リッチリザルト・ナレッジパネル・FAQ） ===== -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -186,7 +168,6 @@
   }
   </script>
 
-  <!-- ===== 外部リソース ===== -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
@@ -196,7 +177,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 
   <style>
-    /* ===== Base ===== */
     *, *::before, *::after { box-sizing: border-box; }
     body {
       font-family: 'Noto Sans JP', sans-serif;
@@ -206,7 +186,6 @@
       overscroll-behavior-y: none;
     }
 
-    /* ===== App Shell ===== */
     #app-screen {
       max-width: 640px;
       width: 100%;
@@ -222,13 +201,11 @@
       #app-screen { max-width: 1400px; }
     }
 
-    /* ===== Top Bar ===== */
     #top-bar {
       background: #f97316;
       height: 40px;
     }
 
-    /* ===== Header ===== */
     #main-header {
       background: #fff;
       border-bottom: 1px solid #e5e5e5;
@@ -275,7 +252,6 @@
       margin-left: 2px;
     }
 
-    /* ===== Search ===== */
     .search-wrap {
       position: relative;
       margin-bottom: 0;
@@ -298,7 +274,6 @@
 
     #search-input::placeholder { color: #aaa; }
 
-    /* ===== Filter Bar ===== */
     .filter-bar {
       display: flex;
       gap: 8px;
@@ -345,7 +320,6 @@
       #sort-mode-btn { font-size: 0.75rem; padding: 7px 12px; }
     }
 
-    /* ===== Timeline ===== */
     #timeline {
       display: flex;
       flex-direction: column;
@@ -353,14 +327,13 @@
       padding: 12px;
     }
 
-    /* ===== 添付画像の縁は常に角丸なし ===== */
     .so-card-body img,
     #detail-content img {
       border-radius: 0 !important;
       display: block;
     }
 
-    /* ===== Card ===== */
+    /* ===== 通常カード ===== */
     .so-card {
       background: #fff;
       border-radius: 14px;
@@ -532,7 +505,66 @@
 
     .so-like-num.liked { color: #e8204a; }
 
-    /* ===== Empty state ===== */
+    /* ===== Yahoo知恵袋風 質問カード ===== */
+    .so-q-card {
+      background: #fff;
+      border-radius: 14px;
+      border: 1px solid #e8e8e8;
+      overflow: hidden;
+      cursor: pointer;
+      transition: box-shadow 0.18s, transform 0.18s;
+    }
+    .so-q-card:hover { box-shadow: 0 4px 16px rgba(124,58,237,0.12); transform: translateY(-1px); }
+    .so-q-card:active { transform: translateY(0); }
+    .so-q-head {
+      background: linear-gradient(135deg, #7c3aed, #9d4edd);
+      padding: 10px 14px 9px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .so-q-head-icon {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.25);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 900; flex-shrink: 0;
+    }
+    .so-q-head-label { font-size: 0.72rem; font-weight: 700; color: rgba(255,255,255,0.9); flex: 1; }
+    .so-q-status { font-size: 0.62rem; font-weight: 700; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
+    .so-q-status-open   { background: #dcfce7; color: #166534; }
+    .so-q-status-ans    { background: rgba(255,255,255,0.9); color: #6d28d9; }
+    .so-q-status-expire { background: #fef3c7; color: #92400e; }
+    .so-q-body { padding: 12px 14px 8px; }
+    .so-q-title { font-size: 0.95rem; font-weight: 700; color: #111; line-height: 1.5; margin-bottom: 5px; }
+    .so-q-preview {
+      font-size: 0.78rem; color: #666; line-height: 1.5;
+      display: -webkit-box; -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 7px;
+    }
+    .so-q-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+    .so-q-foot {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 14px; border-top: 1px solid #f3f3f3; background: #faf8ff;
+    }
+    .so-q-ans-count { font-size: 0.72rem; font-weight: 700; display: flex; align-items: center; gap: 4px; }
+    .so-q-ans-has  { color: #7c3aed; }
+    .so-q-ans-none { color: #9ca3af; }
+    .so-q-author { font-size: 0.68rem; color: #aaa; }
+    .so-q-time   { font-size: 0.68rem; color: #bbb; margin-left: auto; }
+
+    /* ===== 詳細：回答エリア ===== */
+    .so-answer-box { background: #f5f3ff; border: 1.5px solid #c4b5fd; border-radius: 12px; padding: 14px; margin: 14px 0; }
+    .so-answer-box-label { font-size: 0.72rem; font-weight: 700; color: #5b21b6; display: flex; align-items: center; gap: 5px; margin-bottom: 10px; }
+    .so-answer-item { background: #fff; border: 1px solid #e9d5ff; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; }
+    .so-answer-item:last-child { margin-bottom: 0; }
+    .so-answer-meta { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
+    .so-answer-author { font-size: 0.7rem; font-weight: 700; color: #6d28d9; }
+    .so-answer-time   { font-size: 0.65rem; color: #9ca3af; margin-left: auto; }
+    .so-answer-text   { font-size: 0.85rem; line-height: 1.65; color: #333; white-space: pre-wrap; }
+
+    /* ===== その他共通 ===== */
     .empty-state {
       text-align: center;
       padding: 48px 0;
@@ -540,7 +572,6 @@
       font-size: 0.85rem;
     }
 
-    /* ===== Detail view ===== */
     #detail-view {
       position: fixed;
       inset: 0;
@@ -550,7 +581,6 @@
       top: 40px;
     }
 
-    /* 絞り込みチップ */
     .so-chip-label {
       display: inline-flex; align-items: center; gap: 5px;
       font-size: .75rem; font-weight: 600; color: #555;
@@ -563,7 +593,6 @@
     }
     .so-chip-label input { display: none; }
 
-    /* ===== FAB ===== */
     #fab-btn {
       position: fixed;
       bottom: 24px;
@@ -588,7 +617,6 @@
       transform: scale(0.95);
     }
 
-    /* ===== Modals ===== */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -609,7 +637,6 @@
       text-align: center;
     }
 
-    /* ===== Notification panel ===== */
     #notif-panel {
       position: fixed;
       right: 8px;
@@ -623,7 +650,6 @@
       overflow: hidden;
     }
 
-    /* ===== User dropdown ===== */
     #user-dropdown {
       position: absolute;
       right: 16px;
@@ -637,7 +663,6 @@
       overflow: hidden;
     }
 
-    /* ===== Animate ===== */
     .animate-fade-in { animation: fadeIn 0.25s ease-out; }
 
     @keyframes fadeIn {
@@ -645,7 +670,6 @@
       to   { opacity: 1; transform: translateY(0); }
     }
 
-    /* ===== Post form ===== */
     #post-form-screen {
       position: fixed;
       inset: 0;
@@ -655,11 +679,9 @@
       flex-direction: column;
     }
 
-    /* ===== Utilities ===== */
     .hidden { display: none !important; }
     [contenteditable]:empty:before { content: attr(placeholder); color: #aaa; display: block; }
 
-    /* ===== SEO 用アクセシブル非表示 ===== */
     .sr-only {
       position: absolute;
       width: 1px;
@@ -671,10 +693,21 @@
       white-space: nowrap;
       border: 0;
     }
+
+    .so-sw { position: relative; display: inline-block; width: 36px; height: 20px; }
+    .so-sw input { opacity: 0; width: 0; height: 0; }
+    .so-sw-track { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; border-radius: 20px; transition: 0.3s; }
+    .so-sw-track:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background-color: white; border-radius: 50%; transition: 0.3s; }
+    .so-sw input:checked + .so-sw-track { background-color: #f97316; }
+    .so-sw input:checked + .so-sw-track:before { transform: translateX(16px); }
+
+    .so-radio-btn { cursor: pointer; }
+    .so-radio-btn input { display: none; }
+    .so-radio-btn span { display: inline-block; padding: 6px 16px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; border: 1.5px solid #e5e7eb; background: #fff; color: #666; transition: all 0.15s; }
+    .so-radio-btn input:checked + span { border-color: #f97316; background: #fff7ed; color: #f97316; }
   </style>
 
 <script>
-// 運営メッセージ・早期キャッシュチェック（DOMロード前）
 (function() {
   try {
     var cached = JSON.parse(localStorage.getItem('studyOrange_cachedUser') || 'null');
@@ -713,14 +746,12 @@
 
 <body>
 
-<!-- ===== SEO 用アクセシブルテキスト（Googleクローラー向け・表示なし） ===== -->
 <div class="sr-only" aria-label="サイト説明">
   <h1>StudyOrange Plus（スタディオレンジ プラス）- 小中高の勉強をAIと解決する学習コミュニティ</h1>
   <p>
     StudyOrange（スタディオレンジ、Study Orange、スタディーオレンジ、studyorange plus）は、
     小学生・中学生・高校生が数学・英語・国語・理科・社会などの勉強の悩みをAIと仲間で
     一緒に解決できる無料の次世代学習コミュニティです。
-    問題の投稿・解説・議論ができるスタディオレンジで、みんなで学ぼう。
   </p>
   <nav aria-label="主なコンテンツ">
     <ul>
@@ -729,7 +760,6 @@
   </nav>
 </div>
 
-<!-- ===== TOP BAR（変更済み） ===== -->
 <div id="top-bar" class="fixed top-0 left-0 right-0 h-10 z-50 flex items-center justify-between px-4 shadow-sm no-print">
 
   <a href="blog.html"
@@ -843,7 +873,7 @@
       <div class="style-filter-group" role="group" aria-label="投稿スタイルフィルター">
         <button onclick="setStyleFilter('all')"     id="style-filter-all"     class="active-filter" aria-pressed="true">すべて</button>
         <button onclick="setStyleFilter('note')"    id="style-filter-note"    aria-pressed="false">解説</button>
-        <button onclick="setStyleFilter('discuss')" id="style-filter-discuss" aria-pressed="false">議論</button>
+        <button onclick="setStyleFilter('discuss')" id="style-filter-discuss" aria-pressed="false">質問</button>
       </div>
       <button onclick="toggleSortMode()" id="sort-mode-btn" aria-label="並び替え">
         <i class="fa-solid fa-clock"></i> 新着
@@ -1096,6 +1126,7 @@
 
 <script type="module" src="js/search-patterns.js"></script>
 <script type="module" src="js/mylist.js"></script>
+<script type="module" src="js/detail.js"></script>
 <script type="module" src="js/main.js"></script>
 
 <div id="account-page" class="fixed inset-0 z-[60] bg-white hidden flex-col top-10 overflow-y-auto no-print animate-fade-in" role="region" aria-label="アカウント管理">
@@ -1135,10 +1166,10 @@
     <div class="bg-white border border-orange-100 rounded-2xl p-5 shadow-sm">
       <h3 class="font-bold text-gray-700 mb-3">学年設定 <span class="text-xs text-gray-400 font-normal">（タイムラインの優先表示に使用）</span></h3>
       <div style="display:flex;gap:8px;flex-wrap:wrap;" role="group" aria-label="学年を選択">
-        <label class="so-radio-btn"><input type="radio" name="account-grade" value="" onchange="saveAccountGrade(this.value)" checked> 指定なし</label>
-        <label class="so-radio-btn"><input type="radio" name="account-grade" value="elementary" onchange="saveAccountGrade(this.value)"> 小学生</label>
-        <label class="so-radio-btn"><input type="radio" name="account-grade" value="junior"     onchange="saveAccountGrade(this.value)"> 中学生</label>
-        <label class="so-radio-btn"><input type="radio" name="account-grade" value="high"       onchange="saveAccountGrade(this.value)"> 高校生</label>
+        <label class="so-radio-btn"><input type="radio" name="account-grade" value="" onchange="saveAccountGrade(this.value)" checked> <span>指定なし</span></label>
+        <label class="so-radio-btn"><input type="radio" name="account-grade" value="elementary" onchange="saveAccountGrade(this.value)"> <span>小学生</span></label>
+        <label class="so-radio-btn"><input type="radio" name="account-grade" value="junior"     onchange="saveAccountGrade(this.value)"> <span>中学生</span></label>
+        <label class="so-radio-btn"><input type="radio" name="account-grade" value="high"       onchange="saveAccountGrade(this.value)"> <span>高校生</span></label>
       </div>
     </div>
     <div class="bg-white border border-orange-100 rounded-2xl p-5 shadow-sm">
@@ -1257,47 +1288,55 @@
   </div>
 </div>
 
+<div id="report-modal" class="fixed inset-0 z-[200] bg-black/50 hidden flex items-center justify-center backdrop-blur-sm p-4 no-print" role="dialog" aria-modal="true" aria-label="通報">
+  <div class="bg-white w-full max-w-md rounded-2xl shadow-xl flex flex-col max-h-[85vh]">
+    <div class="p-5 border-b flex items-center justify-between flex-shrink-0">
+      <h3 id="report-modal-title" class="font-bold text-lg text-gray-800 flex items-center gap-2">
+        <i class="fa-solid fa-flag text-red-500"></i> 投稿を通報
+      </h3>
+      <button onclick="closeReportModal()" class="text-gray-400 hover:text-gray-600 text-xl" aria-label="閉じる">×</button>
+    </div>
+    <div class="p-5 overflow-y-auto flex-1">
+      <p class="text-sm text-gray-500 mb-4">通報理由を選択してください。</p>
+      <div id="report-reasons-list" class="space-y-2" role="group" aria-label="通報理由"></div>
+      <div id="report-other-input" class="hidden mt-3">
+        <textarea id="report-other-text" rows="3" placeholder="詳細を入力してください..."
+          class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-orange-300 outline-none resize-none font-sans"
+          aria-label="通報の詳細"></textarea>
+      </div>
+    </div>
+    <div class="p-4 border-t flex gap-3 flex-shrink-0">
+      <button onclick="closeReportModal()" class="flex-1 py-2 text-gray-500 hover:bg-gray-100 rounded-xl text-sm font-bold">キャンセル</button>
+      <button onclick="submitReport()" id="report-submit-btn" disabled
+        class="flex-1 py-2 bg-red-500 text-white rounded-xl text-sm font-bold disabled:bg-gray-300 disabled:cursor-not-allowed hover:bg-red-600">
+        通報する
+      </button>
+    </div>
+  </div>
+</div>
 
 <script>
-// ============================================================
-// ===== Google Drive URL → 直接表示可能な URL に変換 =====
-// js/main.js 側で window.convertGDriveToEmbedUrl を参照する
-// ============================================================
 window.convertGDriveToEmbedUrl = function(url) {
   if (!url || typeof url !== 'string') return url;
   if (!url.includes('drive.google.com')) return url;
-
   var fileId = null;
-
-  // パターン1: /d/FILE_ID/
   var m1 = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
   if (m1) fileId = m1[1];
-
-  // パターン2: ?id=FILE_ID または &id=FILE_ID
   if (!fileId) {
     var m2 = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
     if (m2) fileId = m2[1];
   }
-
   if (fileId) {
-    // thumbnail エンドポイントは公開共有ファイルで確実に動作する
     return 'https://drive.google.com/thumbnail?id=' + fileId + '&sz=w1200';
   }
-
   return url;
 };
 
-// ============================================================
-// ===== グローバル状態変数を先に初期化 =====
-// ============================================================
 window._sfActiveSubject = "";
 window._sfActiveGrades  = [];
 window._sfActiveTypes   = [];
 window._sfSelectedRangeItems = [];
 
-// ============================================================
-// 絞り込みパネルの開閉
-// ============================================================
 window.toggleSearchFilter = function() {
   var panel = document.getElementById("search-filter-panel");
   var btn   = document.getElementById("search-filter-btn");
@@ -1315,9 +1354,6 @@ window.toggleSearchFilter = function() {
   }
 };
 
-// ============================================================
-// 学年選択（単一・複数の切り替え）
-// ============================================================
 window.updateSfGradeMode = function(isMulti) {
   var group = document.getElementById("sf-grade-group");
   if (!group) return;
@@ -1355,9 +1391,6 @@ window._refreshSubjectChips = function() {
   });
 };
 
-// ============================================================
-// 科目リストの動的生成
-// ============================================================
 window.updateSfSubjects = function() {
   var SUBJECTS = {
     elementary: ["算数","国語","理科","社会","英語"],
@@ -1385,15 +1418,20 @@ window.updateSfSubjects = function() {
     })).join("");
 
   window._refreshSubjectChips();
+
+  var subject = (document.querySelector('input[name="sf-subject"]:checked') || {}).value || "";
+  var ra = document.getElementById("sf-range-area");
+  if (ra) ra.classList.toggle("hidden", subject !== "数学");
 };
 
 document.addEventListener("change", function(e) {
   if (e.target && e.target.name === "sf-grade") window.updateSfSubjects();
+  if (e.target && e.target.name === "sf-subject") {
+    var ra = document.getElementById("sf-range-area");
+    if (ra) ra.classList.toggle("hidden", e.target.value !== "数学");
+  }
 });
 
-// ============================================================
-// 適用ボタン
-// ============================================================
 window.applySearchFilter = function() {
   var isMulti = document.getElementById("sf-grade-multi") && document.getElementById("sf-grade-multi").checked;
   var gradeSelector = isMulti ? 'input[name="sf-grade-cb"]:checked' : 'input[name="sf-grade"]:checked';
@@ -1409,9 +1447,6 @@ window.applySearchFilter = function() {
   if (window.renderTimeline) window.renderTimeline();
 };
 
-// ============================================================
-// リセットボタン
-// ============================================================
 window.resetSearchFilter = function() {
   window._sfActiveGrades  = [];
   window._sfActiveTypes   = [];
@@ -1422,28 +1457,20 @@ window.resetSearchFilter = function() {
   if (firstGrade) firstGrade.checked = true;
   document.querySelectorAll('input[name="sf-subject"]').forEach(function(x){ x.checked = false; });
   document.getElementById("sf-subject-area").classList.add("hidden");
+  if (document.getElementById("sf-range-area")) document.getElementById("sf-range-area").classList.add("hidden");
   window._refreshSubjectChips();
   var btn = document.getElementById("search-filter-btn");
   if (btn) btn.style.color = "#94a3b8";
   if (window.renderTimeline) window.renderTimeline();
 };
 
-// ============================================================
-// ライブ検索ブロック（search-patterns.js でも二重ブロック）
-// ============================================================
-window._blockLiveSearch = function(e) {
-  // 意図的に何もしない — live search 無効
-};
+window._blockLiveSearch = function(e) { /* ライブ検索は無効 */ };
 
-// ============================================================
-// メイン検索（Enter / 虫眼鏡ボタン）
-// ============================================================
 window.executeSearch = function() {
   var input = document.getElementById('search-input');
   if (!input) return;
   var query = input.value.trim();
   if (!query) { window.resetSearch(); return; }
-
   if (window._performRealtimeSearch) {
     window._performRealtimeSearch(query);
   }
@@ -1457,9 +1484,7 @@ window.resetSearch = function() {
   if (window.renderTimeline) window.renderTimeline();
 };
 
-// ============================================================
-// 範囲選択モーダル
-// ============================================================
+// ===== 範囲選択データ =====
 var RANGE_DATA={junior:{math:{1:[
   {title:"正負の数",items:["符号のついた数・不等号・絶対値","加法の計算","減法","加減の混合計算","乗法（かけ算）","除法（わり算）","累乗・四則混合計算","数の集合と計算・正負の数の応用"]},
   {title:"文字と式",items:["文字を使った式のルール","代金・速さの表し方・文字への代入","項と係数・1次式の加法・減法","規則性や数量の関係を表す"]},
@@ -1528,108 +1553,7 @@ window.applyRangeSelection=function(){
   window.closeRangeSelector();
 };
 
-document.addEventListener("change",function(e){
-  if(e.target&&e.target.name==="sf-subject"){
-    var ra=document.getElementById("sf-range-area");
-    if(ra)ra.classList.toggle("hidden",e.target.value!=="数学");
-  }
-});
-</script>
-
-
-<div id="range-selector-modal" style="position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;" role="dialog" aria-modal="true" aria-label="単元・範囲選択">
-  <div style="background:#fff;width:100%;max-width:640px;border-radius:20px 20px 0 0;max-height:85vh;display:flex;flex-direction:column;overflow:hidden;">
-    <div style="padding:14px 16px;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <button id="range-back-btn" onclick="window.rangeGoBack()" class="hidden" style="background:none;border:none;cursor:pointer;color:#666;font-size:1rem;padding:4px;" aria-label="戻る"><i class="fa-solid fa-arrow-left"></i></button>
-        <div>
-          <div style="font-size:.7rem;color:#bbb;" id="range-breadcrumb">中学1年生 › 数学</div>
-          <div style="font-size:.9rem;font-weight:700;color:#111;" id="range-header-title">単元を選ぶ</div>
-        </div>
-      </div>
-      <button onclick="window.closeRangeSelector()" style="background:none;border:none;cursor:pointer;color:#999;font-size:1.1rem;" aria-label="閉じる"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-    <div style="display:flex;border-bottom:1px solid #f0f0f0;flex-shrink:0;background:#fafafa;" id="range-year-tabs" role="tablist" aria-label="学年タブ">
-      <button onclick="window.selectRangeYear(1)" id="range-year-1" role="tab" aria-selected="true"
-        style="flex:1;padding:9px 0;font-size:.78rem;font-weight:700;border:none;cursor:pointer;background:#fff;color:#f97316;border-bottom:2px solid #f97316;">
-        中学1年生
-      </button>
-      <button onclick="window.selectRangeYear(2)" id="range-year-2" role="tab" aria-selected="false"
-        style="flex:1;padding:9px 0;font-size:.78rem;font-weight:700;border:none;cursor:pointer;background:transparent;color:#ccc;" disabled title="近日公開">
-        中学2年生 <span style="font-size:.6rem;">(近日)</span>
-      </button>
-      <button onclick="window.selectRangeYear(3)" id="range-year-3" role="tab" aria-selected="false"
-        style="flex:1;padding:9px 0;font-size:.78rem;font-weight:700;border:none;cursor:pointer;background:transparent;color:#ccc;" disabled title="近日公開">
-        中学3年生 <span style="font-size:.6rem;">(近日)</span>
-      </button>
-    </div>
-    <div id="range-content" style="flex:1;overflow-y:auto;padding:12px;" aria-live="polite"></div>
-    <div style="padding:12px 16px;border-top:1px solid #f0f0f0;flex-shrink:0;">
-      <button onclick="window.applyRangeSelection()" style="width:100%;padding:10px;background:#f97316;color:#fff;border:none;border-radius:12px;font-size:.88rem;font-weight:700;cursor:pointer;">
-        この範囲を適用する
-      </button>
-    </div>
-  </div>
-</div>
-
-
-<div id="broadcast-mail-modal" class="fixed inset-0 z-[130] bg-black/50 hidden flex items-center justify-center backdrop-blur-sm p-4 no-print" role="dialog" aria-modal="true">
-  <div class="bg-white w-full max-w-lg rounded-2xl shadow-xl flex flex-col max-h-[90vh]">
-    <div class="p-5 border-b flex items-center justify-between flex-shrink-0">
-      <h3 class="font-bold text-lg text-gray-800 flex items-center gap-2">
-        <i class="fa-solid fa-bullhorn text-orange-500"></i> メール送信
-      </h3>
-      <button onclick="closeBroadcastMailModal()" class="text-gray-400 hover:text-gray-600 text-xl" aria-label="閉じる">×</button>
-    </div>
-    <div class="p-5 overflow-y-auto flex-1 space-y-4">
-      <div>
-        <p class="text-xs font-bold text-gray-500 mb-2">宛先</p>
-        <label class="flex items-center gap-2 mb-2 cursor-pointer">
-          <input type="checkbox" id="bc-to-all" onchange="window.toggleBcTarget()" class="w-4 h-4 accent-orange-500">
-          <span class="text-sm font-bold text-gray-700">全員に送信</span>
-        </label>
-        <div id="bc-target-input-area" class="flex gap-2">
-          <input type="text" id="bc-target-uid" placeholder="Firebase UID を入力"
-            class="flex-1 px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-orange-300 outline-none">
-          <button onclick="window.lookupBcTargetUser()" class="px-3 py-2 bg-gray-100 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-200">検索</button>
-        </div>
-        <p id="bc-target-status" class="text-xs mt-1 text-gray-400" aria-live="polite"></p>
-      </div>
-      <div>
-        <p class="text-xs font-bold text-gray-500 mb-2">テンプレート</p>
-        <select id="bc-template-select" onchange="window.applyBcTemplate(this.value)"
-          class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-orange-300 outline-none bg-white font-bold text-gray-700">
-          <option value="0">テンプレートなし（自由記入）</option>
-          <option value="1">⚠️ 投稿内容についての警告</option>
-          <option value="2">🚫 スパム・いたずらについての警告</option>
-        </select>
-      </div>
-      <div>
-        <p class="text-xs font-bold text-gray-500 mb-2">タイトル</p>
-        <input type="text" id="bc-title" placeholder="メッセージのタイトル"
-          class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-orange-300 outline-none">
-      </div>
-      <div>
-        <p class="text-xs font-bold text-gray-500 mb-2">本文</p>
-        <textarea id="bc-body" rows="7" placeholder="メッセージ本文"
-          class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-orange-300 outline-none resize-none"></textarea>
-      </div>
-      <div class="bg-orange-50 p-4 rounded-xl border border-orange-200">
-        <label class="flex items-center gap-2 cursor-pointer">
-          <input type="checkbox" id="bc-require-agree" class="w-4 h-4 accent-orange-500">
-          <span class="text-sm font-bold text-orange-800">同意チェックを求める（全画面ブロック）</span>
-        </label>
-        <p class="text-xs text-orange-600 mt-1">ONにすると、受信者は同意しないとサイトを利用できなくなります</p>
-      </div>
-    </div>
-    <div class="p-4 border-t flex gap-3 flex-shrink-0">
-      <button onclick="closeBroadcastMailModal()" class="flex-1 py-2 text-gray-500 hover:bg-gray-100 rounded-xl text-sm font-bold">キャンセル</button>
-      <button onclick="window.sendBroadcastMail()" class="flex-1 py-2 bg-orange-500 text-white rounded-xl text-sm font-bold hover:bg-orange-600 shadow">送信</button>
-    </div>
-  </div>
-</div>
-
-<script>
+// ===== 一斉メール（broadcast-mail-modal）=====
 (function() {
   var TEMPLATES = [
     { title: "", body: "" },
@@ -1729,44 +1653,101 @@ document.addEventListener("change",function(e){
 })();
 </script>
 
-
-<div id="report-modal" class="fixed inset-0 z-[200] bg-black/50 hidden flex items-center justify-center backdrop-blur-sm p-4 no-print" role="dialog" aria-modal="true" aria-label="通報">
-  <div class="bg-white w-full max-w-md rounded-2xl shadow-xl flex flex-col max-h-[85vh]">
+<div id="broadcast-mail-modal" class="fixed inset-0 z-[130] bg-black/50 hidden flex items-center justify-center backdrop-blur-sm p-4 no-print" role="dialog" aria-modal="true">
+  <div class="bg-white w-full max-w-lg rounded-2xl shadow-xl flex flex-col max-h-[90vh]">
     <div class="p-5 border-b flex items-center justify-between flex-shrink-0">
-      <h3 id="report-modal-title" class="font-bold text-lg text-gray-800 flex items-center gap-2">
-        <i class="fa-solid fa-flag text-red-500"></i> 投稿を通報
+      <h3 class="font-bold text-lg text-gray-800 flex items-center gap-2">
+        <i class="fa-solid fa-bullhorn text-orange-500"></i> メール送信
       </h3>
-      <button onclick="closeReportModal()" class="text-gray-400 hover:text-gray-600 text-xl" aria-label="閉じる">×</button>
+      <button onclick="closeBroadcastMailModal()" class="text-gray-400 hover:text-gray-600 text-xl" aria-label="閉じる">×</button>
     </div>
-    <div class="p-5 overflow-y-auto flex-1">
-      <p class="text-sm text-gray-500 mb-4">通報理由を選択してください。</p>
-      <div id="report-reasons-list" class="space-y-2" role="group" aria-label="通報理由"></div>
-      <div id="report-other-input" class="hidden mt-3">
-        <textarea id="report-other-text" rows="3" placeholder="詳細を入力してください..."
-          class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-orange-300 outline-none resize-none font-sans"
-          aria-label="通報の詳細"></textarea>
+    <div class="p-5 overflow-y-auto flex-1 space-y-4">
+      <div>
+        <p class="text-xs font-bold text-gray-500 mb-2">宛先</p>
+        <label class="flex items-center gap-2 mb-2 cursor-pointer">
+          <input type="checkbox" id="bc-to-all" onchange="window.toggleBcTarget()" class="w-4 h-4 accent-orange-500">
+          <span class="text-sm font-bold text-gray-700">全員に送信</span>
+        </label>
+        <div id="bc-target-input-area" class="flex gap-2">
+          <input type="text" id="bc-target-uid" placeholder="Firebase UID を入力"
+            class="flex-1 px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-orange-300 outline-none">
+          <button onclick="window.lookupBcTargetUser()" class="px-3 py-2 bg-gray-100 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-200">検索</button>
+        </div>
+        <p id="bc-target-status" class="text-xs mt-1 text-gray-400" aria-live="polite"></p>
+      </div>
+      <div>
+        <p class="text-xs font-bold text-gray-500 mb-2">テンプレート</p>
+        <select id="bc-template-select" onchange="window.applyBcTemplate(this.value)"
+          class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-orange-300 outline-none bg-white font-bold text-gray-700">
+          <option value="0">テンプレートなし（自由記入）</option>
+          <option value="1">⚠️ 投稿内容についての警告</option>
+          <option value="2">🚫 スパム・いたずらについての警告</option>
+        </select>
+      </div>
+      <div>
+        <p class="text-xs font-bold text-gray-500 mb-2">タイトル</p>
+        <input type="text" id="bc-title" placeholder="メッセージのタイトル"
+          class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-orange-300 outline-none">
+      </div>
+      <div>
+        <p class="text-xs font-bold text-gray-500 mb-2">本文</p>
+        <textarea id="bc-body" rows="7" placeholder="メッセージ本文"
+          class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-orange-300 outline-none resize-none"></textarea>
+      </div>
+      <div class="bg-orange-50 p-4 rounded-xl border border-orange-200">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" id="bc-require-agree" class="w-4 h-4 accent-orange-500">
+          <span class="text-sm font-bold text-orange-800">同意チェックを求める（全画面ブロック）</span>
+        </label>
+        <p class="text-xs text-orange-600 mt-1">ONにすると、受信者は同意しないとサイトを利用できなくなります</p>
       </div>
     </div>
     <div class="p-4 border-t flex gap-3 flex-shrink-0">
-      <button onclick="closeReportModal()" class="flex-1 py-2 text-gray-500 hover:bg-gray-100 rounded-xl text-sm font-bold">キャンセル</button>
-      <button onclick="submitReport()" id="report-submit-btn" disabled
-        class="flex-1 py-2 bg-red-500 text-white rounded-xl text-sm font-bold disabled:bg-gray-300 disabled:cursor-not-allowed hover:bg-red-600">
-        通報する
+      <button onclick="closeBroadcastMailModal()" class="flex-1 py-2 text-gray-500 hover:bg-gray-100 rounded-xl text-sm font-bold">キャンセル</button>
+      <button onclick="window.sendBroadcastMail()" class="flex-1 py-2 bg-orange-500 text-white rounded-xl text-sm font-bold hover:bg-orange-600 shadow">送信</button>
+    </div>
+  </div>
+</div>
+
+<div id="range-selector-modal" style="position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;" role="dialog" aria-modal="true" aria-label="単元・範囲選択">
+  <div style="background:#fff;width:100%;max-width:640px;border-radius:20px 20px 0 0;max-height:85vh;display:flex;flex-direction:column;overflow:hidden;">
+    <div style="padding:14px 16px;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button id="range-back-btn" onclick="window.rangeGoBack()" class="hidden" style="background:none;border:none;cursor:pointer;color:#666;font-size:1rem;padding:4px;" aria-label="戻る"><i class="fa-solid fa-arrow-left"></i></button>
+        <div>
+          <div style="font-size:.7rem;color:#bbb;" id="range-breadcrumb">中学1年生 › 数学</div>
+          <div style="font-size:.9rem;font-weight:700;color:#111;" id="range-header-title">単元を選ぶ</div>
+        </div>
+      </div>
+      <button onclick="window.closeRangeSelector()" style="background:none;border:none;cursor:pointer;color:#999;font-size:1.1rem;" aria-label="閉じる"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div style="display:flex;border-bottom:1px solid #f0f0f0;flex-shrink:0;background:#fafafa;" id="range-year-tabs" role="tablist" aria-label="学年タブ">
+      <button onclick="window.selectRangeYear(1)" id="range-year-1" role="tab" aria-selected="true"
+        style="flex:1;padding:9px 0;font-size:.78rem;font-weight:700;border:none;cursor:pointer;background:#fff;color:#f97316;border-bottom:2px solid #f97316;">
+        中学1年生
+      </button>
+      <button onclick="window.selectRangeYear(2)" id="range-year-2" role="tab" aria-selected="false"
+        style="flex:1;padding:9px 0;font-size:.78rem;font-weight:700;border:none;cursor:pointer;background:transparent;color:#ccc;" disabled title="近日公開">
+        中学2年生 <span style="font-size:.6rem;">(近日)</span>
+      </button>
+      <button onclick="window.selectRangeYear(3)" id="range-year-3" role="tab" aria-selected="false"
+        style="flex:1;padding:9px 0;font-size:.78rem;font-weight:700;border:none;cursor:pointer;background:transparent;color:#ccc;" disabled title="近日公開">
+        中学3年生 <span style="font-size:.6rem;">(近日)</span>
+      </button>
+    </div>
+    <div id="range-content" style="flex:1;overflow-y:auto;padding:12px;" aria-live="polite"></div>
+    <div style="padding:12px 16px;border-top:1px solid #f0f0f0;flex-shrink:0;">
+      <button onclick="window.applyRangeSelection()" style="width:100%;padding:10px;background:#f97316;color:#fff;border:none;border-radius:12px;font-size:.88rem;font-weight:700;cursor:pointer;">
+        この範囲を適用する
       </button>
     </div>
   </div>
 </div>
 
-<!-- ===== SEO フッターコンテンツ（検索エンジン向け補足テキスト） ===== -->
 <footer class="sr-only" aria-label="フッター情報">
   <nav aria-label="サイト情報">
     <h2>StudyOrange Plus（スタディオレンジ）について</h2>
-    <p>
-      StudyOrange Plus（スタディオレンジ・Study Orange・スタディーオレンジ）は、
-      小学生・中学生・高校生が数学・英語・国語・理科・社会などの勉強をAIと仲間で解決できる
-      無料の学習コミュニティです。studyorange plus で問題を投稿・解説・議論しましょう。
-      探究学習・議論型学習・AI活用学習に対応した次世代の勉強サポートサービスです。
-    </p>
+    <p>StudyOrange Plus（スタディオレンジ・Study Orange・スタディーオレンジ）は、小学生・中学生・高校生が数学・英語・国語・理科・社会などの勉強をAIと仲間で解決できる無料の学習コミュニティです。</p>
     <ul>
       <li>対象: 小学生・中学生・高校生</li>
       <li>科目: 数学・英語・国語・理科・社会・算数・物理・化学・生物・地理・歴史・古文</li>

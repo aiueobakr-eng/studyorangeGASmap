@@ -1,3 +1,5 @@
+// js/main.js  — StudyOrange Plus メインエントリ
+
 import { doc, updateDoc, increment, getDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 import { db } from "./firebase.js";
 import { APP_ROOM_ID, IMAGE_GAS_URL } from "./config.js";
@@ -15,7 +17,7 @@ import { initTimelineListener, setStyleFilter, toggleSortMode, toggleSortOrder,
 import { getState, setState, loadPersistedFilters } from "./store.js";
 import { showToast } from "./ui.js";
 
-// ── グローバル公開 ──
+// ── グローバル公開 ──────────────────────────────────
 window.selectGoogleLogin       = selectGoogleLogin;
 window.logout                  = logout;
 window.registerNewUser         = registerNewUser;
@@ -30,6 +32,7 @@ window.closeModerationModal    = closeModerationModal;
 window.isDowntimeRestricted    = isDowntimeRestricted;
 window.toggleNotifPanel        = toggleNotifPanel;
 window.closeNotifPanel         = closeNotifPanel;
+
 window.openPostForm = (isEditMode = false, postId = null) => {
   const { isGuestMode } = getState();
   if (isGuestMode) {
@@ -45,6 +48,7 @@ window.saveDraft         = () => {};
 window.clearDraft        = () => {};
 window.openPostSettings  = () => {};
 window.closePostSettings = () => {};
+
 window.setStyleFilter          = setStyleFilter;
 window.toggleSortMode          = toggleSortMode;
 window.toggleSortOrder         = toggleSortOrder;
@@ -89,6 +93,10 @@ window.resetSearch = () => {
 loadPersistedFilters();
 updateStyleFilterUI();
 
+// ── 初回ロード時の post パラメータ取得 ──────────────
+// URLに /?post=xxx が含まれている場合（直リンク・リロード）は
+// isPopState=true で呼ぶことで pushState をスキップし
+// 「戻る」ボタンで一覧に戻れなくなるバグを防ぐ
 const _initialPostId = new URLSearchParams(location.search).get("post");
 
 let _timelineInited = false;
@@ -98,13 +106,10 @@ function _ensureTimeline() {
   initTimelineListener();
 }
 
-const _origCloseDetail = window.closeDetail;
-window.closeDetail = () => {
-  _origCloseDetail();
-  _ensureTimeline();
-};
+// ── ★ 修正：onLoggedIn / onReady 両方から openDetail が呼ばれるのを防ぐフラグ
+let _detailOpened = false;
 
-// ── イベント設定 ──
+// ── イベント設定 ─────────────────────────────────────
 document.getElementById("logout-btn")?.addEventListener("click", logout);
 
 document.getElementById("search-input")?.addEventListener("input", (e) => {
@@ -123,6 +128,7 @@ document.getElementById("timeline")?.addEventListener("click", (e) => {
     renderTimeline();
     return;
   }
+
   const likeBtn = e.target.closest(".like-btn");
   if (likeBtn) {
     e.stopPropagation();
@@ -133,9 +139,22 @@ document.getElementById("timeline")?.addEventListener("click", (e) => {
     handleLike(likeBtn.dataset.postId);
     return;
   }
+
   if (e.target.closest(".author-link")) { e.stopPropagation(); return; }
+
+  // ★ 修正：通常カード (.so-card)
   const card = e.target.closest(".so-card");
-  if (card?.dataset.postId) openDetail(card.dataset.postId);
+  if (card?.dataset.postId) {
+    openDetail(card.dataset.postId);
+    return;
+  }
+
+  // ★ 追加：discuss カード (.so-q-card) — 元コードで未実装だった箇所
+  const qCard = e.target.closest(".so-q-card");
+  if (qCard?.dataset.postId) {
+    openDetail(qCard.dataset.postId);
+    return;
+  }
 });
 
 document.getElementById("detail-view")?.addEventListener("click", (e) => {
@@ -151,17 +170,19 @@ document.addEventListener("click", (e) => {
   }
 });
 
-// ── 認証初期化 ──
+// ── 認証初期化 ────────────────────────────────────────
 initAuth({
   onLoggedIn: (user) => {
     setupUserStatusListener(user.uid);
     setupNotificationListener();
     setupDowntimeListener();
     updateFilterUI();
-    if (_initialPostId) {
-      openDetail(_initialPostId);
+    if (_initialPostId && !_detailOpened) {
+      // ★ 修正：フラグで二重呼び出しを防止
+      _detailOpened = true;
+      openDetail(_initialPostId, true);
       setTimeout(_ensureTimeline, 2000);
-    } else {
+    } else if (!_initialPostId) {
       _ensureTimeline();
     }
   },
@@ -171,17 +192,19 @@ initAuth({
   onReady: () => {
     setupDowntimeListener();
     updateFilterUI();
-    if (_initialPostId) {
-      openDetail(_initialPostId);
+    if (_initialPostId && !_detailOpened) {
+      // ★ 修正：フラグで二重呼び出しを防止
+      _detailOpened = true;
+      openDetail(_initialPostId, true);
       setTimeout(_ensureTimeline, 2000);
-    } else {
+    } else if (!_initialPostId) {
       _ensureTimeline();
     }
   },
   onGuest: () => {},
 });
 
-// ── いいね処理 ──
+// ── いいね処理 ────────────────────────────────────────
 async function handleLike(postId) {
   if (!postId) return;
   const key   = "liked_" + postId;
@@ -214,42 +237,21 @@ async function handleLike(postId) {
   }
 }
 
-// ============================================================
-// ★★★ 画像削除ヘルパー（孤児ファイル対策）★★★
-//
-// 使い方（detail.js など削除処理がある箇所から呼ぶ）:
-//
-//   // 投稿削除前に呼ぶだけでOK（Firestore削除 + Drive画像削除）
-//   await window.deletePostWithImages(postId);
-//
-// ============================================================
-
-/**
- * 投稿データから全ての Drive 画像 URL を抽出する。
- * - post.images[]  : 本文添付画像
- * - post.iconFolders[].images[] : キャラアイコン
- */
+// ── 画像削除ヘルパー（孤児ファイル対策）───────────────
 function _extractAllImageUrls(postData) {
   const urls = new Set();
-
   (postData.images ?? []).forEach(img => {
     const url = typeof img === "string" ? img : img?.src;
     if (url?.startsWith("http")) urls.add(url);
   });
-
   (postData.iconFolders ?? []).forEach(folder => {
     (folder.images ?? []).forEach(url => {
       if (url?.startsWith("http")) urls.add(url);
     });
   });
-
   return [...urls];
 }
 
-/**
- * Drive 上のファイル 1 件をゴミ箱へ移動する（fire and forget 用）。
- * GAS の action: "deleteFile" / "deleteImage" どちらでも対応済み。
- */
 async function _deleteDriveFile(url) {
   try {
     await fetch(IMAGE_GAS_URL, {
@@ -261,39 +263,18 @@ async function _deleteDriveFile(url) {
   }
 }
 
-/**
- * Firestore から投稿を削除し、紐づく Drive 画像も非同期で削除する。
- *
- * detail.js / admin.js から以下のように呼んでください:
- *   await window.deletePostWithImages(postId);
- *   // または fire-and-forget で
- *   window.deletePostWithImages(postId).catch(console.error);
- */
 window.deletePostWithImages = async (postId) => {
   if (!postId) return;
-
   const postRef  = doc(db, "artifacts", APP_ROOM_ID, "public", "data", "problems", postId);
   const postSnap = await getDoc(postRef);
-
-  // 画像URLを先に取得してからFirestoreを削除
   const imageUrls = postSnap.exists() ? _extractAllImageUrls(postSnap.data()) : [];
-
   await deleteDoc(postRef);
-
-  // Drive 画像は非同期で削除（UIをブロックしない）
   if (imageUrls.length > 0) {
     console.log(`🗑️ 投稿削除 + Drive 画像 ${imageUrls.length} 件を削除`);
     imageUrls.forEach(url => _deleteDriveFile(url));
   }
 };
 
-/**
- * 編集保存時に使う孤児画像削除。
- * edit.html 内から呼ばれるが、念のりグローバルにも公開しておく。
- *
- * @param {string[]} oldUrls - 編集前の全画像URL
- * @param {string[]} newUrls - 保存後の全画像URL
- */
 window.deleteOrphanedImages = async (oldUrls, newUrls) => {
   const newSet   = new Set(newUrls);
   const toDelete = oldUrls.filter(url => !newSet.has(url));
@@ -302,9 +283,7 @@ window.deleteOrphanedImages = async (oldUrls, newUrls) => {
   toDelete.forEach(url => _deleteDriveFile(url));
 };
 
-// ============================================================
-// 絞り込みパネル制御
-// ============================================================
+// ── 絞り込みパネル制御 ────────────────────────────────
 const SUBJECTS = {
   elementary: ["算数","国語","理科","社会","英語"],
   junior:     ["数学","英語","国語","理科","社会","技術","音楽","美術"],
@@ -395,9 +374,7 @@ window.resetSearchFilter = () => {
   renderTimeline();
 };
 
-// ============================================================
-// 通報機能
-// ============================================================
+// ── 通報機能 ──────────────────────────────────────────
 const REPORT_REASONS = [
   { value:"spam",       label:"スパム・宣伝" },
   { value:"harmful",    label:"誹謗中傷・嫌がらせ" },
@@ -456,20 +433,13 @@ window.submitReport = async () => {
   if (!_reportReason) return;
   const { currentUser } = getState();
   const otherText = document.getElementById("report-other-text")?.value?.trim() || "";
-
   try {
-    const { addDoc, collection, serverTimestamp } = await import(
-      "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js"
-    );
+    const { addDoc, collection, serverTimestamp } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
     const { db } = await import("./firebase.js");
     const { APP_ROOM_ID } = await import("./config.js");
     await addDoc(collection(db, "artifacts", APP_ROOM_ID, "public", "data", "reports"), {
-      type:      _reportType,
-      targetId:  _reportTargetId,
-      reason:    _reportReason,
-      detail:    otherText,
-      reporterId: currentUser?.uid ?? "unknown",
-      timestamp: serverTimestamp(),
+      type: _reportType, targetId: _reportTargetId, reason: _reportReason,
+      detail: otherText, reporterId: currentUser?.uid ?? "unknown", timestamp: serverTimestamp(),
     });
     showToast("通報を受け付けました", "success");
   } catch(e) {

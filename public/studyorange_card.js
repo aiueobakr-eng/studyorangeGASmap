@@ -68,7 +68,7 @@ function createPostCard(post) {
                      : post.category === 'junior'     ? '中学生'
                      : post.category === 'high'       ? '高校生'
                      : '応用';
-    const styleLabel = post.style === 'discuss' ? '議論' : '解説';
+    const styleLabel = post.style === 'discuss' ? '質問' : '解説';
     const metaBadgeHtml = `
       <div class="so-meta-badge ${gradeClass}">
         <span class="so-mb-grade">${gradeLabel}</span>

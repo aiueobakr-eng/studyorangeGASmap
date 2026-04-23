@@ -124,30 +124,62 @@ async function _applyUser(user, callbacks) {
   }
 }
 
-// ── 認証初期化（同期関数 — onAuthStateChangedを即時登録）──
-// ★ 非同期にしない：asyncにすると await getRedirectResult の間、
-//   onAuthStateChanged が登録されず認証イベントを取り逃す可能性がある
+// ── 認証初期化 ──────────────────────────────────────────────
+// ★ 修正ポイント
+//
+// 問題1: onAuthStateChanged が null → user の順で2回発火する場合がある
+//   → _userApplied フラグで「ログイン済みユーザーを既に処理した」かを管理
+//   → null が先に来ても、その後 user が来れば正しく処理される
+//   → user を処理した後に null が来ても（トークンリフレッシュ等）無視する
+//
+// 問題2: _applyUser が非同期のため並走して onLoggedIn が複数回呼ばれる
+//   → _applyingUser フラグで排他制御
+// ──────────────────────────────────────────────────────────
 export function initAuth(callbacks) {
+
+  // ログイン済みユーザーを既に処理したかのフラグ
+  let _userApplied  = false;
+  // _applyUser の並走防止フラグ
+  let _applyingUser = false;
 
   // ① onAuthStateChanged を即時登録（最優先）
   const unsubAuth = onAuthStateChanged(auth, async (user) => {
     if (user) {
-      await _applyUser(user, callbacks);
+      // ── ログイン済みユーザー ──
+      if (_userApplied) {
+        // 既に onLoggedIn を呼び済み（トークンリフレッシュ等の再発火）
+        // UI再初期化は不要、currentUser だけ静かに更新して終了
+        setState({ currentUser: user, isGuestMode: false });
+        return;
+      }
+      if (_applyingUser) return; // 並走防止
+      _applyingUser = true;
+      _userApplied  = true;
+      try {
+        await _applyUser(user, callbacks);
+      } finally {
+        _applyingUser = false;
+      }
     } else {
+      // ── 未ログイン ──
+      if (_userApplied) {
+        // ログイン済みとして処理済みなのに null が来た
+        // → logout() が location.reload() するので何もしない
+        return;
+      }
       const { isGuestMode } = getState();
-      if (isGuestMode) return; // すでにゲスト処理済み
+      if (isGuestMode) return; // 既にゲスト処理済み
       localStorage.removeItem("studyOrange_cachedUser");
       activateGuestMode(callbacks);
       callbacks.onGuest?.();
     }
   });
 
-  // ② リダイレクト結果は別途処理（onAuthStateChangedを遅らせない）
-  // redirect後はonAuthStateChangedが自動で発火するのでここでは補助のみ
+  // ② リダイレクト結果は別途処理（onAuthStateChanged を遅らせない）
+  // redirect後は onAuthStateChanged が自動で発火するため補助のみ
   getRedirectResult(auth).then(result => {
     if (result?.user) {
       console.log("[auth] redirect login:", result.user.displayName);
-      // onAuthStateChangedが自動で発火するため特別な処理不要
     }
   }).catch(e => {
     if (e.code !== "auth/no-auth-event") {
