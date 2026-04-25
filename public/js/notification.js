@@ -18,28 +18,56 @@ let _officialUnsub   = null;
 let _broadcastUnsub  = null;
 let _latestNotifs    = [];
 let _currentTab      = "personal";
-
-// 同意管理：docTypeは"msg"(個人)か"bc"(全員送信)
-let _pendingAgree = null; // { docType, docId, uid }
+let _pendingAgree    = null;
 
 // ============================================================
-// 同意キー管理（一元化してキー不一致を防ぐ）
+// 同意キー管理
 // ============================================================
 function _agreedLsKey(uid, docType, docId) {
-  // キー形式: "so_agreed_{uid}_{docType}_{docId}"
   return "so_agreed_" + uid + "_" + docType + "_" + docId;
 }
 function _agreedFsId(uid, docType, docId) {
-  // Firestore document ID: "{uid}_{docType}_{docId}"
   return uid + "_" + docType + "_" + docId;
 }
-
 function _isAgreed(uid, docType, docId) {
   return localStorage.getItem(_agreedLsKey(uid, docType, docId)) === "1";
 }
-
 function _saveAgreed(uid, docType, docId) {
   localStorage.setItem(_agreedLsKey(uid, docType, docId), "1");
+}
+
+// ── 「運営タブを最後に開いた時刻」管理 ──────────────────
+function _getOfficialLastSeen(uid) {
+  return parseInt(localStorage.getItem("so_official_seen_" + uid) || "0");
+}
+function _setOfficialLastSeen(uid) {
+  localStorage.setItem("so_official_seen_" + uid, String(Date.now()));
+}
+
+// ── 運営メッセージが「本当に未読かどうか」判定 ───────────
+// requireAgree: まだ同意していない → 未読
+// 通常メッセージ: last_seen より新しい → 未読
+function _hasUnreadOfficialMessages(uid, docs) {
+  const lastSeen = _getOfficialLastSeen(uid);
+  return docs.some(d => {
+    const n = d.data();
+    if (n.requireAgree) {
+      return !_isAgreed(uid, "msg", d.id);
+    }
+    const msgTime = (n.timestamp?.seconds || 0) * 1000;
+    return msgTime > lastSeen;
+  });
+}
+function _hasUnreadBroadcast(uid, docs) {
+  const lastSeen = _getOfficialLastSeen(uid);
+  return docs.some(d => {
+    const n = d.data();
+    if (n.requireAgree) {
+      return !_isAgreed(uid, "bc", d.id);
+    }
+    const msgTime = (n.timestamp?.seconds || 0) * 1000;
+    return msgTime > lastSeen;
+  });
 }
 
 // ============================================================
@@ -48,16 +76,11 @@ function _saveAgreed(uid, docType, docId) {
 function _showOfficialFullscreen(title, body, date, requireAgree, docType, docId) {
   var modal = document.getElementById("official-fullscreen-modal");
   if (!modal) return;
-
-  // すでに表示中なら重複表示しない
   if (!modal.classList.contains("hidden")) return;
-
   _pendingAgree = { docType: docType, docId: docId };
-
   var t = document.getElementById("official-fs-title"); if (t) t.textContent = title || "";
   var b = document.getElementById("official-fs-body");  if (b) b.textContent = body  || "";
   var d = document.getElementById("official-fs-date");  if (d) d.textContent = date  || "";
-
   var agreeArea = document.getElementById("official-fs-agree-area");
   var closeBtn  = document.getElementById("official-fs-close-btn");
   if (requireAgree) {
@@ -69,7 +92,6 @@ function _showOfficialFullscreen(title, body, date, requireAgree, docType, docId
     if (agreeArea) agreeArea.classList.add("hidden");
     if (closeBtn) closeBtn.disabled = false;
   }
-
   var appScreen = document.getElementById("app-screen");
   if (appScreen) appScreen.style.visibility = "hidden";
   modal.classList.remove("hidden");
@@ -89,17 +111,14 @@ window.closeOfficialFullscreen = async function() {
   modal.classList.remove("flex");
   var appScreen = document.getElementById("app-screen");
   if (appScreen) appScreen.style.visibility = "";
-
   var st = getState();
   var currentUser = st.currentUser;
   if (_pendingAgree && currentUser && !st.isGuestMode) {
     var dt  = _pendingAgree.docType;
     var did = _pendingAgree.docId;
     var uid = currentUser.uid;
-    // localStorage に保存（再表示防止）
     _saveAgreed(uid, dt, did);
     localStorage.removeItem("so_official_pending_" + uid);
-    // Firestore にも保存
     try {
       await setDoc(
         doc(db, "artifacts", APP_ROOM_ID, "public", "data",
@@ -115,42 +134,21 @@ window.closeOfficialFullscreen = async function() {
 // 同意チェック共通処理
 // ============================================================
 async function _handleRequireAgree(uid, docType, docId, title, body, time) {
-  // localStorage チェック（高速）
   if (_isAgreed(uid, docType, docId)) return;
-
-  // Firestore チェック（確実）
   try {
     var agreed = await getDoc(
       doc(db, "artifacts", APP_ROOM_ID, "public", "data",
         "official_agreed", _agreedFsId(uid, docType, docId))
     );
     if (agreed.exists()) {
-      _saveAgreed(uid, docType, docId); // ローカルにもキャッシュ
+      _saveAgreed(uid, docType, docId);
       return;
     }
   } catch (_) {}
-
-  // 未同意 → キャッシュ保存 → 表示
   localStorage.setItem("so_official_pending_" + uid, JSON.stringify({
     docType: docType, docId: docId, title: title, body: body, time: time
   }));
   _showOfficialFullscreen(title, body, time, true, docType, docId);
-}
-
-// ============================================================
-// 運営未読バッジチェック
-// ============================================================
-async function _checkOfficialUnread(uid) {
-  if (!uid) return;
-  try {
-    var snap = await getDoc(
-      doc(db, "artifacts", APP_ROOM_ID, "public", "data", "official_unread", uid)
-    );
-    if (snap.exists() && snap.data().hasUnread) {
-      document.getElementById("notif-unread-dot")?.classList.remove("hidden");
-      document.getElementById("notif-bell-dot")?.classList.remove("hidden");
-    }
-  } catch (_) {}
 }
 
 // ============================================================
@@ -174,8 +172,14 @@ export function setupNotificationListener() {
     var has = snap.docs.some(function(d) {
       var r = d.data().isRead; return r === false || r === undefined;
     });
-    document.getElementById("notif-unread-dot")?.classList.toggle("hidden", !has);
-    document.getElementById("notif-bell-dot")?.classList.toggle("hidden", !has);
+    if (has) {
+      document.getElementById("notif-unread-dot")?.classList.remove("hidden");
+      document.getElementById("notif-bell-dot")?.classList.remove("hidden");
+    }
+    // 個人通知が全読済みの場合、他に未読がなければドット消去
+    if (!has && _currentTab === "personal") {
+      _checkAndClearUnreadDot(uid);
+    }
   });
 
   var unsubList = onSnapshot(query(notifCol, orderBy("timestamp","desc"), limit(5)), function(snap) {
@@ -189,21 +193,24 @@ export function setupNotificationListener() {
   _notifUnsub = function() { unsubDot(); unsubList(); };
 
   // ── ② 個人宛 運営メッセージリスナー ──
+  // 修正: snap.emptyでなく、本当に未読のものがあるかチェック
   _officialUnsub = onSnapshot(
     query(collection(db, "artifacts", APP_ROOM_ID, "public", "data",
       "official_messages", uid, "items"), orderBy("timestamp","desc"), limit(10)),
     async function(snap) {
-      if (!snap.empty) {
+      // 未読バッジ：requireAgreeで未同意、もしくはlast_seenより新しいメッセージのみ
+      if (_hasUnreadOfficialMessages(uid, snap.docs)) {
         document.getElementById("notif-unread-dot")?.classList.remove("hidden");
         document.getElementById("notif-bell-dot")?.classList.remove("hidden");
       }
+      // requireAgree処理
       for (var i = 0; i < snap.docs.length; i++) {
         var d = snap.docs[i];
         var n = d.data();
         if (!n.requireAgree) continue;
         var time = n.timestamp ? formatDate(n.timestamp) : "";
         await _handleRequireAgree(uid, "msg", d.id, n.title, n.body, time);
-        if (_pendingAgree) return; // 1件ずつ処理
+        if (_pendingAgree) return;
       }
     }
   );
@@ -213,6 +220,11 @@ export function setupNotificationListener() {
     query(collection(db, "artifacts", APP_ROOM_ID, "public", "data",
       "official_broadcast"), orderBy("timestamp","desc"), limit(5)),
     async function(snap) {
+      // 未読バッジ：requireAgreeで未同意、もしくはlast_seenより新しいもののみ
+      if (_hasUnreadBroadcast(uid, snap.docs)) {
+        document.getElementById("notif-unread-dot")?.classList.remove("hidden");
+        document.getElementById("notif-bell-dot")?.classList.remove("hidden");
+      }
       for (var i = 0; i < snap.docs.length; i++) {
         var d = snap.docs[i];
         var n = d.data();
@@ -224,10 +236,7 @@ export function setupNotificationListener() {
     }
   );
 
-  // ── 起動時に未読チェック ──
-  _checkOfficialUnread(uid);
-
-  // ── 早期キャッシュ復元 ──
+  // 早期キャッシュ復元
   var pending = null;
   try { pending = JSON.parse(localStorage.getItem("so_official_pending_" + uid) || "null"); } catch(_) {}
   if (pending && !_isAgreed(uid, pending.docType, pending.docId)) {
@@ -235,6 +244,21 @@ export function setupNotificationListener() {
       _showOfficialFullscreen(pending.title, pending.body, pending.time, true, pending.docType, pending.docId);
     }, 500);
   }
+}
+
+// 個人通知が全読済みの時、運営メッセージも確認してバッジ消去判断
+async function _checkAndClearUnreadDot(uid) {
+  try {
+    // 個人通知に未読がないなら、運営メッセージも確認
+    const lastSeen = _getOfficialLastSeen(uid);
+    // Firestoreに問い合わせず、localStorageで高速判定
+    const hasPending = localStorage.getItem("so_official_pending_" + uid);
+    if (!hasPending) {
+      // バッジを消す
+      document.getElementById("notif-unread-dot")?.classList.add("hidden");
+      document.getElementById("notif-bell-dot")?.classList.add("hidden");
+    }
+  } catch (_) {}
 }
 
 // ============================================================
@@ -279,12 +303,15 @@ window.switchNotifTab = function(tab) {
     _loadOfficialMessages();
     var st = getState();
     if (st.currentUser && !st.isGuestMode) {
-      // バッジを即消す
+      var uid = st.currentUser.uid;
+      // 「今見た」時刻を記録 → 次回起動時に未読にならない
+      _setOfficialLastSeen(uid);
+      // バッジを消す
       document.getElementById("notif-unread-dot")?.classList.add("hidden");
       document.getElementById("notif-bell-dot")?.classList.add("hidden");
       // Firestoreの未読フラグもリセット
       setDoc(doc(db, "artifacts", APP_ROOM_ID, "public", "data",
-        "official_unread", st.currentUser.uid), { hasUnread: false }, { merge: true }).catch(function(){});
+        "official_unread", uid), { hasUnread: false }, { merge: true }).catch(function(){});
     }
   }
 };
@@ -328,7 +355,7 @@ function _renderPersonalNotifs() {
 }
 
 // ============================================================
-// 運営メッセージ一覧（個人宛 + 全員送信 を合わせて表示）
+// 運営メッセージ一覧
 // ============================================================
 async function _loadOfficialMessages() {
   var st = getState();
@@ -338,31 +365,24 @@ async function _loadOfficialMessages() {
   if (!list) return;
   list.innerHTML = '<div class="text-center py-6 text-gray-400 text-xs">読み込み中…</div>';
   try {
-    // 個人宛
     var snapA = await getDocs(query(
       collection(db, "artifacts", APP_ROOM_ID, "public", "data", "official_messages", uid, "items"),
       orderBy("timestamp","desc")
     ));
-    // 全員送信
     var snapB = await getDocs(query(
       collection(db, "artifacts", APP_ROOM_ID, "public", "data", "official_broadcast"),
       orderBy("timestamp","desc"), limit(10)
     ));
-
     var msgs = [];
     snapA.docs.forEach(function(d) { msgs.push(Object.assign({ id: d.id, _type:"msg" }, d.data())); });
     snapB.docs.forEach(function(d) { msgs.push(Object.assign({ id: d.id, _type:"bc"  }, d.data())); });
-
-    // 新着順にソート
     msgs.sort(function(a, b) {
       return (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0);
     });
-
     if (!msgs.length) {
       list.innerHTML = '<div class="text-center py-8 text-gray-400 text-xs">運営からのメッセージはありません</div>';
       return;
     }
-
     list.innerHTML = msgs.map(function(n) {
       var time  = n.timestamp ? formatDate(n.timestamp) : "";
       var prev  = (n.body || "").substring(0, 30);
@@ -383,7 +403,7 @@ async function _loadOfficialMessages() {
 }
 
 window._viewOfficialMsg = function(title, body, time) {
-  var el; 
+  var el;
   el = document.getElementById("official-msg-view-title"); if (el) el.textContent = title;
   el = document.getElementById("official-msg-view-body");  if (el) el.textContent = body;
   el = document.getElementById("official-msg-view-date");  if (el) el.textContent = time;
@@ -404,6 +424,11 @@ window._markRead = async function(itemId) {
   });
   var panel = document.getElementById("notif-panel");
   if (panel && !panel.classList.contains("hidden")) _renderPersonalNotifs();
+  // 全件既読チェック後ドット消去
+  var allRead = _latestNotifs.every(function(n) { return n.isRead; });
+  if (allRead) {
+    _checkAndClearUnreadDot(st.currentUser.uid);
+  }
   try {
     await updateDoc(doc(db, "artifacts", APP_ROOM_ID, "public", "data",
       "notification_history", st.currentUser.uid, "items", itemId), { isRead: true });

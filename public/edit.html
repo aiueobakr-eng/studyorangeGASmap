@@ -2,7 +2,7 @@
 <html lang="ja"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>投稿作成 - StudyOrange Plus</title>
+    <title>投稿作成 - StudyOrange</title>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#FF6F00">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -20,7 +20,8 @@
     <script src="https://www.google.com/recaptcha/api.js"></script>
     <style>
 /* === BASE === */
-body{font-family:'Noto Sans JP',sans-serif;background:#fff;color:#3E2723;overscroll-behavior-y:none}
+*,*::before,*::after{box-sizing:border-box;}
+body{font-family:'Noto Sans JP',sans-serif;background:#fff;color:#3E2723;overscroll-behavior-y:none;max-width:100vw;overflow-x:hidden;}
 .glass-panel{background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border:1px solid rgba(255,160,0,.1)}
 .btn-primary{background:linear-gradient(135deg,#FF6F00,#FF8F00);color:#fff;transition:all .2s}
 .btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(255,111,0,.3)}
@@ -64,34 +65,108 @@ body{font-family:'Noto Sans JP',sans-serif;background:#fff;color:#3E2723;overscr
 .url-preview-card{display:block;margin:6px 0;border:2px solid #3B82F6;border-radius:12px;overflow:hidden;cursor:pointer;background:#EFF6FF;text-decoration:none}
 .url-preview-inner{padding:8px 12px;display:flex;flex-direction:column;gap:3px}
 .url-preview-title{font-size:.82rem;font-weight:bold;color:#1D4ED8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* === 議論モード === */
-#discuss-mode-banner{background:#ede9fe;border-bottom:1px solid #c4b5fd;padding:8px 16px;display:flex;align-items:center;gap:8px;font-size:.72rem;font-weight:700;color:#5b21b6;flex-shrink:0}
-body.discuss-active #explanation-text{background:#fafafa;border:1px solid #e5e7eb;border-radius:8px;margin:0 16px 8px;padding:12px!important;min-height:160px}
-body.discuss-active #problem-text{border-bottom:2px solid #e9d5ff}
+
+/* ============================================================
+   ★ 質問（discuss）モード専用UI
+   ============================================================ */
+/* バナー */
+#discuss-mode-banner{
+  background:linear-gradient(135deg,#7c3aed,#9d4edd);
+  color:#fff;padding:10px 16px;
+  display:flex;align-items:center;gap:8px;
+  font-size:.78rem;font-weight:700;flex-shrink:0;
+  white-space:nowrap;overflow:hidden;   /* ★横はみ出し防止 */
+  width:100%;max-width:100%;
+}
+#discuss-mode-banner span{
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+
+/* 質問モード時の全体ラッパー */
+body.discuss-active #post-form-screen{
+  background:#f5f3ff;
+}
+
+/* タイトル入力 */
+body.discuss-active #problem-text{
+  font-size:1.1rem !important;
+  border-bottom:2px solid #a78bfa !important;
+  border-radius:0 !important;
+  padding-bottom:10px !important;
+  background:transparent !important;
+}
+
+/* 本文エリア */
+body.discuss-active #explanation-text{
+  background:#fff;
+  border:1.5px solid #e9d5ff;
+  border-radius:12px;
+  margin:12px 16px 8px;
+  padding:14px !important;
+  min-height:180px;
+  font-size:.92rem;
+  line-height:1.7;
+}
+
+/* 質問モード ヒントカード（JS挿入） */
+#discuss-hint-card{
+  margin:8px 16px 0;
+  background:#f5f3ff;
+  border:1px solid #c4b5fd;
+  border-radius:12px;
+  padding:10px 14px;
+  font-size:.72rem;
+  color:#5b21b6;
+  line-height:1.6;
+}
+#discuss-hint-card ul{
+  margin:4px 0 0 4px;
+  padding-left:14px;
+  list-style:disc;
+}
+
+/* 文字数カウンター */
+#discuss-char-counter{
+  text-align:right;
+  font-size:.68rem;
+  color:#9ca3af;
+  padding:2px 18px 6px;
+}
+
+/* ★ ヘッダーボタンが横に溢れないようにする */
+#post-form-screen > div:first-child{
+  width:100%;max-width:100%;overflow:hidden;
+}
+/* ヘッダー右側ボタン群をmin-width:0で圧縮可能に */
+#post-form-screen > div:first-child > div:last-child{
+  min-width:0;flex-shrink:1;
+}
+/* 公開するボタンは縮めない */
+#submit-btn{flex-shrink:0;white-space:nowrap;}
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
 <div id="toast-container" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 pointer-events-none"></div>
-<div id="post-form-screen" class="fixed inset-0 z-50 bg-white flex flex-col" style="overscroll-behavior:none;overflow:hidden;">
+<div id="post-form-screen" class="fixed inset-0 z-50 bg-white flex flex-col" style="overscroll-behavior:none;overflow:hidden;max-width:100vw;">
     <!-- ヘッダー -->
-    <div class="flex-none flex justify-between items-center p-3 border-b border-gray-100 bg-white shadow-sm z-20" style="-webkit-user-select:none;">
-        <div class="flex items-center gap-2">
+    <div class="flex-none flex justify-between items-center p-3 border-b border-gray-100 bg-white shadow-sm z-20" style="-webkit-user-select:none;min-width:0;width:100%;">
+        <div class="flex items-center gap-2 flex-shrink-0">
             <button onclick="closePostForm()" class="text-gray-500 p-2 hover:bg-gray-100 rounded-full"><i class="fa-solid fa-arrow-left text-lg"></i></button>
             <a href="help.html" target="_blank" class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-full"><i class="fa-regular fa-circle-question text-lg"></i></a>
             <button onclick="openToolbarSortModal()" class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-full"><i class="fa-solid fa-wrench"></i></button>
         </div>
-        <div class="flex items-center gap-2">
-            <span id="save-status" class="text-[10px] font-bold text-gray-400 mr-2">保存…</span>
-            <button id="preview-toggle-btn" onclick="togglePreviewMode()" class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-full text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-eye text-orange-500" style="font-size:.65rem;"></i> 閲覧</button>
-            <button onclick="openPostSettings()" class="w-8 h-8 flex items-center justify-center text-gray-600 hover:bg-gray-100 rounded-full"><i class="fa-solid fa-ellipsis-vertical text-lg"></i></button>
-            <button onclick="submitPost()" id="submit-btn" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-1.5 rounded-full font-bold text-sm shadow">公開する</button>
+        <div class="flex items-center gap-1.5 min-w-0 flex-shrink">
+            <span id="save-status" class="text-[10px] font-bold text-gray-400 flex-shrink-0">保存…</span>
+            <button id="preview-toggle-btn" onclick="togglePreviewMode()" class="px-2.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-full text-xs font-bold flex items-center gap-1 flex-shrink-0"><i class="fa-solid fa-eye text-orange-500" style="font-size:.65rem;"></i> 閲覧</button>
+            <button onclick="openPostSettings()" class="w-8 h-8 flex items-center justify-center text-gray-600 hover:bg-gray-100 rounded-full flex-shrink-0"><i class="fa-solid fa-ellipsis-vertical text-lg"></i></button>
+            <button onclick="submitPost()" id="submit-btn" class="bg-orange-500 hover:bg-orange-600 text-white px-3 py-1.5 rounded-full font-bold text-sm shadow flex-shrink-0">公開する</button>
         </div>
     </div>
     <!-- 議論バナー（JS挿入） -->
-    <div id="editor-container" class="flex-1 flex flex-col overflow-hidden">
-    <div class="flex-1 overflow-hidden relative order-1">
+    <div id="editor-container" class="flex-1 flex flex-col overflow-hidden min-w-0">
+    <div class="flex-1 overflow-hidden relative order-1 min-w-0">
         <div id="editor-slide-wrapper" class="flex h-full" style="width:200%;transform:translateX(0);transition:transform .3s ease-out;">
-            <div id="editor-panel-container" class="overflow-y-auto flex flex-col bg-white" style="width:50%;">
+            <div id="editor-panel-container" class="overflow-y-auto flex flex-col bg-white" style="width:50%;min-width:0;">
                 <form id="post-form" onsubmit="return false;" class="max-w-3xl mx-auto w-full flex flex-col flex-1">
                     <input type="hidden" id="edit-post-id" value="">
                     <div class="px-5 pt-6 flex-none">
@@ -101,12 +176,13 @@ body.discuss-active #problem-text{border-bottom:2px solid #e9d5ff}
                     </div>
                     <div id="explanation-text" contenteditable="true"
                         class="w-full bg-transparent border-0 px-5 py-2 pb-32 text-base leading-relaxed outline-none"
-                        oninput="saveDraft();updatePageCountDisplay();" onkeydown="handleEditorKeydown(event);"
+                        oninput="saveDraft();updatePageCountDisplay();updateDiscussCharCount();" onkeydown="handleEditorKeydown(event);"
                         onkeyup="updatePageCountDisplay();" onmouseup="updatePageCountDisplay();"
                         placeholder="ここに解説や内容を入力..." style="min-height:200px;"></div>
+                    <!-- 質問モード文字数カウンター（JS挿入位置） -->
                 </form>
             </div>
-            <div id="preview-panel" class="overflow-y-auto bg-white" style="width:50%;">
+            <div id="preview-panel" class="overflow-y-auto bg-white" style="width:50%;min-width:0;">
                 <div id="preview-content" class="p-4 max-w-3xl mx-auto pb-16 text-gray-800 leading-loose text-base"></div>
             </div>
         </div>
@@ -140,7 +216,7 @@ body.discuss-active #problem-text{border-bottom:2px solid #e9d5ff}
         </div>
     </div>
     <!-- ツールバー -->
-    <div id="editor-toolbar" class="flex-none bg-white border-t border-gray-200 p-1.5 z-30 relative order-2" style="touch-action:none;">
+    <div id="editor-toolbar" class="flex-none bg-white border-t border-gray-200 p-1.5 z-30 relative order-2" style="touch-action:none;overflow:hidden;max-width:100vw;">
         <div id="icon-variant-menu" class="absolute bottom-full left-0 mb-1 hidden bg-white shadow-lg border border-gray-200 rounded-lg p-2 gap-2 z-50 flex-wrap max-w-[90vw] ml-2"></div>
         <div id="toolbar-items-container" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 max-w-3xl mx-auto px-2">
             <div data-tool-id="pdf" class="shrink-0"><button id="btn-insert-pdf" type="button" onclick="togglePdfPanel()" class="p-2 hover:bg-orange-50 rounded-lg text-red-500 border-r border-gray-200 pr-3"><i class="fa-solid fa-file-pdf text-lg"></i></button></div>
@@ -321,7 +397,7 @@ body.discuss-active #problem-text{border-bottom:2px solid #e9d5ff}
 <div id="login-method-screen" class="fixed inset-0 z-[150] hidden items-center justify-center bg-white p-4">
     <div class="glass-panel p-8 rounded-2xl shadow-xl w-full max-w-md text-center">
         <img src="icon.png" alt="StudyOrange" class="w-20 h-20 mx-auto mb-4 rounded-full">
-        <h1 class="text-2xl font-bold text-orange-900 mb-2">StudyOrange <span class="text-orange-600">Plus</span></h1>
+        <h1 class="text-2xl font-bold text-orange-900 mb-2">StudyOrange</h1>
         <p class="text-sm text-gray-600 mb-8">応用・探究・議論のための学習ラボ</p>
         <button onclick="selectGoogleLogin()" class="w-full btn-primary font-bold py-3 rounded-xl shadow-lg flex items-center justify-center gap-3"><i class="fab fa-google"></i> Googleアカウントでログイン</button>
     </div>
@@ -329,7 +405,7 @@ body.discuss-active #problem-text{border-bottom:2px solid #e9d5ff}
 <div id="auth-screen" class="fixed inset-0 z-40 hidden items-center justify-center bg-white p-4">
     <div class="glass-panel p-8 rounded-2xl shadow-xl w-full max-w-md text-center">
         <img src="icon.png" alt="StudyOrange" class="w-20 h-20 mx-auto mb-4 rounded-full">
-        <h1 class="text-2xl font-bold text-orange-900 mb-2">StudyOrange <span class="text-orange-600">Plus</span></h1>
+        <h1 class="text-2xl font-bold text-orange-900 mb-2">StudyOrange</h1>
         <p class="text-sm text-gray-600 mb-6">研究員として登録します（初回のみ）</p>
         <form id="login-form" class="space-y-4">
             <input type="text" id="username-input" placeholder="研究員ネーム（ニックネーム）" required maxlength="12" class="w-full px-4 py-3 rounded-xl border border-orange-200 outline-none bg-white">
@@ -372,6 +448,17 @@ let isPreviewMode=false,linkCommandState={type:'source'},activeVariantMenu=null;
 let originalImageUrls=[],_toolbarInteracting=false;
 window._discussMode=false;
 
+// ★ 文字数カウンター更新
+window.updateDiscussCharCount=()=>{
+    if(!window._discussMode)return;
+    const ed=document.getElementById('explanation-text');
+    const counter=document.getElementById('discuss-char-counter');
+    if(!ed||!counter)return;
+    const len=(ed.innerText||ed.textContent||'').length;
+    counter.textContent=`${len}文字`;
+    counter.style.color=len>1000?'#ef4444':len>500?'#f97316':'#9ca3af';
+};
+
 // === ★ 議論モード切り替え ===
 window.handleStyleChange=(style)=>{
     if(style==='discuss'){
@@ -392,6 +479,7 @@ window.handleStyleChange=(style)=>{
     }
     saveDraft();
 };
+
 function _applyDiscussMode(isDiscuss){
     window._discussMode=isDiscuss;
     // ツールバー：画像のみ残す
@@ -400,21 +488,57 @@ function _applyDiscussMode(isDiscuss){
         if(el)el.style.display=isDiscuss?'none':'';
     });
     document.body.classList.toggle('discuss-active',isDiscuss);
+
     // プレースホルダー
     const titleEl=document.getElementById('problem-text');
     if(titleEl)titleEl.placeholder=isDiscuss?'質問のタイトルを入力（例：二次方程式の解き方がわかりません）':'タイトルを入力';
     const editor=document.getElementById('explanation-text');
     if(editor)editor.setAttribute('placeholder',isDiscuss
-        ?'質問の詳細を書いてください。\n・どこでつまずいているか\n・自分で試したこと\n・参考書名やページ数\n\n具体的に書くほど回答がもらいやすくなります。'
+        ?'質問の詳細を書いてください。\n\n例）\n・どこでつまずいているか\n・自分で試したこと\n・参考書名やページ数'
         :'ここに解説や内容を入力...');
-    // バナー
-    const ex=document.getElementById('discuss-mode-banner');
-    if(isDiscuss&&!ex){
-        const b=document.createElement('div');b.id='discuss-mode-banner';
-        b.innerHTML='<svg style="width:14px;height:14px;flex-shrink:0" viewBox="0 0 24 24" fill="currentColor"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg><span>質問モード — 10日間回答がない場合、自動で削除されます</span>';
-        const topBar=document.querySelector('#post-form-screen > div:first-child');
-        if(topBar)topBar.insertAdjacentElement('afterend',b);
-    }else if(!isDiscuss&&ex){ex.remove();}
+
+    // ★ バナー：「10日で削除」の文言を削除し、シンプルにする
+    const existingBanner=document.getElementById('discuss-mode-banner');
+    const existingHint=document.getElementById('discuss-hint-card');
+    const existingCounter=document.getElementById('discuss-char-counter');
+
+    if(isDiscuss){
+        // バナー
+        if(!existingBanner){
+            const b=document.createElement('div');
+            b.id='discuss-mode-banner';
+            b.innerHTML='<i class="fa-solid fa-circle-question" style="font-size:.9rem;flex-shrink:0;"></i><span>質問モード — 匿名で投稿されます。詳細に書くほど回答が集まります。</span>';
+            const topBar=document.querySelector('#post-form-screen > div:first-child');
+            if(topBar)topBar.insertAdjacentElement('afterend',b);
+        }
+        // ヒントカード
+        if(!existingHint){
+            const h=document.createElement('div');
+            h.id='discuss-hint-card';
+            h.innerHTML=`<div style="font-weight:700;margin-bottom:4px;color:#5b21b6;font-size:.75rem;"><i class="fa-solid fa-lightbulb" style="color:#a78bfa;margin-right:4px;"></i>回答をもらいやすくするコツ</div>
+<ul>
+  <li>どこでつまずいたかを具体的に</li>
+  <li>自分で試したことを書く</li>
+  <li>参考書名・ページ数があれば記載</li>
+  <li>式や図を使って説明する</li>
+</ul>`;
+            const ed=document.getElementById('explanation-text');
+            if(ed)ed.insertAdjacentElement('beforebegin',h);
+        }
+        // 文字数カウンター
+        if(!existingCounter){
+            const c=document.createElement('div');
+            c.id='discuss-char-counter';
+            c.textContent='0文字';
+            const ed=document.getElementById('explanation-text');
+            if(ed)ed.insertAdjacentElement('afterend',c);
+        }
+    }else{
+        existingBanner?.remove();
+        existingHint?.remove();
+        existingCounter?.remove();
+    }
+
     // 画像ラベル
     const lbl=document.getElementById('image-panel-title');
     if(lbl)lbl.textContent=isDiscuss?'添付画像（1枚まで）':'添付画像 (最大10枚)';
@@ -484,7 +608,6 @@ window.togglePreviewMode=()=>{
         const{content}=processText(rawHtml,imgSrcs);
         const container=document.getElementById('preview-content');
         if(window._discussMode){
-            // 議論モードプレビュー：Yahoo知恵袋風ヘッダー
             let imgHtml='';
             if(selectedImages.length>0){const src=selectedImages[0].src||selectedImages[0];imgHtml=`<img src="${esc(src)}" style="max-width:100%;border-radius:8px;margin-top:12px;display:block;" alt="添付画像">`}
             container.innerHTML=`<div style="background:linear-gradient(135deg,#7c3aed,#9d4edd);color:#fff;padding:16px;border-radius:12px;margin-bottom:16px;"><div style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.2);font-size:.68rem;font-weight:bold;padding:3px 10px;border-radius:20px;margin-bottom:10px;"><i class="fa-solid fa-circle-question"></i> 質問</div><div style="font-size:1.05rem;font-weight:700;line-height:1.5;">${esc(title)}</div></div><div style="font-size:.9rem;line-height:1.8;color:#333;">${content}${imgHtml}</div>`;
@@ -514,7 +637,7 @@ window.updatePageCountDisplay=()=>{const ed=document.getElementById('explanation
 window.openImageModal=s=>{document.getElementById('modal-img').src=s;document.getElementById('image-modal').classList.remove('hidden')};
 window.closeImageModal=()=>document.getElementById('image-modal').classList.add('hidden');
 
-// === タグ挿入 ===
+// === タグ挿入（省略なし）===
 window.insertTransferTags=()=>{const ed=document.getElementById('explanation-text');const cur=ed.innerText||'';let maxId=0;(cur.match(/\{\{転送[元先](\d+):/g)||[]).forEach(m=>{const n=parseInt(m.match(/\d+/)[0]);if(n>maxId)maxId=n});const nextId=maxId+1;const sel=window.getSelection();let tag='';if(linkCommandState.type==='source'){tag=`{{転送元${nextId}:ここをタップ}}`;linkCommandState.type='target';document.getElementById('link-btn-text').textContent=`リンク(先${nextId})`}else{const tid=maxId===0?1:maxId;tag=`{{転送先${tid}:ここに着く}}`;linkCommandState.type='source';document.getElementById('link-btn-text').textContent=`リンク(元${tid+1})`}if(sel&&sel.rangeCount>0&&ed.contains(sel.anchorNode))sel.getRangeAt(0).insertNode(document.createTextNode(tag));else ed.innerHTML+=tag;saveDraft();showToast('リンクタグを挿入しました','success')};
 window.insertCollapsible=()=>{const ed=document.getElementById('explanation-text');const tag='{{▲タイトル|ここに内容を入力}}';const sel=window.getSelection();if(sel&&sel.rangeCount>0&&ed.contains(sel.anchorNode))sel.getRangeAt(0).insertNode(document.createTextNode(tag));else ed.innerHTML+=tag;saveDraft()};
 window.insertPageBreak=()=>{const ed=document.getElementById('explanation-text');const cur=ed.innerText||'';let maxN=0;(cur.match(/\{\{page(\d+)\}\}/g)||[]).forEach(m=>{const n=parseInt(m.match(/\d+/)[0]);if(n>maxN)maxN=n});const pages=cur.split(/\{\{page\d+\}\}/);const cc=(pages[pages.length-1]||'').length;if(cc<300){showToast(`⚠️ 現在${cc}文字です。300文字以上必要です。`,'error');return}const tag=`{{page${maxN+1}}}`;const sel=window.getSelection();if(sel&&sel.rangeCount>0&&ed.contains(sel.anchorNode))sel.getRangeAt(0).insertNode(document.createTextNode(tag));else ed.innerHTML+=tag;saveDraft();updatePageCountDisplay();showToast('ページ区切りを追加しました','success')};
@@ -647,7 +770,7 @@ async function loadForEdit(postId){
         document.getElementById('explanation-text').innerHTML=post.explanation||'';
         const catR=document.querySelector(`input[name="category"][value="${post.category}"]`);if(catR)catR.checked=true;
         const styleR=document.querySelector(`input[name="postStyle"][value="${post.style}"]`);if(styleR)styleR.checked=true;
-        if(post.style==='discuss')_applyDiscussMode(true);  // ★ 議論モード復元
+        if(post.style==='discuss')_applyDiscussMode(true);
         const diffR=document.querySelector(`input[name="difficulty"][value="${post.difficultyLevel||'normal'}"]`);if(diffR)diffR.checked=true;
         if(post.postType){switchPostMode(post.postType);if(post.postType==='past_exam')document.getElementById('school-name-input').value=post.schoolName||'';else if(post.postType==='workbook'){document.getElementById('workbook-name-input').value=post.workbookName||'';document.getElementById('question-number-input').value=post.questionNumber||'';document.getElementById('page-number-input').value=post.pageNumber||''}}
         postAllowComment=post.allowComment!==false;document.getElementById('allow-comment-toggle').checked=postAllowComment;
@@ -680,9 +803,8 @@ window.submitPost=async()=>{
     const styleLabel=style==='note'?'解説':'議論（質問）';
     const catLabel=cat==='elementary'?'小学生':cat==='junior'?'中学生':'高校生';
     const diffLabel=diff==='basic'?'基礎':diff==='normal'?'普通':diff==='advanced'?'応用':diff==='hard'?'難問':diff==='none'?'なし':'カスタム';
-    const discussNote=window._discussMode?'\n\n⚠️ 質問モード：10日間回答がない場合は自動削除されます。':'';
     if(currentPostMode==='pdf_upload'&&!selectedPdfs.length){showToast('PDFファイルを追加してください','error');return}
-    if(!confirm(`【投稿前の確認】\nスタイル: ${styleLabel} / ${catLabel} / ${diffLabel}（SS${dev}）\nタグ: ${tags.length?tags.map(t=>'#'+t).join(' '):'なし'}${discussNote}\n\n公開しますか？`))return;
+    if(!confirm(`【投稿前の確認】\nスタイル: ${styleLabel} / ${catLabel} / ${diffLabel}（SS${dev}）\nタグ: ${tags.length?tags.map(t=>'#'+t).join(' '):'なし'}\n\n公開しますか？`))return;
     const us=await checkUserStatus(currentUser.uid);
     if(us.isBanned){showToast('アカウント停止中','error');return}
     if(us.penaltyUntil&&calcRemainingDays(us.penaltyUntil)>0){showToast(`ペナルティー期間中です（残り${calcRemainingDays(us.penaltyUntil)}日）`,'error');return}
@@ -698,13 +820,10 @@ window.submitPost=async()=>{
     const btn=document.getElementById('submit-btn');btn.disabled=true;btn.textContent='AI審査中...';
     try{
         const editPostId=document.getElementById('edit-post-id').value;
-        // ★ 議論モード：10日後自動削除タイムスタンプ
-        const autoDeleteAt=style==='discuss'?Timestamp.fromDate(new Date(Date.now()+10*24*60*60*1000)):null;
-        // AI審査
+        // ★ 自動削除タイムスタンプなし（autoDeleteAt削除済み）
         const plainText=(text+'\n'+explanation.replace(/<[^>]*>/g,'')).substring(0,1000);
         try{const cr=await fetch(GAS_URL,{method:'POST',body:JSON.stringify({action:'checkText',text:plainText})});const cd=await cr.json();if(cd.isSafe===false){showToast('🚨投稿ブロック: '+cd.reason,'error');return}}catch{showToast('AI審査をスキップしました','info')}
         btn.textContent='保存処理中...';
-        // URL処理
         explanation=explanation.replace(/https?:\/\/skyseed-7ea9c\.web\.app[^\s]*/g,url=>{const m=url.match(/\?post=([a-zA-Z0-9]+)/);return m?`{{url_preview:${m[1]}}}`:url});
         const baseData={text,explanation,category:cat,style,postType:currentPostMode,
             schoolName:currentPostMode==='past_exam'?schoolName:null,
@@ -713,7 +832,7 @@ window.submitPost=async()=>{
             pageNumber:currentPostMode==='workbook'?pageNumber:null,
             difficultyLevel:diff,deviationValue:dev,tags,
             iconFolders:postIconFolders,iconSettings:postIconSettings,
-            allowComment:postAllowComment,...(autoDeleteAt&&{autoDeleteAt})};
+            allowComment:postAllowComment};
         if(editPostId){
             const curUrls=getCurrentImageUrls();deleteOrphanedImages(originalImageUrls,curUrls).catch(()=>{});
             await updateDoc(doc(db,'artifacts',APP_ROOM_ID,'public','data','problems',editPostId),
@@ -756,7 +875,7 @@ const loadDraft=()=>{
     if(d.iconFolders)postIconFolders=d.iconFolders;
     if(d.iconSettings){postIconSettings=d.iconSettings;document.getElementById('icon-setting-bubble').checked=d.iconSettings.showBubble;document.getElementById('icon-setting-name').checked=d.iconSettings.showName}
     if(typeof d.allowComment!=='undefined'){postAllowComment=d.allowComment;document.getElementById('allow-comment-toggle').checked=postAllowComment}
-    if(d.style==='discuss'){const r=document.querySelector('input[name="postStyle"][value="discuss"]');if(r)r.checked=true;_applyDiscussMode(true)} // ★ 議論モード復元
+    if(d.style==='discuss'){const r=document.querySelector('input[name="postStyle"][value="discuss"]');if(r)r.checked=true;_applyDiscussMode(true)}
     renderIconBadges();
 };
 const clearDraft=()=>{

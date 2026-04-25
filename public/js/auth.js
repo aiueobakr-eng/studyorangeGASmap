@@ -12,6 +12,7 @@ import {
 import { auth, db }               from "./firebase.js";
 import { APP_ROOM_ID }            from "./config.js";
 import { getState, setState, registerUnsubscribe, unsubscribeAll } from "./store.js";
+import { setupSubFollowListener } from "./subfollow.js"; // New import
 import { showToast }              from "./ui.js";
 import { calculateRemainingDays } from "./utils.js";
 
@@ -157,6 +158,7 @@ export function initAuth(callbacks) {
       _userApplied  = true;
       try {
         await _applyUser(user, callbacks);
+        setupSubFollowListener(user.uid); // Setup sub-follow listener
       } finally {
         _applyingUser = false;
       }

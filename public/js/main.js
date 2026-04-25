@@ -1,4 +1,4 @@
-// js/main.js  — StudyOrange Plus メインエントリ
+// js/main.js  — StudyOrange メインエントリ
 
 import { doc, updateDoc, increment, getDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 import { db } from "./firebase.js";
@@ -13,7 +13,8 @@ import { openAccountPage, closeAccountPage, changeUserNameFromAccount,
          saveAccountBio, toggleNameHistoryPublic, toggleBioPublic } from "./account.js";
 import { openMyArticlePage, closeMyArticlePage } from "./myarticle.js";
 import { initTimelineListener, setStyleFilter, toggleSortMode, toggleSortOrder,
-         renderTimeline, updateStyleFilterUI, updateFilterUI, saveFilterSettings, updateLikeUI } from "./timeline.js";
+         renderTimeline, updateStyleFilterUI, updateFilterUI, saveFilterSettings, updateLikeUI,
+         scrollTimelineTop } from "./timeline.js";
 import { getState, setState, loadPersistedFilters } from "./store.js";
 import { showToast } from "./ui.js";
 
@@ -87,6 +88,7 @@ window.resetSearch = () => {
   setState({ searchQuery: "", searchQNum: "", searchPageNum: "" });
   const input = document.getElementById("search-input");
   if (input) input.value = "";
+  scrollTimelineTop();
   renderTimeline();
 };
 
@@ -94,9 +96,6 @@ loadPersistedFilters();
 updateStyleFilterUI();
 
 // ── 初回ロード時の post パラメータ取得 ──────────────
-// URLに /?post=xxx が含まれている場合（直リンク・リロード）は
-// isPopState=true で呼ぶことで pushState をスキップし
-// 「戻る」ボタンで一覧に戻れなくなるバグを防ぐ
 const _initialPostId = new URLSearchParams(location.search).get("post");
 
 let _timelineInited = false;
@@ -106,7 +105,6 @@ function _ensureTimeline() {
   initTimelineListener();
 }
 
-// ── ★ 修正：onLoggedIn / onReady 両方から openDetail が呼ばれるのを防ぐフラグ
 let _detailOpened = false;
 
 // ── イベント設定 ─────────────────────────────────────
@@ -142,14 +140,12 @@ document.getElementById("timeline")?.addEventListener("click", (e) => {
 
   if (e.target.closest(".author-link")) { e.stopPropagation(); return; }
 
-  // ★ 修正：通常カード (.so-card)
   const card = e.target.closest(".so-card");
   if (card?.dataset.postId) {
     openDetail(card.dataset.postId);
     return;
   }
 
-  // ★ 追加：discuss カード (.so-q-card) — 元コードで未実装だった箇所
   const qCard = e.target.closest(".so-q-card");
   if (qCard?.dataset.postId) {
     openDetail(qCard.dataset.postId);
@@ -178,7 +174,6 @@ initAuth({
     setupDowntimeListener();
     updateFilterUI();
     if (_initialPostId && !_detailOpened) {
-      // ★ 修正：フラグで二重呼び出しを防止
       _detailOpened = true;
       openDetail(_initialPostId, true);
       setTimeout(_ensureTimeline, 2000);
@@ -193,7 +188,6 @@ initAuth({
     setupDowntimeListener();
     updateFilterUI();
     if (_initialPostId && !_detailOpened) {
-      // ★ 修正：フラグで二重呼び出しを防止
       _detailOpened = true;
       openDetail(_initialPostId, true);
       setTimeout(_ensureTimeline, 2000);
@@ -237,7 +231,7 @@ async function handleLike(postId) {
   }
 }
 
-// ── 画像削除ヘルパー（孤児ファイル対策）───────────────
+// ── 画像削除ヘルパー ──────────────────────────────────
 function _extractAllImageUrls(postData) {
   const urls = new Set();
   (postData.images ?? []).forEach(img => {
@@ -290,9 +284,46 @@ const SUBJECTS = {
   high:       ["数学","英語","国語","物理","化学","生物","地理","歴史","現代文","古文"],
 };
 
+// ── 検索フィルター状態（一元管理）──────────────────────
+// ※ index.htmlのインラインscriptにある同名変数と競合しないよう
+//    ここで上書き定義する（main.jsはモジュールなので最後に実行される）
 window._sfActiveGrades  = [];
-window._sfActiveTypes   = [];
+window._sfActiveTypes   = ["normal","workbook","past_exam","pdf_upload"];
 window._sfActiveSubject = "";
+window._discussStatusFilter = "all"; // "all" | "open" | "resolved"
+
+// ★ discuss-status-bar の表示切替
+window._updateDiscussBar = () => {
+  const bar = document.getElementById("discuss-status-bar");
+  if (!bar) return;
+  const { activeStyleFilter } = (typeof getState === "function") ? getState() : {};
+  // style-filter-discuss が active かどうかで判定
+  const discussActive = document.getElementById("style-filter-discuss")
+    ?.classList.contains("active") ||
+    document.getElementById("style-filter-discuss")
+    ?.getAttribute("aria-pressed") === "true" ||
+    activeStyleFilter === "discuss";
+  bar.style.display = discussActive ? "block" : "none";
+};
+
+// ★ 解決済み/未解決フィルター
+window.setDiscussStatusFilter = (mode) => {
+  window._discussStatusFilter = mode;
+  // ボタンUI更新
+  ["all","open","resolved"].forEach(m => {
+    const btn = document.getElementById(`dsf-${m}`);
+    if (!btn) return;
+    if (m === mode) {
+      btn.style.background = "#f97316";
+      btn.style.color = "#fff";
+    } else {
+      btn.style.background = "transparent";
+      btn.style.color = "#888";
+    }
+  });
+  renderTimeline();
+};
+window._sfSelectedRangeItems = [];
 
 window.toggleSearchFilter = () => {
   const panel = document.getElementById("search-filter-panel");
@@ -301,74 +332,91 @@ window.toggleSearchFilter = () => {
   panel.classList.toggle("hidden", !opening);
   const btn = document.getElementById("search-filter-btn");
   if (btn) btn.style.color = opening ? "#f97316" : "#64748b";
-  if (opening) {
-    const savedGrade = localStorage.getItem("so_preferred_grade") ?? "";
-    if (savedGrade) {
-      const chk = document.querySelector(`input[name="sf-grade"][value="${savedGrade}"]`);
-      if (chk) { chk.checked = true; window.updateSfSubjects(); }
-    }
-  }
+  if (opening) _sfSyncCheckboxes();
 };
 
-window.updateSfGradeMode = (isMulti) => {
-  const group = document.getElementById("sf-grade-group");
-  if (!group) return;
-  const opts = [
-    { value: "",            label: "指定なし" },
-    { value: "elementary",  label: "小学生" },
-    { value: "junior",      label: "中学生" },
-    { value: "high",        label: "高校生" },
-  ];
-  group.innerHTML = opts.map(o => {
-    if (isMulti && o.value === "") return "";
-    const type = isMulti ? "checkbox" : "radio";
-    const name = isMulti ? "sf-grade-cb" : "sf-grade";
-    return `<label class="so-chip-label"><input type="${type}" name="${name}" value="${o.value}" onchange="window.updateSfSubjects()"> ${o.label}</label>`;
-  }).join("");
+// パネルを開いた時、現在の状態をUIに反映
+function _sfSyncCheckboxes() {
+  document.querySelectorAll('input[name="sf-grade"]').forEach(el => {
+    el.checked = window._sfActiveGrades.includes(el.value);
+  });
+  document.querySelectorAll('input[name="sf-type"]').forEach(el => {
+    el.checked = window._sfActiveTypes.includes(el.value);
+  });
   window.updateSfSubjects();
-};
+  // 科目ラジオを再設定
+  const subInput = document.querySelector(`input[name="sf-subject"][value="${window._sfActiveSubject}"]`);
+  if (subInput) subInput.checked = true;
+}
+
+window.updateSfGradeMode = () => {}; // 互換のため残す（HTMLから参照されることがある）
 
 window.updateSfSubjects = () => {
-  const isMulti = document.getElementById("sf-grade-multi")?.checked;
-  const sel = [...document.querySelectorAll(`input[name="${isMulti ? "sf-grade-cb" : "sf-grade"}"]:checked`)]
-    .map(x => x.value).filter(v => v !== "");
+  const checkedGrades = [...document.querySelectorAll('input[name="sf-grade"]:checked')]
+    .map(x => x.value).filter(v => v !== "" && v !== undefined);
+
   const subArea = document.getElementById("sf-subject-area");
   const subList = document.getElementById("sf-subjects");
   if (!subArea || !subList) return;
-  const subjects = [...new Set(sel.flatMap(g => SUBJECTS[g] ?? []))];
-  if (!subjects.length) { subArea.classList.add("hidden"); return; }
+
+  const subjects = [...new Set(checkedGrades.flatMap(g => SUBJECTS[g] ?? []))];
+  if (!subjects.length) {
+    subArea.classList.add("hidden");
+    document.getElementById("sf-range-area")?.classList.add("hidden");
+    return;
+  }
   subArea.classList.remove("hidden");
+
+  const currentSub = window._sfActiveSubject;
   subList.innerHTML = [
-    `<label class="so-chip-label" style="font-size:.72rem;"><input type="radio" name="sf-subject" value="" checked> すべて</label>`,
-    ...subjects.map(s => `<label class="so-chip-label" style="font-size:.72rem;"><input type="radio" name="sf-subject" value="${s}" onchange="window.updateSfSubjects()"> ${s}</label>`)
+    `<label class="so-chip-label" style="font-size:.72rem;"><input type="radio" name="sf-subject" value="" ${currentSub === "" ? "checked" : ""}> すべて</label>`,
+    ...subjects.map(s =>
+      `<label class="so-chip-label" style="font-size:.72rem;"><input type="radio" name="sf-subject" value="${s}" ${currentSub === s ? "checked" : ""}> ${s}</label>`
+    )
   ].join("");
-  const subject = document.querySelector('input[name="sf-subject"]:checked')?.value ?? "";
+
+  // ★ 生成した科目ラジオに即時 onchange を登録（適用ボタンを押さなくても範囲エリアが出る）
+  subList.querySelectorAll('input[name="sf-subject"]').forEach(radio => {
+    radio.addEventListener("change", () => {
+      const rangeArea = document.getElementById("sf-range-area");
+      if (rangeArea) rangeArea.classList.toggle("hidden", radio.value !== "数学");
+    });
+  });
+
+  // 現在選択中の科目に合わせて初期表示
   const rangeArea = document.getElementById("sf-range-area");
-  if (rangeArea) rangeArea.classList.toggle("hidden", subject !== "数学");
+  if (rangeArea) rangeArea.classList.toggle("hidden", currentSub !== "数学");
 };
 
 window.applySearchFilter = () => {
-  const isMulti = document.getElementById("sf-grade-multi")?.checked;
-  window._sfActiveGrades = [...document.querySelectorAll(`input[name="${isMulti ? "sf-grade-cb" : "sf-grade"}"]:checked`)]
-    .map(x => x.value).filter(v => v !== "");
-  window._sfActiveTypes  = [...document.querySelectorAll('input[name="sf-type"]:checked')].map(x => x.value);
+  window._sfActiveGrades = [...document.querySelectorAll('input[name="sf-grade"]:checked')]
+    .map(x => x.value).filter(v => v !== "" && v !== undefined);
+  window._sfActiveTypes  = [...document.querySelectorAll('input[name="sf-type"]:checked')]
+    .map(x => x.value);
   window._sfActiveSubject = document.querySelector('input[name="sf-subject"]:checked')?.value ?? "";
+
   document.getElementById("search-filter-panel")?.classList.add("hidden");
   const btn = document.getElementById("search-filter-btn");
-  const hasFilter = window._sfActiveGrades.length > 0 || window._sfActiveTypes.length < 4 || window._sfActiveSubject;
+  const hasFilter = window._sfActiveGrades.length > 0
+    || window._sfActiveTypes.length < 4
+    || window._sfActiveSubject !== "";
   if (btn) btn.style.color = hasFilter ? "#f97316" : "#64748b";
   renderTimeline();
 };
 
 window.resetSearchFilter = () => {
-  window._sfActiveGrades  = [];
-  window._sfActiveTypes   = [];
-  window._sfActiveSubject = "";
+  window._sfActiveGrades        = [];
+  window._sfActiveTypes         = ["normal","workbook","past_exam","pdf_upload"];
+  window._sfActiveSubject       = "";
+  window._sfSelectedRangeItems  = [];
+
   document.querySelectorAll('input[name="sf-type"]').forEach(x => x.checked = true);
-  document.querySelectorAll('input[name="sf-grade"], input[name="sf-grade-cb"]').forEach(x => x.checked = false);
-  document.querySelector('input[name="sf-grade"][value=""]')?.setAttribute("checked", true);
+  document.querySelectorAll('input[name="sf-grade"]').forEach(x => x.checked = false);
   document.getElementById("sf-subject-area")?.classList.add("hidden");
   document.getElementById("sf-range-area")?.classList.add("hidden");
+  const rangeEl = document.getElementById("sf-selected-range");
+  if (rangeEl) rangeEl.textContent = "";
+
   const btn = document.getElementById("search-filter-btn");
   if (btn) btn.style.color = "#64748b";
   renderTimeline();
@@ -384,19 +432,32 @@ const REPORT_REASONS = [
   { value:"other",      label:"その他" },
 ];
 
-let _reportType = null, _reportTargetId = null, _reportReason = null;
+let _reportType = null;
+let _reportTargetId = null;
+let _reportPostId = null;   // ← 追加：コメント通報時の親投稿ID
+let _reportReason = null;
 
-window.openReportModal = (type, targetId) => {
+// ★ 修正：3つ目の引数 postId を追加（detail.jsのコメント通報に対応）
+window.openReportModal = (type, targetId, postId = null) => {
   const { isGuestMode } = getState();
-  if (isGuestMode) { document.getElementById("login-required-modal")?.classList.remove("hidden"); return; }
-  _reportType = type; _reportTargetId = targetId; _reportReason = null;
+  if (isGuestMode) {
+    document.getElementById("login-required-modal")?.classList.remove("hidden");
+    return;
+  }
+  _reportType     = type;
+  _reportTargetId = targetId;
+  _reportPostId   = postId;   // ← 追加
+  _reportReason   = null;
 
   const title = document.getElementById("report-modal-title");
   if (title) title.innerHTML = type === "post"
     ? '<i class="fa-solid fa-flag text-red-500"></i> 投稿を通報'
     : '<i class="fa-solid fa-flag text-red-500"></i> コメントを通報';
 
-  const reasons = type === "post" ? REPORT_REASONS : REPORT_REASONS.filter(r => !r.postOnly);
+  const reasons = type === "post"
+    ? REPORT_REASONS
+    : REPORT_REASONS.filter(r => !r.postOnly);
+
   const list = document.getElementById("report-reasons-list");
   if (list) {
     list.innerHTML = reasons.map(r =>
@@ -409,8 +470,7 @@ window.openReportModal = (type, targetId) => {
     ).join("");
   }
 
-  const otherInput = document.getElementById("report-other-input");
-  if (otherInput) otherInput.classList.add("hidden");
+  document.getElementById("report-other-input")?.classList.add("hidden");
   const submitBtn = document.getElementById("report-submit-btn");
   if (submitBtn) submitBtn.disabled = true;
   document.getElementById("report-modal")?.classList.remove("hidden");
@@ -426,7 +486,7 @@ window._selectReport = (val) => {
 
 window.closeReportModal = () => {
   document.getElementById("report-modal")?.classList.add("hidden");
-  _reportType = _reportTargetId = _reportReason = null;
+  _reportType = _reportTargetId = _reportPostId = _reportReason = null;
 };
 
 window.submitReport = async () => {
@@ -435,11 +495,16 @@ window.submitReport = async () => {
   const otherText = document.getElementById("report-other-text")?.value?.trim() || "";
   try {
     const { addDoc, collection, serverTimestamp } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
-    const { db } = await import("./firebase.js");
+    const { db }         = await import("./firebase.js");
     const { APP_ROOM_ID } = await import("./config.js");
     await addDoc(collection(db, "artifacts", APP_ROOM_ID, "public", "data", "reports"), {
-      type: _reportType, targetId: _reportTargetId, reason: _reportReason,
-      detail: otherText, reporterId: currentUser?.uid ?? "unknown", timestamp: serverTimestamp(),
+      type:       _reportType,
+      targetId:   _reportTargetId,
+      postId:     _reportPostId ?? null,    // ← 追加（コメント通報時に投稿IDも記録）
+      reason:     _reportReason,
+      detail:     otherText,
+      reporterId: currentUser?.uid ?? "unknown",
+      timestamp:  serverTimestamp(),
     });
     showToast("通報を受け付けました", "success");
   } catch(e) {
@@ -448,7 +513,7 @@ window.submitReport = async () => {
   window.closeReportModal();
 };
 
-// ⋮ メニュー開閉
+// ── メニュー開閉 ──────────────────────────────────────
 window.toggleDetailMenu = () => {
   document.getElementById("detail-menu-dropdown")?.classList.toggle("hidden");
 };
@@ -458,13 +523,15 @@ document.addEventListener("click", e => {
   }
 });
 
-// 共有
+// ── 共有 ──────────────────────────────────────────────
 window.sharePost = async (postId, title) => {
   const url = window.location.origin + "/share/" + postId;
   if (navigator.share) {
-    try { await navigator.share({ title: title || "StudyOrange Plus", url }); } catch(_) {}
+    try { await navigator.share({ title: title || "StudyOrange", url }); } catch(_) {}
   } else {
-    try { await navigator.clipboard.writeText(url); showToast("URLをコピーしました", "success"); }
-    catch(_) { showToast(url, "info"); }
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast("URLをコピーしました", "success");
+    } catch(_) { showToast(url, "info"); }
   }
 };

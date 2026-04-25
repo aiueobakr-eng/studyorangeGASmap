@@ -1,5 +1,5 @@
 // ================================================================
-// StudyOrange Plus — MyList v3  (js/mylist.js)
+// StudyOrange — MyList v3  (js/mylist.js)
 // ================================================================
 
 import { getApp } from
@@ -21,11 +21,16 @@ async function getUser() {
   } catch { return null; }
 }
 
-const listsCol  = uid => collection(db, "artifacts", ROOM, "public", "data", "mylists", uid, "lists");
-const listDoc   = (uid, lid) => doc(db, "artifacts", ROOM, "public", "data", "mylists", uid, "lists", lid);
-const itemsCol  = (uid, lid) => collection(db, "artifacts", ROOM, "public", "data", "mylists", uid, "lists", lid, "items");
-const itemDoc   = (uid, lid, pid) => doc(db, "artifacts", ROOM, "public", "data", "mylists", uid, "lists", lid, "items", pid);
-const postDoc   = pid => doc(db, "artifacts", ROOM, "public", "data", "problems", pid);
+const listsCol = uid =>
+  collection(db, "artifacts", ROOM, "public", "data", "mylists", uid, "lists");
+const listDoc = (uid, lid) =>
+  doc(db, "artifacts", ROOM, "public", "data", "mylists", uid, "lists", lid);
+const itemsCol = (uid, lid) =>
+  collection(db, "artifacts", ROOM, "public", "data", "mylists", uid, "lists", lid, "items");
+const itemDoc = (uid, lid, pid) =>
+  doc(db, "artifacts", ROOM, "public", "data", "mylists", uid, "lists", lid, "items", pid);
+const postDoc = pid =>
+  doc(db, "artifacts", ROOM, "public", "data", "problems", pid);
 
 const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const uid4 = () => Math.random().toString(36).slice(2, 10);
@@ -50,6 +55,40 @@ function _toast(msg) {
 
 const VIS_LABEL = { public:"🌐 公開", limited:"🔗 限定公開", private:"🔒 非公開" };
 const VIS_COLOR = { public:"#22c55e", limited:"#f59e0b", private:"#94a3b8" };
+
+// ================================================================
+// ★ リスト読み込み（修正済み：複合インデックス不要）
+// ================================================================
+async function _loadLists(uid) {
+  try {
+    const user = await getUser();
+    const isOwner = user?.uid === uid;
+
+    let snap;
+    if (isOwner) {
+      // 自分のリスト：orderBy のみ（インデックス不要）
+      snap = await getDocs(query(listsCol(uid), orderBy("createdAt", "asc")));
+    } else {
+      // 他人のリスト：where のみで取得しクライアントでソート
+      // where + orderBy の複合インデックスが不要になる
+      snap = await getDocs(
+        query(listsCol(uid), where("visibility", "in", ["public", "limited"]))
+      );
+    }
+
+    const lists = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+    if (!isOwner) {
+      // クライアント側でcreatedAt昇順にソート
+      lists.sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
+    }
+
+    return lists;
+  } catch(e) {
+    console.error("[mylist] _loadLists error:", e);
+    return [];
+  }
+}
 
 // ================================================================
 // ★ リスト選択モーダル
@@ -251,24 +290,21 @@ window.openCreateListModal = async function(fromManage = false) {
         <div style="margin-bottom:16px;">
           <div style="font-size:.72rem;font-weight:700;color:#888;margin-bottom:8px;">公開設定</div>
           <div style="display:flex;flex-direction:column;gap:6px;">
-            <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid #e5e7eb;
-                          border-radius:10px;cursor:pointer;" id="ml-vis-public">
+            <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid #e5e7eb;border-radius:10px;cursor:pointer;">
               <input type="radio" name="ml-vis" value="public" checked style="accent-color:#f97316;">
               <span>
                 <span style="font-size:.82rem;font-weight:700;color:#111;">🌐 公開</span>
                 <span style="font-size:.7rem;color:#aaa;display:block;">マイページから誰でも見られます</span>
               </span>
             </label>
-            <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid #e5e7eb;
-                          border-radius:10px;cursor:pointer;" id="ml-vis-limited">
+            <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid #e5e7eb;border-radius:10px;cursor:pointer;">
               <input type="radio" name="ml-vis" value="limited" style="accent-color:#f97316;">
               <span>
                 <span style="font-size:.82rem;font-weight:700;color:#111;">🔗 限定公開</span>
                 <span style="font-size:.7rem;color:#aaa;display:block;">URLを知っている人だけ見られます</span>
               </span>
             </label>
-            <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid #e5e7eb;
-                          border-radius:10px;cursor:pointer;" id="ml-vis-private">
+            <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid #e5e7eb;border-radius:10px;cursor:pointer;">
               <input type="radio" name="ml-vis" value="private" style="accent-color:#f97316;">
               <span>
                 <span style="font-size:.82rem;font-weight:700;color:#111;">🔒 非公開</span>
@@ -323,16 +359,6 @@ window._submitCreateList = async function() {
 };
 
 // ================================================================
-// ★ リスト読み込み
-// ================================================================
-async function _loadLists(uid) {
-  try {
-    const snap = await getDocs(query(listsCol(uid), orderBy("createdAt", "asc")));
-    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
-  } catch { return []; }
-}
-
-// ================================================================
 // ★ mypage.html 用: リスト管理UI描画
 // ================================================================
 window.renderMyListManager = async function(uid, containerId = "mylist-manager-area") {
@@ -346,7 +372,6 @@ window.renderMyListManager = async function(uid, containerId = "mylist-manager-a
     <i class="fa-solid fa-spinner fa-spin"></i></div>`;
 
   const lists = await _loadLists(uid);
-  const visibleLists = isOwner ? lists : lists.filter(l => l.visibility === "public");
 
   if (!lists.length && !isOwner) {
     container.innerHTML = `<div style="text-align:center;padding:48px 0;color:#ccc;font-size:.82rem;">
@@ -359,9 +384,7 @@ window.renderMyListManager = async function(uid, containerId = "mylist-manager-a
   container.innerHTML = `
     ${isOwner ? `
     <div style="display:flex;align-items:center;justify-content:space-between;padding:0 0 12px;">
-      <span style="font-size:.78rem;font-weight:700;color:#888;">
-        ${lists.length} / ${MAX_LISTS} 個
-      </span>
+      <span style="font-size:.78rem;font-weight:700;color:#888;">${lists.length} / ${MAX_LISTS} 個</span>
       <button onclick="window.openCreateListModal(true)"
         ${!canCreate ? "disabled" : ""}
         style="display:flex;align-items:center;gap:5px;padding:7px 14px;
@@ -373,7 +396,7 @@ window.renderMyListManager = async function(uid, containerId = "mylist-manager-a
       </button>
     </div>` : ""}
     <div id="mylist-cards" style="display:flex;flex-direction:column;gap:10px;">
-      ${(isOwner ? lists : visibleLists).map(l => _listCard(l, uid, isOwner)).join("")}
+      ${lists.map(l => _listCard(l, uid, isOwner)).join("")}
     </div>`;
 };
 
@@ -383,7 +406,6 @@ function _listCard(l, uid, isOwner) {
       <div onclick="location.href='mylist-view.html?uid=${uid}&lid=${l.id}'"
         style="display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;"
         onmouseover="this.style.background='#fafafa'" onmouseout="this.style.background='transparent'">
-        <!-- ★ 「本の動画」→「件の記事」に修正 -->
         <div style="width:72px;height:52px;border-radius:8px;background:#f3f4f6;flex-shrink:0;
                     display:flex;flex-direction:column;align-items:center;justify-content:center;
                     color:#f97316;font-weight:800;">
@@ -423,7 +445,7 @@ function _listCard(l, uid, isOwner) {
     </div>`;
 }
 
-// ── リスト編集モーダル ───────────────────────────────────────────
+// ── リスト編集モーダル ─────────────────────────────────────────
 window.openEditListModal = function(lid, currentName, currentVis) {
   let modal = document.getElementById("mylist-edit-modal");
   if (!modal) {
@@ -446,12 +468,9 @@ window.openEditListModal = function(lid, currentName, currentVis) {
           <div style="font-size:.72rem;font-weight:700;color:#888;margin-bottom:8px;">公開設定</div>
           <div style="display:flex;flex-direction:column;gap:6px;">
             ${["public","limited","private"].map(v => `
-            <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid #e5e7eb;
-                          border-radius:10px;cursor:pointer;">
+            <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid #e5e7eb;border-radius:10px;cursor:pointer;">
               <input type="radio" name="ml-edit-vis" value="${v}" style="accent-color:#f97316;">
-              <span>
-                <span style="font-size:.82rem;font-weight:700;color:#111;">${VIS_LABEL[v]}</span>
-              </span>
+              <span style="font-size:.82rem;font-weight:700;color:#111;">${VIS_LABEL[v]}</span>
             </label>`).join("")}
           </div>
         </div>
@@ -512,13 +531,10 @@ window.deleteMyList = async function(lid, name) {
 window.shareMyList = async function(lid, name, visibility) {
   const user = await getUser();
   if (!user) return;
-  if (visibility === "private") {
-    _toast("非公開リストは共有できません");
-    return;
-  }
+  if (visibility === "private") { _toast("非公開リストは共有できません"); return; }
   const url = `${location.origin}/mylist-view.html?uid=${user.uid}&lid=${lid}`;
   if (navigator.share) {
-    try { await navigator.share({ title: name + " - StudyOrange Plus", url }); } catch {}
+    try { await navigator.share({ title: name + " - StudyOrange", url }); } catch {}
   } else {
     try { await navigator.clipboard.writeText(url); _toast("URLをコピーしました"); }
     catch { _toast(url); }
@@ -532,7 +548,6 @@ window.checkPublicLists = async function(uid, btnContainerId = "public-mylist-bt
   const area = document.getElementById(btnContainerId);
   if (!area) return;
   try {
-    // ★ fsLimit のみ使用（orderBy なし）
     const snap = await getDocs(
       query(listsCol(uid), where("visibility", "==", "public"), fsLimit(1))
     );
@@ -558,7 +573,6 @@ window.checkPublicLists = async function(uid, btnContainerId = "public-mylist-bt
 window.loadListDetail = async function(uid, lid) {
   try {
     if (lid === "all") {
-      // ★ where のみ（orderBy なし）→ クライアントでソート
       const lsnap = await getDocs(
         query(listsCol(uid), where("visibility", "in", ["public", "limited"]))
       );
@@ -583,7 +597,7 @@ window.loadListDetail = async function(uid, lid) {
   } catch(e) { console.error("[mylist]", e); return null; }
 };
 
-// ── detail-view 開閉検知 ────────────────────────────────────────
+// ── detail-view 開閉検知 ─────────────────────────────────────────
 document.addEventListener("DOMContentLoaded", () => {
   const menuBtn = document.getElementById("mylist-menu-btn");
   if (menuBtn) {

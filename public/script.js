@@ -64,6 +64,7 @@ let moderationType = null;
 let currentProfileUid = null;
 let currentProfileTab = 'my-posts';
 let profilePostsSortBy = 'timestamp';
+let isFollowing = false; // Add state for follow status
 let pendingPostId = null;
 let currentPage = 0;
 let reportTargetType = null;
@@ -1783,6 +1784,7 @@ window.openUserProfilePage = async (uid) => {
     document.getElementById('uprofile-name').textContent = localName;
     document.getElementById('uprofile-avatar').textContent = (localName[0] || '?').toUpperCase();
     document.getElementById('uprofile-bio').textContent = '読み込み中...';
+    document.getElementById('uprofile-follow-btn-container').innerHTML = ''; // Clear previous button
     renderUProfilePosts();
 
     try {
@@ -1793,12 +1795,100 @@ window.openUserProfilePage = async (uid) => {
         document.getElementById('uprofile-name').textContent = name;
         document.getElementById('uprofile-avatar').textContent = (name[0] || '?').toUpperCase();
         document.getElementById('uprofile-bio').textContent = data.bio || '自己紹介はまだありません。';
+
+        // --- Sub-follow logic start ---
+        const { currentUser } = getState();
+        const isOwnProfile = currentUser?.uid === uid;
+        const followBtnContainer = document.getElementById('uprofile-follow-btn-container');
+        if (followBtnContainer) {
+            if (isOwnProfile) {
+                followBtnContainer.innerHTML = ''; // Don't show follow button on own profile
+            } else if (currentUser) {
+                isFollowing = await checkFollowStatus(currentUser.uid, uid);
+                followBtnContainer.innerHTML = `
+                    <button id="uprofile-follow-btn"
+                        class="px-4 py-2 rounded-full text-sm font-bold transition-colors
+                        ${isFollowing ? 'bg-gray-300 text-gray-700 hover:bg-gray-400' : 'bg-blue-600 text-white hover:bg-blue-700'}"
+                        onclick="${isFollowing ? `unfollowUser('${uid}')` : `followUser('${uid}')`}">
+                        ${isFollowing ? 'フォロー中' : 'フォロー'}
+                    </button>
+                `;
+            } else {
+                followBtnContainer.innerHTML = `
+                    <button class="px-4 py-2 rounded-full bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 transition-colors"
+                        onclick="showLoginRequired('フォローするにはログインが必要です')">
+                        フォロー
+                    </button>
+                `;
+            }
+        }
+        // --- Sub-follow logic end ---
     } catch(e) {}
 };
 
 window.openUserProfileByUserId = async (uid) => {
     if (uid) await openUserProfilePage(uid);
 };
+
+// --- New Sub-follow functions ---
+async function checkFollowStatus(followerId, followingId) {
+    if (!followerId || !followingId || followerId === followingId) return false;
+    try {
+        const docSnap = await getDoc(doc(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'sub_follows', `${followerId}_${followingId}`));
+        return docSnap.exists();
+    } catch (e) {
+        console.error("Error checking follow status:", e);
+        return false;
+    }
+}
+
+window.followUser = async (followingId) => {
+    const { currentUser } = getState();
+    if (!currentUser || currentUser.uid === followingId) return;
+    try {
+        const docId = `${currentUser.uid}_${followingId}`;
+        await setDoc(doc(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'sub_follows', docId), {
+            followerId: currentUser.uid,
+            followingId: followingId,
+            timestamp: serverTimestamp(),
+        });
+        isFollowing = true;
+        updateFollowButton();
+        showToast("フォローしました", "success");
+    } catch (e) {
+        showToast("フォローに失敗しました: " + e.message, "error");
+    }
+};
+
+window.unfollowUser = async (followingId) => {
+    const { currentUser } = getState();
+    if (!currentUser || currentUser.uid === followingId) return;
+    if (!confirm("フォローを解除しますか？")) return;
+    try {
+        const docId = `${currentUser.uid}_${followingId}`;
+        await deleteDoc(doc(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'sub_follows', docId));
+        isFollowing = false;
+        updateFollowButton();
+        showToast("フォローを解除しました", "success");
+    } catch (e) {
+        showToast("フォロー解除に失敗しました: " + e.message, "error");
+    }
+};
+
+function updateFollowButton() {
+    const followBtn = document.getElementById('uprofile-follow-btn');
+    if (!followBtn) return;
+    if (isFollowing) {
+        followBtn.textContent = 'フォロー中';
+        followBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+        followBtn.classList.add('bg-gray-300', 'text-gray-700', 'hover:bg-gray-400');
+    } else {
+        followBtn.textContent = 'フォロー';
+        followBtn.classList.remove('bg-gray-300', 'text-gray-700', 'hover:bg-gray-400');
+        followBtn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+    }
+}
+// --- End New Sub-follow functions ---
 
 window.closeUserProfilePage = () => {
     const page = document.getElementById('user-profile-page');
