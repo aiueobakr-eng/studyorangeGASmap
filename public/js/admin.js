@@ -118,7 +118,7 @@ export function setupDowntimeListener() {
         _updateDowntimeAlert();
         _renderDowntimeStatus();
       },
-      (_err) => { /* 権限エラーなどは無視 */ }
+      (_err) => {}
     );
   } catch (_) {}
 }
@@ -293,8 +293,88 @@ export async function executeModerationAction() {
   }
 }
 
-window.openAdminMailModal   = openAdminMailModal;
-window.closeAdminMailModal  = closeAdminMailModal;
-window.openModerationModal  = openModerationModal;
-window.closeModerationModal = closeModerationModal;
+window.openAdminMailModal      = openAdminMailModal;
+window.closeAdminMailModal     = closeAdminMailModal;
+window.openModerationModal     = openModerationModal;
+window.closeModerationModal    = closeModerationModal;
 window.executeModerationAction = executeModerationAction;
+
+// ============================================================
+// ★ 公認ユーザー設定 / 解除
+// ============================================================
+
+/** 共通: official_messages + 通知履歴に書き込むヘルパー */
+async function _sendVerifiedNotice(targetUid, displayName, isGrant) {
+  const notifTitle = isGrant
+    ? "🎉 公認ユーザーになりました！"
+    : "公認ユーザーが解除されました";
+  const notifBody = isGrant
+    ? "公認ユーザーに認定されました。PDF投稿などの特別機能が利用できます。"
+    : "公認ユーザーの認定が解除されました。PDF投稿などの特別機能は利用できなくなります。";
+  const msgTitle = isGrant
+    ? "🎉 公認ユーザーへの認定のお知らせ"
+    : "公認ユーザー認定の解除について";
+  const msgBody = isGrant
+    ? `${displayName} さん、公認ユーザーに認定されました！\n\n✅ PDF投稿機能が利用可能になりました。\n✅ 公認バッジがプロフィールに表示されます。\n\n引き続き StudyOrange をお楽しみください。`
+    : `${displayName} さん、誠に残念ながら公認ユーザーの認定が解除されました。\n\n❌ PDF投稿機能は利用できなくなります。\n❌ 公認バッジの表示も終了します。\n\n詳細については運営までお問い合わせください。`;
+
+  // ベル通知（即時表示）
+  await addDoc(
+    collection(db, "artifacts", APP_ROOM_ID, "public", "data", "notification_history", targetUid, "items"),
+    { type: isGrant ? "verified" : "unverified", title: notifTitle, body: notifBody, isRead: false, timestamp: serverTimestamp() }
+  );
+
+  // 運営メッセージ（強制同意モーダル）
+  await addDoc(
+    collection(db, "artifacts", APP_ROOM_ID, "public", "data", "official_messages", targetUid, "items"),
+    { title: msgTitle, body: msgBody, requireAgree: true, fromAdmin: true, timestamp: serverTimestamp() }
+  );
+  await setDoc(
+    doc(db, "artifacts", APP_ROOM_ID, "public", "data", "official_unread", targetUid),
+    { hasUnread: true, updatedAt: serverTimestamp() }, { merge: true }
+  );
+}
+
+/** 公認ユーザーに設定する */
+window.setVerifiedUser = async function(targetUid) {
+  const { isAdmin } = getState();
+  if (!isAdmin) { showToast("管理者権限が必要です", "error"); return; }
+  if (!targetUid) { showToast("UIDを入力してください", "error"); return; }
+
+  const snap = await getDoc(doc(db, "artifacts", APP_ROOM_ID, "public", "data", "users", targetUid)).catch(() => null);
+  if (!snap?.exists()) { showToast("ユーザーが見つかりません", "error"); return; }
+  const displayName = snap.data().displayName ?? "ユーザー";
+
+  if (!confirm(`「${displayName}」を公認ユーザーに設定しますか？`)) return;
+
+  try {
+    await setDoc(
+      doc(db, "artifacts", APP_ROOM_ID, "public", "data", "users", targetUid),
+      { isVerified: true, verifiedAt: serverTimestamp() }, { merge: true }
+    );
+    await _sendVerifiedNotice(targetUid, displayName, true);
+    showToast(`✅ ${displayName} を公認ユーザーに設定しました`, "success");
+  } catch (e) { showToast("設定失敗: " + e.message, "error"); }
+};
+
+/** 公認ユーザーを解除する */
+window.unsetVerifiedUser = async function(targetUid) {
+  const { isAdmin } = getState();
+  if (!isAdmin) { showToast("管理者権限が必要です", "error"); return; }
+  if (!targetUid) { showToast("UIDを入力してください", "error"); return; }
+
+  const snap = await getDoc(doc(db, "artifacts", APP_ROOM_ID, "public", "data", "users", targetUid)).catch(() => null);
+  if (!snap?.exists()) { showToast("ユーザーが見つかりません", "error"); return; }
+  const displayName = snap.data().displayName ?? "ユーザー";
+
+  if (!confirm(`「${displayName}」の公認ユーザーを解除しますか？\nPDF投稿機能が使えなくなります。`)) return;
+
+  try {
+    await setDoc(
+      doc(db, "artifacts", APP_ROOM_ID, "public", "data", "users", targetUid),
+      { isVerified: false, unverifiedAt: serverTimestamp() }, { merge: true }
+    );
+    await _sendVerifiedNotice(targetUid, displayName, false);
+    showToast(`${displayName} の公認ユーザーを解除しました`, "success");
+  } catch (e) { showToast("解除失敗: " + e.message, "error"); }
+};

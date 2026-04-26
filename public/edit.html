@@ -752,6 +752,19 @@ onAuthStateChanged(auth,async user=>{
         try{const t=await user.getIdTokenResult();isAdmin=!!t.claims.admin}catch{isAdmin=false}
         const snap=await getDoc(doc(db,'artifacts',APP_ROOM_ID,'public','data','users',user.uid));
         if(snap.exists())isVerifiedUser=snap.data().isVerified===true;
+        // ★ isVerified をリアルタイム監視（解除時に即反映）
+        const { onSnapshot: _onSnap } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
+        _onSnap(doc(db,'artifacts',APP_ROOM_ID,'public','data','users',user.uid), (userSnap) => {
+          const wasVerified = isVerifiedUser;
+          isVerifiedUser = userSnap.exists() ? (userSnap.data().isVerified === true) : false;
+          // PDF タブの表示を即更新
+          document.getElementById('tab-pdf_upload')?.classList.toggle('hidden', !(isVerifiedUser || isAdmin));
+          // PDFモード中に資格がなくなった場合は通常モードに戻す
+          if (wasVerified && !isVerifiedUser && currentPostMode === 'pdf_upload') {
+            switchPostMode('normal');
+            showToast('PDF投稿の権限が変更されました', 'info');
+          }
+        });
         if(user.displayName)initEditor();
         else{document.getElementById('post-form-screen').classList.add('hidden');document.getElementById('auth-screen').classList.remove('hidden');document.getElementById('auth-screen').classList.add('flex')}
     }else{

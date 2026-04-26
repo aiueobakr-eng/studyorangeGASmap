@@ -19,6 +19,8 @@ let _broadcastUnsub  = null;
 let _latestNotifs    = [];
 let _currentTab      = "personal";
 let _pendingAgree    = null;
+let _agreeQueue      = [];   // ★ 複数件の強制表示キュー
+let _agreeProcessing = false;
 
 // ============================================================
 // 同意キー管理
@@ -128,6 +130,16 @@ window.closeOfficialFullscreen = async function() {
     } catch (_) {}
   }
   _pendingAgree = null;
+
+  // ★ キューに次のメッセージがあれば表示する
+  if (_agreeQueue.length > 0) {
+    const next = _agreeQueue.shift();
+    setTimeout(() => {
+      _showOfficialFullscreen(next.title, next.body, next.time, next.requireAgree, next.docType, next.docId);
+    }, 300);
+  } else {
+    _agreeProcessing = false;
+  }
 };
 
 // ============================================================
@@ -145,10 +157,20 @@ async function _handleRequireAgree(uid, docType, docId, title, body, time) {
       return;
     }
   } catch (_) {}
-  localStorage.setItem("so_official_pending_" + uid, JSON.stringify({
-    docType: docType, docId: docId, title: title, body: body, time: time
-  }));
-  _showOfficialFullscreen(title, body, time, true, docType, docId);
+
+  const item = { docType, docId, title, body, time, requireAgree: true };
+
+  if (!_agreeProcessing) {
+    // キューが空で処理中でない → 即表示
+    _agreeProcessing = true;
+    _agreeQueue = [];
+    localStorage.setItem("so_official_pending_" + uid, JSON.stringify(item));
+    _showOfficialFullscreen(title, body, time, true, docType, docId);
+  } else {
+    // すでに表示中 → キューに追加（重複チェック）
+    const already = _agreeQueue.some(q => q.docType === docType && q.docId === docId);
+    if (!already) _agreeQueue.push(item);
+  }
 }
 
 // ============================================================
@@ -193,24 +215,24 @@ export function setupNotificationListener() {
   _notifUnsub = function() { unsubDot(); unsubList(); };
 
   // ── ② 個人宛 運営メッセージリスナー ──
-  // 修正: snap.emptyでなく、本当に未読のものがあるかチェック
   _officialUnsub = onSnapshot(
     query(collection(db, "artifacts", APP_ROOM_ID, "public", "data",
       "official_messages", uid, "items"), orderBy("timestamp","desc"), limit(10)),
     async function(snap) {
-      // 未読バッジ：requireAgreeで未同意、もしくはlast_seenより新しいメッセージのみ
       if (_hasUnreadOfficialMessages(uid, snap.docs)) {
         document.getElementById("notif-unread-dot")?.classList.remove("hidden");
         document.getElementById("notif-bell-dot")?.classList.remove("hidden");
       }
-      // requireAgree処理
-      for (var i = 0; i < snap.docs.length; i++) {
-        var d = snap.docs[i];
+      // ★ 古い順（昇順）に処理してキューに積む
+      const sorted = [...snap.docs].sort((a, b) =>
+        (a.data().timestamp?.seconds || 0) - (b.data().timestamp?.seconds || 0)
+      );
+      for (var i = 0; i < sorted.length; i++) {
+        var d = sorted[i];
         var n = d.data();
         if (!n.requireAgree) continue;
         var time = n.timestamp ? formatDate(n.timestamp) : "";
         await _handleRequireAgree(uid, "msg", d.id, n.title, n.body, time);
-        if (_pendingAgree) return;
       }
     }
   );
@@ -220,18 +242,20 @@ export function setupNotificationListener() {
     query(collection(db, "artifacts", APP_ROOM_ID, "public", "data",
       "official_broadcast"), orderBy("timestamp","desc"), limit(5)),
     async function(snap) {
-      // 未読バッジ：requireAgreeで未同意、もしくはlast_seenより新しいもののみ
       if (_hasUnreadBroadcast(uid, snap.docs)) {
         document.getElementById("notif-unread-dot")?.classList.remove("hidden");
         document.getElementById("notif-bell-dot")?.classList.remove("hidden");
       }
-      for (var i = 0; i < snap.docs.length; i++) {
-        var d = snap.docs[i];
+      // ★ 古い順に処理
+      const sorted = [...snap.docs].sort((a, b) =>
+        (a.data().timestamp?.seconds || 0) - (b.data().timestamp?.seconds || 0)
+      );
+      for (var i = 0; i < sorted.length; i++) {
+        var d = sorted[i];
         var n = d.data();
         if (!n.requireAgree) continue;
         var time = n.timestamp ? formatDate(n.timestamp) : "";
         await _handleRequireAgree(uid, "bc", d.id, n.title, n.body, time);
-        if (_pendingAgree) return;
       }
     }
   );

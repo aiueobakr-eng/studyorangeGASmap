@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f97316">
-<title>マイページ - StudyOrange Plus</title>
+<title>マイページ - StudyOrange</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <style>
 :root { --c1:#f97316; }
@@ -127,7 +127,6 @@ body { font-family:-apple-system,'Hiragino Sans',sans-serif; background:var(--bg
 .post-card-meta { font-size:.7rem; color:#bbb; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 
 #mylist-manager-wrap { display:none; padding:12px 16px 80px; }
-#mylist-manager-area { }
 
 .link-edit-row { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
 .link-icon-sel { padding:6px 8px; border-radius:8px; border:1.5px solid #e5e7eb; font-size:.82rem; background:#fff; flex-shrink:0; }
@@ -209,15 +208,9 @@ body { font-family:-apple-system,'Hiragino Sans',sans-serif; background:var(--bg
 </div>
 
 <div id="posts-bar">
-  <button class="sort-btn active" id="sort-new" onclick="doSort('new')">
-    <i class="fa-solid fa-clock"></i> 最新
-  </button>
-  <button class="sort-btn" id="sort-pop" onclick="doSort('pop')">
-    <i class="fa-solid fa-fire"></i> 人気
-  </button>
-  <button class="sort-btn" id="sort-ml" onclick="doSort('ml')" style="display:none;">
-    <i class="fa-regular fa-bookmark" style="color:#f97316;"></i> マイリスト管理
-  </button>
+  <button class="sort-btn active" id="sort-new" onclick="doSort('new')"><i class="fa-solid fa-clock"></i> 最新</button>
+  <button class="sort-btn" id="sort-pop" onclick="doSort('pop')"><i class="fa-solid fa-fire"></i> 人気</button>
+  <button class="sort-btn" id="sort-ml" onclick="doSort('ml')" style="display:none;"><i class="fa-regular fa-bookmark" style="color:#f97316;"></i> マイリスト管理</button>
 </div>
 
 <div id="posts-grid">
@@ -237,7 +230,7 @@ body { font-family:-apple-system,'Hiragino Sans',sans-serif; background:var(--bg
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 import {
-  getFirestore, doc, getDoc, getDocs, setDoc,
+  getFirestore, doc, getDoc, getDocs, setDoc, addDoc,
   collection, query, where, limit, serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -253,7 +246,6 @@ const ROOM = "study-orange-default";
 const fbApp = getApps().length ? getApp() : initializeApp(FB);
 const auth = getAuth(fbApp), db = getFirestore(fbApp);
 
-// アップロード・削除を担う GAS（同一エンドポイント）
 const GAS1 = "https://script.google.com/macros/s/AKfycbz8Er9c_0Nenu2fxTA8B2ZVziJ_IbE25qG7gc20gyQFGlV8GPve6zLP_F9xg-Ff6Y8W_g/exec";
 
 const ICONS = {
@@ -264,15 +256,40 @@ const ICONS = {
   link:      { fa:"fa-solid fa-link",        l:"リンク"     },
 };
 
-let tUid=null, cUid=null, isOwner=false, editMode=false, following=false, notifyOn=false;
+let tUid=null, cUid=null, isOwner=false, isAdmin=false;
+let editMode=false, following=false, notifyOn=false;
 let posts=[], sortMode="new", eLinks=[], hasHdr=false, barColor="#f97316";
 const urlUid = new URLSearchParams(location.search).get("uid");
+
+// ── 公認通知送信ヘルパー ─────────────────────────────────
+async function _sendVerifiedNotice(targetUid, displayName, isGrant) {
+  const msgTitle = isGrant ? "🎉 公認ユーザーへの認定のお知らせ" : "公認ユーザー認定の解除について";
+  const msgBody  = isGrant
+    ? `${displayName} さん、公認ユーザーに認定されました！\n\nPDF投稿などの特別機能が利用可能になりました。\n\n引き続き StudyOrange をお楽しみください。`
+    : `${displayName} さん、誠に残念ながら公認ユーザーの認定が解除されました。\n\nPDF投稿などの特別機能は利用できなくなります。\n\n詳細については運営までお問い合わせください。`;
+
+  // 運営メッセージのみ送信（ベル通知には載せない）
+  await addDoc(
+    collection(db,"artifacts",ROOM,"public","data","official_messages",targetUid,"items"),
+    { title:msgTitle, body:msgBody, requireAgree:true, fromAdmin:true, timestamp:serverTimestamp() }
+  );
+  await setDoc(
+    doc(db,"artifacts",ROOM,"public","data","official_unread",targetUid),
+    { hasUnread:true, updatedAt:serverTimestamp() }, { merge:true }
+  );
+}
 
 onAuthStateChanged(auth, async u => {
   cUid = u?.uid ?? null;
   tUid = urlUid || cUid;
   if (!tUid) { location.href = "/"; return; }
   isOwner = !!cUid && cUid === tUid;
+
+  // ★ 管理者チェック
+  if (u) {
+    try { const t = await u.getIdTokenResult(); isAdmin = !!t.claims.admin; } catch { isAdmin = false; }
+  }
+
   await loadProfile();
   await loadPosts();
 
@@ -303,11 +320,7 @@ function applyColor(c) {
   document.body.style.background = `rgba(${r},${g},${b},0.07)`;
 }
 
-window.onCC = c => {
-  applyColor(c);
-  document.getElementById("main-hex").textContent = c;
-  document.getElementById("main-cp").value = c;
-};
+window.onCC = c => { applyColor(c); document.getElementById("main-hex").textContent = c; document.getElementById("main-cp").value = c; };
 window.saveColors = async () => {
   if (!isOwner) return;
   await setDoc(doc(db,"artifacts",ROOM,"public","data","users",cUid), { barColor, mainColor: barColor }, { merge: true });
@@ -433,17 +446,13 @@ window.toggleEditMode = () => {
 };
 window._iconClick = () => { if (isOwner && editMode) document.getElementById("icon-upload").click(); };
 
-// ── 画像アップロード（GAS 経由）──
 async function upload(file, prefix) {
   return new Promise((res, rej) => {
     const r = new FileReader();
     r.onload = async e => {
       try {
         const b64  = e.target.result.split(",")[1];
-        const resp = await fetch(GAS1, {
-          method: "POST",
-          body: JSON.stringify({ action:"uploadImage", filename:`${prefix}_${Date.now()}.jpg`, imageBase64: b64 }),
-        });
+        const resp = await fetch(GAS1, { method:"POST", body:JSON.stringify({ action:"uploadImage", filename:`${prefix}_${Date.now()}.jpg`, imageBase64:b64 }) });
         const d = await resp.json();
         if (d.error) rej(new Error(d.message)); else res(d.url);
       } catch(err) { rej(err); }
@@ -452,86 +461,53 @@ async function upload(file, prefix) {
   });
 }
 
-// ★★★ 旧ファイルをGASで削除（fire and forget）★★★
 function _deleteOldFile(oldUrl) {
   if (!oldUrl) return;
-  fetch(GAS1, {
-    method: "POST",
-    body: JSON.stringify({ action: "deleteImage", url: oldUrl }),
-  }).catch(() => {}); // ネットワークエラーは無視
+  fetch(GAS1, { method:"POST", body:JSON.stringify({ action:"deleteImage", url:oldUrl }) }).catch(()=>{});
 }
 
-// ── ★★★ ヘッダー画像アップロード（旧画像を削除してから差し替え）★★★ ──
 window.doHeaderUpload = async e => {
   const f = e.target.files[0]; if (!f) return;
   toast("アップロード中…");
   try {
-    // ① Firestoreから現在の（旧）ヘッダーURLを取得
-    const snap   = await getDoc(doc(db, "artifacts", ROOM, "public", "data", "users", cUid));
+    const snap = await getDoc(doc(db,"artifacts",ROOM,"public","data","users",cUid));
     const oldUrl = snap.exists() ? (snap.data().headerImageUrl ?? null) : null;
-
-    // ② 新しいファイルをアップロード
     const newUrl = await upload(f, "hdr_" + cUid);
-
-    // ③ Firestoreを新しいURLで更新
-    await setDoc(
-      doc(db, "artifacts", ROOM, "public", "data", "users", cUid),
-      { headerImageUrl: newUrl },
-      { merge: true }
-    );
-
-    // ④ UIを更新
+    await setDoc(doc(db,"artifacts",ROOM,"public","data","users",cUid), { headerImageUrl:newUrl }, { merge:true });
     hasHdr = true;
     document.getElementById("header-banner-img").src = newUrl;
     document.getElementById("header-section").classList.add("has-image");
-
-    // ⑤ 旧ファイルをGASで削除（fire and forget）
     _deleteOldFile(oldUrl);
-
     toast("ヘッダーを更新しました");
   } catch(err) { toast("失敗: " + err.message); }
   e.target.value = "";
 };
 
-// ── ★★★ アイコン画像アップロード（旧画像を削除してから差し替え）★★★ ──
 window.doIconUpload = async e => {
   const f = e.target.files[0]; if (!f) return;
   toast("アップロード中…");
   try {
-    // ① 旧アイコンURLを取得
-    const snap   = await getDoc(doc(db, "artifacts", ROOM, "public", "data", "users", cUid));
+    const snap = await getDoc(doc(db,"artifacts",ROOM,"public","data","users",cUid));
     const oldUrl = snap.exists() ? (snap.data().iconImageUrl ?? null) : null;
-
-    // ② 新しいファイルをアップロード
     const newUrl = await upload(f, "ico_" + cUid);
-
-    // ③ Firestoreを更新
-    await setDoc(
-      doc(db, "artifacts", ROOM, "public", "data", "users", cUid),
-      { iconImageUrl: newUrl },
-      { merge: true }
-    );
-
-    // ④ UIを更新
+    await setDoc(doc(db,"artifacts",ROOM,"public","data","users",cUid), { iconImageUrl:newUrl }, { merge:true });
     const i = document.getElementById("profile-icon-img");
     i.src = newUrl; i.style.display = "block";
     document.getElementById("profile-icon-placeholder").style.display = "none";
-
-    // ⑤ 旧ファイルをGASで削除（fire and forget）
     _deleteOldFile(oldUrl);
-
     toast("アイコンを更新しました");
   } catch(err) { toast("失敗: " + err.message); }
   e.target.value = "";
 };
 
-// ── サブフォロー ──
+// ── サブフォロー ──────────────────────────────────────────
 async function checkFollow() {
   const s = await getDoc(doc(db,"artifacts",ROOM,"public","data","sub_follows",cUid,"following",tUid));
-  following  = s.exists() && s.data().active !== false;
-  notifyOn   = s.exists() ? (s.data().notifyOnPost || false) : false;
+  following = s.exists() && s.data().active !== false;
+  notifyOn  = s.exists() ? (s.data().notifyOnPost || false) : false;
   updFollowUI();
 }
+
 function updFollowUI() {
   const btn = document.getElementById("subfol-main-btn");
   if (following) {
@@ -545,32 +521,70 @@ function updFollowUI() {
     document.getElementById("subfol-dropdown").classList.remove("open");
   }
 }
+
+// ★ サブフォロー：運営なら公認ユーザー設定 + 通知も送る
 window.toggleSubfolDropdown = async () => {
   if (!cUid) { toast("ログインが必要です"); return; }
   if (!following) {
-    await setDoc(doc(db,"artifacts",ROOM,"public","data","sub_follows",cUid,"following",tUid),
-      { active:true, followedAt:serverTimestamp(), notifyOnPost:false });
-    following=true; notifyOn=false; updFollowUI(); toast("サブフォローしました");
+    await setDoc(
+      doc(db,"artifacts",ROOM,"public","data","sub_follows",cUid,"following",tUid),
+      { active:true, followedAt:serverTimestamp(), notifyOnPost:false }
+    );
+    following = true; notifyOn = false; updFollowUI(); toast("サブフォローしました");
+
+    // ★ 運営によるサブフォロー → 公認ユーザー設定 + 通知
+    if (isAdmin && tUid !== cUid) {
+      try {
+        await setDoc(
+          doc(db,"artifacts",ROOM,"public","data","users",tUid),
+          { isVerified:true, verifiedAt:serverTimestamp() }, { merge:true }
+        );
+        const usnap = await getDoc(doc(db,"artifacts",ROOM,"public","data","users",tUid));
+        const dname = usnap.exists() ? (usnap.data().displayName ?? "ユーザー") : "ユーザー";
+        await _sendVerifiedNotice(tUid, dname, true);
+        toast("✅ 公認ユーザーに設定し通知を送りました");
+      } catch(e) { toast("通知送信失敗: " + e.message); }
+    }
   } else {
     document.getElementById("subfol-dropdown").classList.toggle("open");
   }
 };
+
 window.setNotif = async on => {
   notifyOn = on;
   await setDoc(doc(db,"artifacts",ROOM,"public","data","sub_follows",cUid,"following",tUid),
-    { notifyOnPost: on }, { merge: true });
+    { notifyOnPost:on }, { merge:true });
   toast(on ? "🔔 通知オンにしました" : "🔕 通知オフにしました");
   document.getElementById("subfol-dropdown").classList.remove("open");
   updFollowUI();
 };
+
+// ★ サブフォロー解除：運営なら公認解除 + 通知も送る
 window.unFollow = async () => {
   if (!confirm("サブフォローを解除しますか？")) return;
-  await setDoc(doc(db,"artifacts",ROOM,"public","data","sub_follows",cUid,"following",tUid),
-    { active: false }, { merge: true });
+  await setDoc(
+    doc(db,"artifacts",ROOM,"public","data","sub_follows",cUid,"following",tUid),
+    { active:false }, { merge:true }
+  );
   following = false;
   document.getElementById("subfol-dropdown").classList.remove("open");
   updFollowUI(); toast("解除しました");
+
+  // ★ 運営による解除 → 公認ユーザー解除 + 通知
+  if (isAdmin && tUid !== cUid) {
+    try {
+      await setDoc(
+        doc(db,"artifacts",ROOM,"public","data","users",tUid),
+        { isVerified:false, unverifiedAt:serverTimestamp() }, { merge:true }
+      );
+      const usnap = await getDoc(doc(db,"artifacts",ROOM,"public","data","users",tUid));
+      const dname = usnap.exists() ? (usnap.data().displayName ?? "ユーザー") : "ユーザー";
+      await _sendVerifiedNotice(tUid, dname, false);
+      toast("公認ユーザーを解除し通知を送りました");
+    } catch(e) { toast("通知送信失敗: " + e.message); }
+  }
 };
+
 document.addEventListener("click", e => {
   if (!e.target.closest("#subfol-bar")) document.getElementById("subfol-dropdown")?.classList.remove("open");
 });
@@ -579,7 +593,7 @@ window.shareChannel = async () => {
   const url = location.origin + "/mypage.html?uid=" + tUid;
   const nm  = document.getElementById("profile-name").textContent || "このユーザー";
   if (navigator.share) {
-    try { await navigator.share({ title: nm + " - StudyOrange Plus", url }); } catch {}
+    try { await navigator.share({ title: nm + " - StudyOrange", url }); } catch {}
   } else {
     try { await navigator.clipboard.writeText(url); toast("URLをコピーしました"); } catch { toast(url); }
   }
