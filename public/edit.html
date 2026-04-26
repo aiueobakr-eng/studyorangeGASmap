@@ -69,17 +69,16 @@ body{font-family:'Noto Sans JP',sans-serif;background:#fff;color:#3E2723;overscr
 /* ============================================================
    ★ 質問（discuss）モード専用UI
    ============================================================ */
-/* バナー */
-#discuss-mode-banner{
-  background:linear-gradient(135deg,#7c3aed,#9d4edd);
-  color:#fff;padding:10px 16px;
-  display:flex;align-items:center;gap:8px;
-  font-size:.78rem;font-weight:700;flex-shrink:0;
-  white-space:nowrap;overflow:hidden;   /* ★横はみ出し防止 */
-  width:100%;max-width:100%;
+/* バナーは非表示 */
+#discuss-mode-banner{ display:none !important; }
+
+body.discuss-active #editor-panel-container{
+  overflow-x:hidden;
+  max-width:100%;
 }
-#discuss-mode-banner span{
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+body.discuss-active #post-form{
+  overflow-x:hidden;
+  max-width:100%;
 }
 
 /* 質問モード時の全体ラッパー */
@@ -106,6 +105,12 @@ body.discuss-active #explanation-text{
   min-height:180px;
   font-size:.92rem;
   line-height:1.7;
+  width:calc(100% - 32px);
+  max-width:calc(100% - 32px);
+  box-sizing:border-box;
+  overflow-x:hidden;
+  word-break:break-word;
+  overflow-wrap:break-word;
 }
 
 /* 質問モード ヒントカード（JS挿入） */
@@ -171,7 +176,7 @@ body.discuss-active #explanation-text{
                     <input type="hidden" id="edit-post-id" value="">
                     <div class="px-5 pt-6 flex-none">
                         <input type="text" id="problem-text" placeholder="タイトルを入力"
-                            class="w-full text-2xl font-bold bg-transparent border-0 focus:ring-0 px-0 py-2 mb-2 placeholder-gray-300 outline-none"
+                            class="w-full text-2xl font-bold bg-transparent border-0 focus:ring-0 px-0 py-2 mb-2 placeholder-gray-300 outline-none text-gray-900"
                             oninput="saveDraft();" style="min-height:0;height:auto;" onkeyup="this.style.height='auto';this.style.height=this.scrollHeight+'px';">
                     </div>
                     <div id="explanation-text" contenteditable="true"
@@ -316,11 +321,11 @@ body.discuss-active #explanation-text{
                 <div class="grid grid-cols-2 gap-3 text-xs">
                     <label class="cursor-pointer">
                         <input type="radio" name="postStyle" value="note" class="sr-only peer" checked onchange="handleStyleChange(this.value)">
-                        <div class="text-center py-2.5 rounded-lg bg-white text-gray-400 peer-checked:bg-teal-50 peer-checked:text-teal-700 peer-checked:font-bold border border-gray-200 peer-checked:border-teal-300 shadow-sm transition-all">解説 <i class="fa-solid fa-pen-fancy"></i></div>
+                        <div class="text-center py-2.5 rounded-lg bg-white text-gray-400 peer-checked:bg-teal-50 peer-checked:text-teal-700 peer-checked:font-bold border border-gray-200 peer-checked:border-teal-300 shadow-sm">解説 <i class="fa-solid fa-pen-fancy"></i></div>
                     </label>
                     <label class="cursor-pointer">
                         <input type="radio" name="postStyle" value="discuss" class="sr-only peer" onchange="handleStyleChange(this.value)">
-                        <div class="text-center py-2.5 rounded-lg bg-white text-gray-400 peer-checked:bg-purple-50 peer-checked:text-purple-700 peer-checked:font-bold border border-gray-200 peer-checked:border-purple-300 shadow-sm transition-all">議論（質問） <i class="fa-solid fa-circle-question"></i></div>
+                        <div class="text-center py-2.5 rounded-lg bg-white text-gray-400 peer-checked:bg-purple-50 peer-checked:text-purple-700 peer-checked:font-bold border border-gray-200 peer-checked:border-purple-300 shadow-sm">議論（質問） <i class="fa-solid fa-circle-question"></i></div>
                     </label>
                 </div>
             </div>
@@ -346,22 +351,22 @@ body.discuss-active #explanation-text{
                     <label class="cursor-pointer shrink-0"><input type="radio" name="difficulty" value="custom"  class="sr-only peer" onchange="handleDifficultyChange(this.value)"><span class="block px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-gray-200 text-gray-400 peer-checked:bg-gray-800 peer-checked:border-gray-800 peer-checked:text-white">カスタム</span></label>
                 </div>
             </div>
-            <div id="custom-deviation-area" class="hidden bg-orange-50 p-4 rounded-xl border border-orange-200 animate-fade-in">
+            <div id="custom-deviation-area" class="hidden bg-orange-50 p-4 rounded-xl border border-orange-200">
                 <div class="flex items-center justify-between mb-2"><span class="text-xs font-bold text-orange-800">偏差値を設定</span><span class="text-lg font-bold text-orange-600" id="slider-value-display">50</span></div>
                 <input type="range" id="deviation-slider" min="30" max="80" value="50" step="1" oninput="updateDeviationFromSlider(this.value)" class="w-full accent-orange-500 h-2 bg-orange-200 rounded-lg appearance-none cursor-pointer">
             </div>
-            <div id="mode-fields-past_exam" class="hidden animate-fade-in">
+            <div id="mode-fields-past_exam" class="hidden">
                 <span class="text-xs font-bold text-gray-500 mb-2 block">学校名・年度</span>
                 <input type="text" id="school-name-input" placeholder="例：東大 2024年 前期" class="w-full text-sm font-bold bg-white border border-orange-200 rounded-lg px-4 py-3 outline-none" oninput="saveDraft()">
             </div>
-            <div id="mode-fields-workbook" class="hidden animate-fade-in space-y-3">
+            <div id="mode-fields-workbook" class="hidden space-y-3">
                 <div><span class="text-xs font-bold text-gray-500 mb-1 block">問題集の名称</span><input type="text" id="workbook-name-input" placeholder="例：青チャート" class="w-full text-sm font-bold bg-white border border-orange-200 rounded-lg px-4 py-3 outline-none" oninput="saveDraft()"></div>
                 <div class="flex gap-3">
                     <div class="flex-1"><span class="text-[10px] font-bold text-gray-400 mb-1 block">ページ数</span><input type="number" id="page-number-input" placeholder="p.123" class="w-full text-sm font-bold bg-white border border-orange-200 rounded-lg px-3 py-2 outline-none" oninput="saveDraft()"></div>
                     <div class="flex-1"><span class="text-[10px] font-bold text-gray-400 mb-1 block">問題番号</span><input type="text" id="question-number-input" placeholder="No.45" class="w-full text-sm font-bold bg-white border border-orange-200 rounded-lg px-3 py-2 outline-none" oninput="saveDraft()"></div>
                 </div>
             </div>
-            <div id="mode-fields-pdf_upload" class="hidden animate-fade-in">
+            <div id="mode-fields-pdf_upload" class="hidden">
                 <div class="p-4 bg-red-50 rounded-xl border border-red-200 text-sm text-red-700 font-bold"><i class="fa-solid fa-file-pdf mr-2"></i>PDF投稿モード<br><span class="font-normal text-xs mt-1 block">ツールバーのPDFボタンからPDFを添付してください。</span></div>
             </div>
             <div>
@@ -483,7 +488,7 @@ window.handleStyleChange=(style)=>{
 function _applyDiscussMode(isDiscuss){
     window._discussMode=isDiscuss;
     // ツールバー：画像のみ残す
-    ['pdf','icon','fontsize','color','highlight','link','collapsible','con','an','ch','po','st','q','page'].forEach(id=>{
+    ['pdf','icon','color','highlight','link','collapsible','con','an','ch','po','st','q','page'].forEach(id=>{
         const el=document.querySelector(`[data-tool-id="${id}"]`);
         if(el)el.style.display=isDiscuss?'none':'';
     });
@@ -491,11 +496,27 @@ function _applyDiscussMode(isDiscuss){
 
     // プレースホルダー
     const titleEl=document.getElementById('problem-text');
-    if(titleEl)titleEl.placeholder=isDiscuss?'質問のタイトルを入力（例：二次方程式の解き方がわかりません）':'タイトルを入力';
+    if(titleEl)titleEl.placeholder=isDiscuss?'質問のタイトルを入力':'タイトルを入力';
     const editor=document.getElementById('explanation-text');
     if(editor)editor.setAttribute('placeholder',isDiscuss
-        ?'質問の詳細を書いてください。\n\n例）\n・どこでつまずいているか\n・自分で試したこと\n・参考書名やページ数'
+        ?'質問の詳細を書いてください。\n\n・どこでつまずいているか\n・自分で試したこと\n・参考書名やページ数'
         :'ここに解説や内容を入力...');
+
+    // ★ 質問モード時は横スワイプ（プレビュー切替）を無効化
+    const wrapper=document.getElementById('editor-slide-wrapper');
+    const wrapParent=document.querySelector('.flex-1.overflow-hidden.relative.order-1');
+    if(wrapper){
+      // discussモード時はプレビューパネルへのスライドを止める
+      if(isDiscuss){
+        wrapper.style.touchAction='pan-y';
+        wrapper.style.overflowX='hidden';
+        if(wrapParent)wrapParent.style.overflowX='hidden';
+      }else{
+        wrapper.style.touchAction='';
+        wrapper.style.overflowX='';
+        if(wrapParent)wrapParent.style.overflowX='';
+      }
+    }
 
     // ★ バナー：「10日で削除」の文言を削除し、シンプルにする
     const existingBanner=document.getElementById('discuss-mode-banner');
@@ -541,7 +562,7 @@ function _applyDiscussMode(isDiscuss){
 
     // 画像ラベル
     const lbl=document.getElementById('image-panel-title');
-    if(lbl)lbl.textContent=isDiscuss?'添付画像（1枚まで）':'添付画像 (最大10枚)';
+    if(lbl)lbl.textContent=isDiscuss?'添付画像（3枚まで）':'添付画像 (最大10枚)';
 }
 
 // === ユーティリティ ===
@@ -665,7 +686,7 @@ window.handleImageSelect=async e=>{
     const files=Array.from(e.target.files);if(!files.length)return;
     showToast('画像をアップロード中...','info');
     for(const file of files){
-        if(window._discussMode&&selectedImages.length>=1){showToast('質問モードでは画像は1枚のみ添付できます','error');break}
+        if(window._discussMode&&selectedImages.length>=3){showToast('質問モードでは画像は3枚までです','error');break}
         if(!window._discussMode&&selectedImages.length>=10){showToast('画像は最大10枚までです','error');break}
         try{const compressed=await compressImage(file);if(currentUser){const path=`posts/${currentUser.uid}/${Date.now()}_${Math.random().toString(36).slice(2)}.jpg`;const url=await uploadImg(compressed,path);selectedImages.push({src:url,size:3,id:Date.now()+Math.random()})}else selectedImages.push({src:compressed,size:3,id:Date.now()+Math.random()})}
         catch(err){showToast('アップロードに失敗しました: '+err.message,'error')}
