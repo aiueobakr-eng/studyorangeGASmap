@@ -1,74 +1,127 @@
 // ============================================================
-// utils.js — 汎用ユーティリティ
+// utils.js — 共通ユーティリティ
 // ============================================================
 
-export function escHtml(str) {
-  if (!str) return "";
-  return String(str)
+const SITE      = "https://skyseed-7ea9c.web.app";
+const SITE_NAME = "StudyOrange（スタディオレンジ）";
+
+// ── HTML エスケープ ──────────────────────────────────────────
+export function escHtml(s) {
+  return String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
+// ── 日付フォーマット ──────────────────────────────────────────
 export function formatDate(ts) {
   if (!ts) return "";
-  const d = ts.toDate ? ts.toDate() : new Date(ts);
-  const now = new Date();
-  const diff = now - d;
-  if (diff < 60_000)  return "たった今";
-  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}分前`;
-  if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)}時間前`;
-  if (diff < 7 * 86_400_000) return `${Math.floor(diff / 86_400_000)}日前`;
-  return `${d.getMonth() + 1}/${d.getDate()}`;
+  try {
+    const d = ts.toDate ? ts.toDate() : new Date(ts.seconds ? ts.seconds * 1000 : ts);
+    if (isNaN(d.getTime())) return "";
+    const now  = Date.now();
+    const diff = now - d.getTime();
+    if (diff < 60_000)            return "たった今";
+    if (diff < 3_600_000)         return `${Math.floor(diff / 60_000)}分前`;
+    if (diff < 86_400_000)        return `${Math.floor(diff / 3_600_000)}時間前`;
+    if (diff < 86_400_000 * 7)    return `${Math.floor(diff / 86_400_000)}日前`;
+    return d.toLocaleDateString("ja-JP", { year: "numeric", month: "short", day: "numeric" });
+  } catch { return ""; }
 }
 
+// ── ハッシュタグバッジ ────────────────────────────────────────
 export function renderHashtagBadges(tags) {
   if (!tags?.length) return "";
   return tags.map(t =>
-    `<span class="hashtag bg-orange-50 text-orange-500 px-2 py-0.5 rounded-full text-xs" data-hashtag="${escHtml(t)}">#${escHtml(t)}</span>`
+    `<span style="display:inline-block;background:#fff7ed;color:#f97316;
+      border:1px solid #fed7aa;border-radius:20px;padding:3px 10px;
+      font-size:.72rem;font-weight:700;margin:2px;cursor:pointer;"
+      onclick="window._onHashtagClick&&window._onHashtagClick('${escHtml(t)}')">#${escHtml(t)}</span>`
   ).join("");
 }
 
-export function splitIntoPages(html, maxLen = 3000) {
-  if (html.length <= maxLen) return [html];
-  const pages = [];
-  let i = 0;
-  while (i < html.length) { pages.push(html.slice(i, i + maxLen)); i += maxLen; }
-  return pages;
+// ── ページ分割（{{page}} コマンド）─────────────────────────────
+export function splitIntoPages(html) {
+  if (!html) return [""];
+  // {{page}} {{page1}} {{page2}} ... いずれでもページ区切りとして扱う
+  const parts = html.split(/\{\{page\d*\}\}/i);
+  return parts.length > 1 ? parts : [html];
 }
 
+// ── SEO メタタグ更新 ──────────────────────────────────────────
 export function updatePageSEO(post) {
-  if (post) {
-    document.title = `${post.text} — StudyOrange Plus`;
-  } else {
-    document.title = "StudyOrange Plus - 探究と議論の学習ラボ";
+  if (!post) {
+    // 投稿を閉じた時 → デフォルトに戻す
+    document.title = SITE_NAME;
+    _setMeta("description",    "小中高生のための学習コミュニティ。解説・問題・質問を共有しよう。");
+    _setMeta("og:title",       SITE_NAME);
+    _setMeta("og:description", "小中高生のための学習コミュニティ。解説・問題・質問を共有しよう。");
+    _setMeta("og:url",         SITE + "/");
+    _setMeta("og:type",        "website");
+    _setCanonical(SITE + "/");
+    return;
   }
+
+  // postId が undefined/null の場合は何もしない（sitemap の undefined 問題と同じ原因を防ぐ）
+  if (!post.id) return;
+
+  const titleRaw = (post.text || "").trim().substring(0, 60);
+  const bodyRaw  = ((post.explanation || post.body || "")
+    .replace(/<[^>]*>/g, "")           // HTMLタグ除去
+    .replace(/\{\{[^}]*\}\}/g, "")    // コマンド除去
+    .replace(/\s+/g, " ")
+    .trim()
+    .substring(0, 120));
+  const desc = bodyRaw || titleRaw;
+  const url  = `${SITE}/?post=${post.id}`;
+
+  const gradeLabel = { elementary:"小学生", junior:"中学生", high:"高校生" }[post.category] ?? "";
+  const fullTitle  = gradeLabel
+    ? `【${gradeLabel}】${titleRaw} - ${SITE_NAME}`
+    : `${titleRaw} - ${SITE_NAME}`;
+
+  document.title = fullTitle;
+  _setMeta("description",    desc);
+  _setMeta("og:title",       fullTitle);
+  _setMeta("og:description", desc);
+  _setMeta("og:url",         url);
+  _setMeta("og:type",        "article");
+
+  // 投稿者・公開日
+  if (post.authorName) _setMeta("article:author", post.authorName);
+  if (post.timestamp?.toDate) {
+    try { _setMeta("article:published_time", post.timestamp.toDate().toISOString()); } catch {}
+  }
+
+  _setCanonical(url);
 }
 
-export function calculateRemainingDays(penaltyUntil) {
-  const target = penaltyUntil?.toDate ? penaltyUntil.toDate() : new Date(penaltyUntil);
-  const diff = target - new Date();
-  return Math.max(1, Math.ceil(diff / 86_400_000));
+// ── メタタグ設定ヘルパー ──────────────────────────────────────
+function _setMeta(nameOrProp, content) {
+  if (!content) return;
+  const isProp = nameOrProp.includes(":");
+  let el = document.querySelector(
+    isProp
+      ? `meta[property="${nameOrProp}"]`
+      : `meta[name="${nameOrProp}"]`
+  );
+  if (!el) {
+    el = document.createElement("meta");
+    el.setAttribute(isProp ? "property" : "name", nameOrProp);
+    document.head.appendChild(el);
+  }
+  el.setAttribute("content", content);
 }
 
-export async function compressImage(file, maxWidth = 1200) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        const scale = Math.min(1, maxWidth / img.width);
-        canvas.width  = img.width  * scale;
-        canvas.height = img.height * scale;
-        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.8).split(",")[1]);
-      };
-      img.onerror = reject;
-      img.src = e.target.result;
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
+// ── canonical タグ設定 ────────────────────────────────────────
+function _setCanonical(href) {
+  let el = document.querySelector('link[rel="canonical"]');
+  if (!el) {
+    el = document.createElement("link");
+    el.rel = "canonical";
+    document.head.appendChild(el);
+  }
+  el.href = href;
 }
