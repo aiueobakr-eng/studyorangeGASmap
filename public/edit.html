@@ -30,6 +30,7 @@ body{font-family:'Noto Sans JP',sans-serif;background:#fff;color:#3E2723;overscr
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}.animate-fade-in{animation:fadeIn .3s ease-out}
 @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}.animate-slide-up{animation:slideUp .3s ease-out}
 @keyframes slideInRight{from{transform:translateX(100%)}to{transform:translateX(0)}}.animate-slide-in-right{animation:slideInRight .3s ease-out}
+@keyframes so-spin{to{transform:rotate(360deg)}}
 .img-size-1{max-width:20%}.img-size-2{max-width:40%}.img-size-3{max-width:60%}.img-size-4{max-width:80%}.img-size-5{max-width:100%}
 #explanation-text img{min-height:100px;display:block}
 [contenteditable]:empty:before{content:attr(placeholder);color:#9CA3AF;pointer-events:none;display:block}
@@ -45,7 +46,7 @@ body{font-family:'Noto Sans JP',sans-serif;background:#fff;color:#3E2723;overscr
 .con-box-title{font-size:.78rem;font-weight:bold;color:#555;margin-bottom:10px;display:flex;align-items:center;gap:6px;border-bottom:1px solid #eee;padding-bottom:7px}
 .con-item{display:flex;align-items:center;gap:7px;padding:5px 4px;cursor:pointer;font-size:.85rem;color:#333;border-bottom:1px dotted #ddd;transition:color .2s;text-decoration:none}
 .con-item:last-child{border-bottom:none}.con-item:hover{color:#FF6F00}
-.con-item-num{color:#aaa;font-size:.72rem;min-width:18px}
+.con-item-num{color:#aaa;font-size:.72rem;width:22px;min-width:22px;max-width:22px;text-align:right;flex-shrink:0;display:inline-block;}
 .an-section-header{background:linear-gradient(135deg,#1a237e,#7b1fa2);color:#fff;padding:10px 20px;border-radius:4px;margin:20px 0 8px;font-weight:bold;font-size:.95rem;display:flex;align-items:center;gap:10px}
 .an-section-num{background:rgba(255,255,255,.25);font-size:.65rem;font-weight:bold;padding:2px 7px;border-radius:4px;flex-shrink:0}
 .ch-box-wrap{border:2px solid #F5C518;border-radius:10px;padding:18px 14px 13px;margin:18px 0;background:#FFFDE7;position:relative}
@@ -234,6 +235,7 @@ body.discuss-active #explanation-text{
                 <button type="button" onclick="execCmd('fontSize','2')" class="p-2 hover:bg-gray-100 rounded text-xs"><i class="fa-solid fa-font" style="transform:scale(.7);"></i></button>
                 <button type="button" onclick="execCmd('fontSize','3')" class="p-2 hover:bg-gray-100 rounded text-sm"><i class="fa-solid fa-font"></i></button>
                 <button type="button" onclick="execCmd('fontSize','5')" class="p-2 hover:bg-gray-100 rounded text-lg"><i class="fa-solid fa-font"></i></button>
+                <button type="button" id="bold-btn" onclick="toggleBold()" class="p-2 hover:bg-gray-100 rounded" style="font-family:-apple-system,'Hiragino Sans',sans-serif;font-weight:800;font-size:.95rem;color:#374151;line-height:1;letter-spacing:-.5px;">B</button>
             </div>
             <div data-tool-id="color" class="flex items-center gap-2 border-r border-gray-200 pr-2 shrink-0">
                 <button type="button" onclick="execCmd('foreColor','#3E2723')" class="w-5 h-5 rounded-full border border-gray-300 bg-[#3E2723]"></button>
@@ -241,9 +243,9 @@ body.discuss-active #explanation-text{
                 <button type="button" onclick="execCmd('foreColor','#3B82F6')" class="w-5 h-5 rounded-full border border-gray-300 bg-[#3B82F6]"></button>
             </div>
             <div data-tool-id="highlight" class="flex items-center gap-2 border-r border-gray-200 pr-2 shrink-0">
-                <button type="button" onclick="insertHighlight('pink')" class="w-6 h-6 rounded bg-pink-100 border border-pink-200 text-pink-600 flex items-center justify-center"><i class="fa-solid fa-highlighter text-[10px]"></i></button>
-                <button type="button" onclick="insertHighlight('blue')" class="w-6 h-6 rounded bg-blue-100 border border-blue-200 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-highlighter text-[10px]"></i></button>
-                <button type="button" onclick="insertHighlight('green')" class="w-6 h-6 rounded bg-green-100 border border-green-200 text-green-600 flex items-center justify-center"><i class="fa-solid fa-highlighter text-[10px]"></i></button>
+                <button type="button" id="hl-btn-pink"  onclick="insertHighlight('pink')"  class="w-6 h-6 rounded bg-pink-100 border border-pink-200 text-pink-600 flex items-center justify-center"><i class="fa-solid fa-highlighter text-[10px]"></i></button>
+                <button type="button" id="hl-btn-blue"  onclick="insertHighlight('blue')"  class="w-6 h-6 rounded bg-blue-100 border border-blue-200 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-highlighter text-[10px]"></i></button>
+                <button type="button" id="hl-btn-green" onclick="insertHighlight('green')" class="w-6 h-6 rounded bg-green-100 border border-green-200 text-green-600 flex items-center justify-center"><i class="fa-solid fa-highlighter text-[10px]"></i></button>
             </div>
             <div data-tool-id="link" class="shrink-0"><button type="button" onclick="insertTransferTags()" class="px-3 py-1.5 hover:bg-gray-100 rounded-lg text-xs font-bold text-gray-600 flex items-center gap-1"><i class="fa-solid fa-link"></i> <span id="link-btn-text">リンク</span></button></div>
             <div data-tool-id="collapsible" class="shrink-0"><button type="button" onclick="insertCollapsible()" class="px-3 py-1.5 hover:bg-gray-100 rounded-lg text-xs font-bold text-gray-600 flex items-center gap-1"><i class="fa-solid fa-chevron-down"></i> 開閉</button></div>
@@ -588,7 +590,7 @@ if(window.visualViewport){
 // === ツールバー並び替え ===
 const defOrder=['pdf','image','icon','fontsize','color','highlight','link','collapsible','con','an','ch','po','st','q','page'];
 let toolOrder;try{toolOrder=JSON.parse(localStorage.getItem('so_toolbar_order'));if(!Array.isArray(toolOrder))toolOrder=[...defOrder]}catch{toolOrder=[...defOrder]}
-const toolNames={'pdf':'<i class="fa-solid fa-file-pdf text-red-500"></i> PDF','image':'<i class="fa-solid fa-camera text-orange-500"></i> 画像','icon':'<i class="fa-solid fa-user-astronaut text-orange-500"></i> アイコン','fontsize':'文字サイズ','color':'文字色','highlight':'蛍光ペン','link':'リンク','collapsible':'開閉','con':'目次','an':'AN','ch':'check','po':'point','st':'STEP','q':'問題','page':'ページ'};
+const toolNames={'pdf':'<i class="fa-solid fa-file-pdf text-red-500"></i> PDF','image':'<i class="fa-solid fa-camera text-orange-500"></i> 画像','icon':'<i class="fa-solid fa-user-astronaut text-orange-500"></i> アイコン','fontsize':'<i class="fa-solid fa-font text-gray-500"></i> 文字サイズ・太字','color':'<i class="fa-solid fa-palette text-gray-500"></i> 文字色','highlight':'<i class="fa-solid fa-highlighter" style="color:#ef4444;"></i> 蛍光ペン','link':'<i class="fa-solid fa-link text-gray-500"></i> リンク','collapsible':'<i class="fa-solid fa-chevron-down text-gray-500"></i> 開閉','con':'<i class="fa-regular fa-file-lines text-blue-500"></i> 目次','an':'<i class="fa-solid fa-heading text-purple-600"></i> AN','ch':'<span style="color:#F5C518;font-weight:bold;">✓</span> check','po':'<i class="fa-solid fa-lightbulb text-orange-400"></i> point','st':'<i class="fa-solid fa-list-ol text-gray-500"></i> STEP','q':'<i class="fa-solid fa-q text-indigo-500"></i> 問題','page':'<i class="fa-solid fa-file-circle-plus text-gray-500"></i> ページ'};
 window.renderToolbarOrder=()=>{const c=document.getElementById('toolbar-items-container');if(!c)return;const els={};Array.from(c.children).forEach(el=>{const id=el.getAttribute('data-tool-id');if(id)els[id]=el});toolOrder.forEach(id=>{if(els[id])c.appendChild(els[id])});const pc=document.getElementById('page-count-display');if(pc)c.appendChild(pc)};
 window.openToolbarSortModal=()=>{renderSortList();document.getElementById('toolbar-sort-modal').classList.remove('hidden')};
 window.closeToolbarSortModal=()=>document.getElementById('toolbar-sort-modal').classList.add('hidden');
@@ -601,11 +603,17 @@ function splitPages(c){const m=c.match(/\{\{page\d+\}\}/g);if(!m)return[c];const
 function processText(text,images){
     if(!text)return{content:'',pages:[]};
     let c=text;
+    // ★ CON ラベルを先に収集（AN の見出しに使う）
+    const _conLabels={};
+    for(const _m of c.matchAll(/\{\{CON\|([^}]*)\}\}/g)){
+      _m[1].split(',').forEach((lbl,i)=>{const t=lbl.trim();if(t)_conLabels[i+1]=t;});
+    }
     c=c.replace(/\{\{転送元([a-zA-Z0-9_]+):([^}]+)\}\}/g,(m,id,t)=>`<span onclick="scrollToTarget('target-${id}')" style="color:#2563eb;font-weight:bold;text-decoration:underline;cursor:pointer;">${t.trim()}</span>`);
     c=c.replace(/\{\{転送先([a-zA-Z0-9_]+):([^}]+)\}\}/g,(m,id,t)=>`<span id="target-${id}" style="font-weight:bold;">${t.trim()}</span>`);
     c=c.replace(/\{\{▲([^|]+)\|([^}]+)\}\}/g,(m,t,b)=>`<div class="collapsible-box"><div class="collapsible-header"><span>${t.trim()}</span><i class="fa-solid fa-chevron-down collapsible-icon"></i></div><div class="collapsible-content"><div class="collapsible-content-inner">${b.trim()}</div></div></div>`);
-    c=c.replace(/\{\{CON\|([^}]*)\}\}/g,(m,items)=>{const ls=items.split(',').map(s=>s.trim()).filter(Boolean);return`<div class="con-box"><div class="con-box-title"><i class="fa-regular fa-file-lines"></i>&nbsp;Contents</div>${ls.map((l,i)=>`<div class="con-item"><span class="con-item-num">${i+1}</span><span>${l}</span></div>`).join('')}</div>`});
-    c=c.replace(/\{\{AN(\d+)\}\}/g,(m,n)=>`<div class="an-section-header" id="an-anchor-${n}"><span class="an-section-num">${n}</span><span>セクション${n}</span></div>`);
+    c=c.replace(/\{\{CON\|([^}]*)\}\}/g,(m,items)=>{const ls=items.split(',').map(s=>s.trim()).filter(Boolean);return`<div class="con-box"><div class="con-box-title"><i class="fa-regular fa-file-lines"></i>&nbsp;Contents</div>${ls.map((l,i)=>`<div class="con-item"><span class="con-item-num">${i+1}</span><span>${l}</span></div>`).join('')}</div>`;});
+    // ★ AN: CON ラベルがあればそれを表示、なければ AN 番号のみ
+    c=c.replace(/\{\{AN(\d+)\}\}/g,(m,n)=>{const num=parseInt(n);const label=_conLabels[num]||'';return`<div class="an-section-header" id="an-anchor-${num}"><span class="an-section-num">${num}</span><span>${label||num}</span></div>`;});
     c=c.replace(/\{\{CH\|([\s\S]*?)\}\}/g,(m,b)=>`<div class="ch-box-wrap"><span class="ch-box-label">✓ check</span><div style="font-size:.85rem;line-height:1.65;color:#333;margin-top:2px;">${b.trim()}</div></div>`);
     c=c.replace(/\{\{PO\|([\s\S]*?)\}\}/g,(m,b)=>`<div class="po-box-wrap"><span class="po-box-label"><i class="fa-solid fa-lightbulb"></i> points</span><div style="font-size:.85rem;line-height:1.65;color:#333;margin-top:2px;">${b.trim()}</div></div>`);
     c=c.replace(/\{\{ST\|([^}]*)\}\}/g,(m,items)=>{const ss=items.split(',').map(s=>s.trim()).filter(Boolean);return`<div class="st-wrap">${ss.map((s,i)=>`<div class="st-item-row"><div class="st-circle"><span class="st-circle-label">STEP</span><span class="st-circle-num">${i+1}</span></div><div class="st-content">${s}</div></div>`).join('')}</div>`});
@@ -636,6 +644,44 @@ window.togglePreviewMode=()=>{
             container.innerHTML=`<h1 class="text-xl font-bold text-blue-900 mb-4 pb-2 border-b border-gray-100">${esc(title)}</h1><div class="leading-loose whitespace-pre-wrap">${content}</div>`;
         }
         container.querySelectorAll('.collapsible-header').forEach(h=>{h.addEventListener('click',function(){this.nextElementSibling.classList.toggle('open');this.querySelector('.collapsible-icon').classList.toggle('open')})});
+
+        // ★ CON タップ → AN アンカーまでスクロール（ページ跨ぎ対応）
+        container.querySelectorAll('.con-item').forEach(item=>{
+          item.addEventListener('click',function(){
+            const n=parseInt(this.querySelector('.con-item-num')?.textContent||'0');
+            if(!n)return;
+            // まず現在のページ内を探す
+            let el=document.getElementById('an-anchor-'+n);
+            if(el){
+              const panel=document.getElementById('preview-panel');
+              if(panel)panel.scrollTo({top:Math.max(0,el.offsetTop-60),behavior:'smooth'});
+              return;
+            }
+            // 見つからない場合はページを全結合したコンテンツで探す
+            // → 全ページのhtmlを結合して再描画してからスクロール
+            const rawHtml=document.getElementById('explanation-text').innerHTML;
+            const imgSrcs=selectedImages.map(i=>i.src||i);
+            const{pages}=processText(rawHtml,imgSrcs);
+            // AN n がどのページにあるか調べる
+            let targetPage=-1;
+            for(let p=0;p<pages.length;p++){
+              if(pages[p].includes(`id="an-anchor-${n}"`)||pages[p].includes('{{AN'+n+'}}'))
+                {targetPage=p;break;}
+            }
+            if(targetPage<0){
+              // 全ページを1枚に結合して表示してスクロール
+              container.innerHTML=`<h1 class="text-xl font-bold text-blue-900 mb-4 pb-2 border-b border-gray-100">${esc(document.getElementById('problem-text').value.trim()||'（タイトルなし）')}</h1><div class="leading-loose">${pages.join('<hr style="border:none;border-top:2px dashed #f97316;margin:24px 0;">')}</div>`;
+            } else {
+              container.innerHTML=`<h1 class="text-xl font-bold text-blue-900 mb-4 pb-2 border-b border-gray-100">${esc(document.getElementById('problem-text').value.trim()||'（タイトルなし）')}</h1><div class="leading-loose">${pages[targetPage]}</div>`;
+            }
+            requestAnimationFrame(()=>{
+              const el2=document.getElementById('an-anchor-'+n);
+              const panel=document.getElementById('preview-panel');
+              if(el2&&panel)panel.scrollTo({top:Math.max(0,el2.offsetTop-60),behavior:'smooth'});
+            });
+          });
+        });
+
         try{renderMathInElement(container,{delimiters:[{left:'$',right:'$',display:false}]})}catch{}
         wrapper.style.transform='translateX(-50%)';
         btn.innerHTML='<i class="fa-solid fa-pencil text-orange-500" style="font-size:.65rem;"></i> 編集';
@@ -652,8 +698,198 @@ window.togglePreviewMode=()=>{
 
 // === エディタ操作 ===
 window.execCmd=(c,v)=>{document.execCommand(c,false,v);saveDraft()};
-window.insertHighlight=color=>{const ed=document.getElementById('explanation-text');const sel=window.getSelection();if(!sel||sel.rangeCount===0||sel.isCollapsed){showToast('テキストを選択してから押してください','info');ed.focus();return}document.execCommand('hiliteColor',false,{pink:'#fce7f3',blue:'#dbeafe',green:'#dcfce7'}[color]);saveDraft();ed.focus()};
-window.handleEditorKeydown=e=>{if(e.key==='Enter'){const sel=window.getSelection();if(!sel||sel.rangeCount===0)return;const r=sel.getRangeAt(0);let n=r.startContainer;if(n.nodeType===3)n=n.parentNode;const hl=n?.closest?.('[data-highlight]');if(!hl)return;e.preventDefault();const after=document.createTextNode('\u200B');hl.parentNode.insertBefore(after,hl.nextSibling);const nr=document.createRange();nr.setStartAfter(hl);nr.collapse(true);sel.removeAllRanges();sel.addRange(nr);document.execCommand('delete',false,null);document.execCommand('insertParagraph',false,null);updatePageCountDisplay();saveDraft()}};
+// ── 蛍光ペン（モード動作）──
+let _activeHighlight = null;
+const _hlColors = { pink:'#fce7f3', blue:'#dbeafe', green:'#dcfce7' };
+const _hlActive  = {
+  pink: 'bg-pink-400 border-pink-500 text-white',
+  blue: 'bg-blue-400 border-blue-500 text-white',
+  green:'bg-green-400 border-green-500 text-white',
+};
+const _hlDefault = {
+  pink: 'bg-pink-100 border-pink-200 text-pink-600',
+  blue: 'bg-blue-100 border-blue-200 text-blue-600',
+  green:'bg-green-100 border-green-200 text-green-600',
+};
+
+function _updateHlUI() {
+  ['pink','blue','green'].forEach(c => {
+    const btn = document.getElementById('hl-btn-' + c);
+    if (!btn) return;
+    btn.className = `w-6 h-6 rounded border flex items-center justify-center transition-all ${
+      _activeHighlight === c ? _hlActive[c] : _hlDefault[c]}`;
+  });
+}
+
+// カーソルを蛍光スパンの外に強制移動する
+function _exitHighlightSpan(ed) {
+  const sel = window.getSelection();
+  if (!sel || sel.rangeCount === 0) return;
+  const range = sel.getRangeAt(0);
+  let node = range.startContainer;
+  if (node.nodeType === 3) node = node.parentNode;
+
+  // 蛍光ペンスパンの中にいるか確認
+  const hlSpan = node.closest?.('span[style*="background-color"]');
+  if (!hlSpan) return;
+
+  // スパンの直後にゼロ幅スペースのテキストノードを挿入してそこにカーソルを移動
+  const textNode = document.createTextNode('\u200B');
+  hlSpan.parentNode.insertBefore(textNode, hlSpan.nextSibling);
+  const newRange = document.createRange();
+  newRange.setStart(textNode, 1);
+  newRange.collapse(true);
+  sel.removeAllRanges();
+  sel.addRange(newRange);
+  // ゼロ幅スペースなので見た目に影響なし
+}
+
+window.insertHighlight = color => {
+  const ed = document.getElementById('explanation-text');
+  const sel = window.getSelection();
+  const hasSelection = sel && sel.rangeCount > 0 && !sel.isCollapsed;
+
+  if (_activeHighlight === color) {
+    // 同じ色を再押し → モードOFF
+    _activeHighlight = null;
+    _updateHlUI();
+    if (hasSelection) {
+      // 選択中なら選択範囲の蛍光を解除
+      document.execCommand('hiliteColor', false, 'transparent');
+      saveDraft();
+    } else {
+      _exitHighlightSpan(ed);
+      document.execCommand('hiliteColor', false, 'transparent');
+    }
+    ed.focus();
+    return;
+  }
+
+  // モードON（または別の色に切替）
+  _activeHighlight = color;
+  _updateHlUI();
+
+  if (hasSelection) {
+    // 選択中なら選択範囲に即適用
+    document.execCommand('hiliteColor', false, _hlColors[color]);
+    saveDraft();
+    ed.focus();
+  } else {
+    // 選択なし → カーソル位置の書式を設定
+    ed.focus();
+    document.execCommand('hiliteColor', false, _hlColors[color]);
+  }
+};
+
+// キー入力監視：モードON中は文字ごとに色を維持
+document.addEventListener('DOMContentLoaded', () => {
+  const ed = document.getElementById('explanation-text');
+  if (!ed) return;
+  ed.addEventListener('keydown', e => {
+    // 蛍光ペンモード維持
+    if (_activeHighlight && (e.key.length === 1 || e.key === 'Enter')) {
+      requestAnimationFrame(() => {
+        document.execCommand('hiliteColor', false, _hlColors[_activeHighlight]);
+      });
+    }
+    // _boldMode OFF なのに太字を引き継ぐ場合は解除
+    if (!_boldMode && e.key.length === 1) {
+      if (document.queryCommandState('bold')) {
+        document.execCommand('bold', false, null);
+      }
+    }
+    // Enterは新しい行が作られた後（setTimeout）に解除
+    if (!_boldMode && e.key === 'Enter') {
+      setTimeout(() => {
+        if (document.queryCommandState('bold')) {
+          document.execCommand('bold', false, null);
+        }
+      }, 0);
+    }
+  });
+});
+
+// ── 太字（蛍光ペンと同じモード変数方式）──
+let _boldMode = false;
+
+function _applyBoldUI() {
+  const btn = document.getElementById('bold-btn');
+  if (!btn) return;
+  if (_boldMode) {
+    btn.style.background = '#f97316';
+    btn.style.color = '#fff';
+    btn.style.borderRadius = '6px';
+    btn.style.outline = '2px solid #ea6c0a';
+  } else {
+    btn.style.background = '';
+    btn.style.color = '#374151';
+    btn.style.borderRadius = '';
+    btn.style.outline = '';
+  }
+}
+
+// カーソルをbold要素の外に強制移動
+function _exitBoldElement() {
+  const sel = window.getSelection();
+  if (!sel || sel.rangeCount === 0) return;
+  let node = sel.getRangeAt(0).startContainer;
+  if (node.nodeType === 3) node = node.parentNode;
+  const boldEl = node.closest?.('b, strong');
+  if (!boldEl) return;
+  const textNode = document.createTextNode('\u200B');
+  boldEl.parentNode.insertBefore(textNode, boldEl.nextSibling);
+  const nr = document.createRange();
+  nr.setStart(textNode, 1);
+  nr.collapse(true);
+  sel.removeAllRanges();
+  sel.addRange(nr);
+}
+
+window.toggleBold = () => {
+  const ed = document.getElementById('explanation-text');
+  const sel = window.getSelection();
+  const hasSelection = sel && sel.rangeCount > 0 && !sel.isCollapsed;
+
+  if (hasSelection) {
+    document.execCommand('bold');
+    saveDraft();
+    ed?.focus();
+    return;
+  }
+
+  _boldMode = !_boldMode;
+  if (_boldMode) {
+    // ON: 太字開始
+    document.execCommand('bold');
+  } else {
+    // OFF: カーソルをbold要素の外に出してから解除
+    _exitBoldElement();
+    document.execCommand('bold', false, null);
+  }
+  _applyBoldUI();
+  ed?.focus();
+};
+window.handleEditorKeydown=e=>{
+  if(e.key==='Enter'){
+    const sel=window.getSelection();
+    if(!sel||sel.rangeCount===0)return;
+    const r=sel.getRangeAt(0);
+    let n=r.startContainer;
+    if(n.nodeType===3)n=n.parentNode;
+    // 蛍光ペンスパンの中でEnterを押した場合の処理
+    const hl=n?.closest?.('[data-highlight]');
+    if(!hl)return;
+    e.preventDefault();
+    const after=document.createTextNode('\u200B');
+    hl.parentNode.insertBefore(after,hl.nextSibling);
+    const nr=document.createRange();
+    nr.setStartAfter(hl);nr.collapse(true);
+    sel.removeAllRanges();sel.addRange(nr);
+    document.execCommand('delete',false,null);
+    document.execCommand('insertParagraph',false,null);
+    updatePageCountDisplay();saveDraft();
+  }
+};
 window.updatePageCountDisplay=()=>{const ed=document.getElementById('explanation-text');const d=document.getElementById('page-count-display');if(!d||!ed)return;const raw=ed.innerText||ed.textContent||'';const pages=raw.split(/\{\{page\d+\}\}/);if(pages.length<=1){d.textContent=`${raw.length}文字`;return}d.textContent=pages.map((p,i)=>`P${i+1}:${p.length}文字`).join(' / ')};
 window.openImageModal=s=>{document.getElementById('modal-img').src=s;document.getElementById('image-modal').classList.remove('hidden')};
 window.closeImageModal=()=>document.getElementById('image-modal').classList.add('hidden');
@@ -900,17 +1136,32 @@ window.saveDraft=()=>{
 };
 const loadDraft=()=>{
     const d=JSON.parse(localStorage.getItem('studyOrange_draft')||'{}');
-    if(d.title)document.getElementById('problem-text').value=d.title;
-    if(d.body)document.getElementById('explanation-text').innerHTML=d.body;
-    if(d.mode)switchPostMode(d.mode);
-    if(d.images){selectedImages=d.images;renderImagePreviews()}
-    if(d.pdfs){selectedPdfs=d.pdfs;renderPdfPreviews()}
-    if(d.tags){postHashtags=d.tags;renderTagList()}
-    if(d.iconFolders)postIconFolders=d.iconFolders;
-    if(d.iconSettings){postIconSettings=d.iconSettings;document.getElementById('icon-setting-bubble').checked=d.iconSettings.showBubble;document.getElementById('icon-setting-name').checked=d.iconSettings.showName}
-    if(typeof d.allowComment!=='undefined'){postAllowComment=d.allowComment;document.getElementById('allow-comment-toggle').checked=postAllowComment}
-    if(d.style==='discuss'){const r=document.querySelector('input[name="postStyle"][value="discuss"]');if(r)r.checked=true;_applyDiscussMode(true)}
-    renderIconBadges();
+    const hasDraft=!!(d.title||d.body||d.images?.length);
+    const titleEl=document.getElementById('problem-text');
+    const bodyEl=document.getElementById('explanation-text');
+    // ★ 下書きがある場合：タイトルと本文に「読み込み中…」を表示
+    if(hasDraft){
+        if(titleEl){titleEl.value='読み込み中…';titleEl.style.color='#9ca3af';}
+        if(bodyEl){bodyEl.innerHTML='<span style="color:#9ca3af;font-size:.9rem;">読み込み中…</span>';}
+    }
+    // 少し待ってから実際のデータを流し込む（描画を先に見せる）
+    setTimeout(()=>{
+        if(titleEl){titleEl.value=d.title||'';titleEl.style.color='';}
+        if(bodyEl){bodyEl.innerHTML=d.body||'';}
+        if(d.mode)switchPostMode(d.mode);
+        if(d.images){selectedImages=d.images;renderImagePreviews()}
+        if(d.pdfs){selectedPdfs=d.pdfs;renderPdfPreviews()}
+        if(d.tags){postHashtags=d.tags;renderTagList()}
+        if(d.iconFolders)postIconFolders=d.iconFolders;
+        if(d.iconSettings){postIconSettings=d.iconSettings;document.getElementById('icon-setting-bubble').checked=d.iconSettings.showBubble;document.getElementById('icon-setting-name').checked=d.iconSettings.showName}
+        if(typeof d.allowComment!=='undefined'){postAllowComment=d.allowComment;document.getElementById('allow-comment-toggle').checked=postAllowComment}
+        if(d.style==='discuss'){const r=document.querySelector('input[name="postStyle"][value="discuss"]');if(r)r.checked=true;_applyDiscussMode(true)}
+        renderIconBadges();
+        if(hasDraft){
+            const sv=document.getElementById('save-status');
+            if(sv){sv.textContent='下書きを復元しました ✓';sv.style.color='#22c55e';setTimeout(()=>{sv.textContent='保存…';sv.style.color='';},2500);}
+        }
+    },300);
 };
 const clearDraft=()=>{
     localStorage.removeItem('studyOrange_draft');

@@ -63,7 +63,7 @@ import {
     .so-con-box{background:#fff;border:1px solid #ccc;border-radius:6px;padding:14px 18px;margin:14px 0;}
     .so-con-title{font-size:.78rem;font-weight:700;color:#555;margin-bottom:8px;display:flex;align-items:center;gap:6px;border-bottom:1px solid #eee;padding-bottom:6px;}
     .so-con-item{display:flex;align-items:center;gap:7px;padding:5px 4px;cursor:pointer;font-size:.85rem;color:#333;border-bottom:1px dotted #ddd;transition:color .2s;}
-    .so-con-item:last-child{border-bottom:none;}.so-con-item:hover{color:#FF6F00;}.so-con-num{color:#aaa;font-size:.72rem;min-width:18px;}
+    .so-con-item:last-child{border-bottom:none;}.so-con-item:hover{color:#f97316;}.so-con-num{color:#aaa;font-size:.72rem;min-width:20px;text-align:right;flex-shrink:0;}
     .so-an-header{background:linear-gradient(135deg,#1a237e,#7b1fa2);color:#fff;padding:10px 20px;border-radius:4px;margin:20px 0 8px;font-weight:700;font-size:.95rem;display:flex;align-items:center;gap:10px;}
     .so-an-num{background:rgba(255,255,255,.25);font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:4px;flex-shrink:0;}
     .so-ch-wrap{border:2px solid #F5C518;border-radius:10px;padding:18px 14px 13px;margin:18px 0;background:#FFFDE7;position:relative;}
@@ -1365,8 +1365,10 @@ function _processCommands(html, post) {
   if (!html) return "";
   let content = html;
   const conLabels = {};
-  const conMatch = content.match(/\{\{CON\|([^}]*)\}\}/);
-  if (conMatch) conMatch[1].split(",").forEach((lbl,i) => { const t=lbl.trim(); if(t) conLabels[i+1]=t; });
+  // ★ matchAll でドキュメント内のすべての CON タグからラベルを収集
+  for (const m of content.matchAll(/\{\{CON\|([^}]*)\}\}/g)) {
+    m[1].split(",").forEach((lbl, i) => { const t = lbl.trim(); if (t) conLabels[i + 1] = t; });
+  }
   function _toPdf(url){if(!url)return url;const d=url.match(/drive\.google\.com\/uc\?.*?id=([a-zA-Z0-9_-]+)/);if(d)return`https://drive.google.com/file/d/${d[1]}/preview`;const v=url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);if(v)return`https://drive.google.com/file/d/${v[1]}/preview`;return url;}
   const pdfUrls = post.pdfUrls ?? (post.pdfUrl ? [{ url: post.pdfUrl, filename: post.pdfFilename ?? "添付PDF" }] : []);
   content = content.replace(/\{\{pdf:(\d+)\}\}/g, (_, n) => { const pdf=pdfUrls[parseInt(n)-1];if(!pdf)return"";const pv=_toPdf(pdf.url);return`<a href="${pv}" target="_blank" style="display:flex;align-items:center;gap:12px;padding:14px 16px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;text-decoration:none;margin:8px 0;" onmouseover="this.style.background='#fff1f2'" onmouseout="this.style.background='#fff'"><div style="width:44px;height:44px;background:#fee2e2;color:#ef4444;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;"><i class="fa-solid fa-file-pdf"></i></div><div style="flex:1;min-width:0;"><div style="font-size:.88rem;font-weight:700;color:#374151;">${escHtml(pdf.filename)}</div><div style="font-size:.72rem;color:#9ca3af;margin-top:3px;">タップしてプレビュー</div></div><i class="fa-solid fa-arrow-up-right-from-square" style="color:#d1d5db;font-size:.85rem;"></i></a>`; });
