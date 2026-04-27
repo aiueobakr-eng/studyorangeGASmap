@@ -285,9 +285,13 @@ onAuthStateChanged(auth, async u => {
   if (!tUid) { location.href = "/"; return; }
   isOwner = !!cUid && cUid === tUid;
 
-  // ★ 管理者チェック
+  // ★ トークンを強制リフレッシュしてから管理者チェック
   if (u) {
-    try { const t = await u.getIdTokenResult(); isAdmin = !!t.claims.admin; } catch { isAdmin = false; }
+    try {
+      await u.getIdToken(true); // 強制リフレッシュ
+      const t = await u.getIdTokenResult();
+      isAdmin = !!t.claims.admin;
+    } catch { isAdmin = false; }
   }
 
   await loadProfile();
