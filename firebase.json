@@ -4,20 +4,23 @@
     "ignore": [
       "firebase.json",
       "**/.*",
-      "**/node_modules/**"
+      "**/node_modules/**",
+      "index.html"
     ],
     "rewrites": [
       {
-        "source": "/share/**",
-        "destination": "/index.html"
+        "source": "/api/debug",
+        "function": {
+          "functionId": "debug",
+          "region": "asia-northeast1"
+        }
       },
       {
-        "source": "/dictionary",
-        "destination": "/dictionary.html"
-      },
-      {
-        "source": "/dictionary.html",
-        "destination": "/dictionary.html"
+        "source": "/api/ogimage",
+        "function": {
+          "functionId": "ogimage",
+          "region": "asia-northeast1"
+        }
       },
       {
         "source": "/blog",
@@ -29,7 +32,10 @@
       },
       {
         "source": "**",
-        "destination": "/index.html"
+        "function": {
+          "functionId": "ssr",
+          "region": "asia-northeast1"
+        }
       }
     ],
     "cleanUrls": true,

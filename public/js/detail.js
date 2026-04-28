@@ -3,7 +3,7 @@
 // ============================================================
 import {
   doc, getDoc, setDoc, updateDoc,
-  collection, getDocs, query, orderBy,
+  collection, getDocs, query, orderBy, where, limit,
   addDoc, increment, deleteDoc,
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -653,9 +653,65 @@ export async function openDetail(postId) {
         if (container) renderPlaylistNav(container, (nextPostId) => openDetail(nextPostId));
       }
     }
+    // ★ 関連投稿を非同期で読み込む
+    _renderRelatedPosts(post);
   });
 }
 window.openDetail = openDetail;
+
+// ── 関連投稿セクション ──────────────────────────────────────────
+async function _renderRelatedPosts(post) {
+  const wrap = document.getElementById("detail-related-posts");
+  if (!wrap) return;
+
+  const tags = post.tags || [];
+  if (tags.length === 0) { wrap.innerHTML = ""; return; }
+
+  try {
+    // 同じタグを持つ投稿を最大10件取得してシャッフル→5件表示
+    const col = collection(db, "artifacts", APP_ROOM_ID, "public", "data", "problems");
+    const q   = query(col, where("tags", "array-contains", tags[0]), limit(10));
+    const snap = await getDocs(q);
+
+    const related = snap.docs
+      .map(d => ({ id: d.id, ...d.data() }))
+      .filter(p => p.id !== post.id && !p.isPrivate)
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 5);
+
+    if (related.length === 0) { wrap.innerHTML = ""; return; }
+
+    wrap.innerHTML = `
+      <div style="margin:24px 0;padding:16px;background:#fff;border:1px solid #f0f0f0;border-radius:12px;">
+        <div style="font-size:.8rem;font-weight:700;color:#f97316;margin-bottom:12px;display:flex;align-items:center;gap:6px;">
+          <i class="fa-solid fa-thumbtack"></i> 関連する投稿
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${related.map(p => `
+            <div onclick="window.openDetail('${p.id}')"
+                 style="padding:10px 12px;border:1px solid #f3f4f6;border-radius:8px;cursor:pointer;
+                        transition:background .15s;background:#fafafa;"
+                 onmouseover="this.style.background='#fff7ed'"
+                 onmouseout="this.style.background='#fafafa'">
+              <div style="font-size:.82rem;font-weight:700;color:#111;margin-bottom:3px;
+                          white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                ${escHtml(p.text)}
+              </div>
+              <div style="font-size:.72rem;color:#aaa;display:flex;gap:8px;align-items:center;">
+                <span>${escHtml(p.authorName || "")}</span>
+                ${(p.tags || []).slice(0, 2).map(t =>
+                  `<span style="color:#f97316;">#${escHtml(t)}</span>`
+                ).join("")}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  } catch(e) {
+    wrap.innerHTML = "";
+  }
+}
 
 export function closeDetail() {
   _hideDetailView();
@@ -1409,7 +1465,7 @@ export function renderDetailContent(post) {
   const commentInputHtml = isGuestMode
     ? `<div style="text-align:center;font-size:.8rem;color:#aaa;padding:12px 0;">コメントするには<a href="#" onclick="document.getElementById('login-required-modal')?.classList.remove('hidden');return false;" style="color:#f97316;font-weight:700;">ログイン</a>が必要です</div>`
     : `<div class="so-new-comment-area"><textarea id="comment-input" rows="2" class="so-cmnt-textarea" placeholder="コメントを入力… (@ai でAIと会話、Ctrl+Enterで送信)"></textarea><div class="so-cmnt-toolbar"><span class="so-char-count" id="comment-char-count">0 / 500</span><button onclick="submitAnswer('${post.id}')" class="so-cmnt-send-btn"><i class="fa-regular fa-paper-plane"></i> 送信</button></div></div>`;
-  container.innerHTML = `<div class="mb-6"><div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;"><span style="font-size:.72rem;font-weight:700;padding:4px 12px;border-radius:20px;${gc[colorKey]}">${gradeLabel}</span><span style="font-size:.75rem;color:#bbb;">${formatDate?.(post.timestamp)??""}</span>${editedHtml}</div><div style="display:flex;align-items:center;gap:6px;margin-bottom:14px;cursor:pointer;" onclick="window.location.href='mypage.html?uid=${post.authorId}'"><i class="fa-solid fa-circle-user" style="color:#ddd;font-size:1rem;"></i><span style="font-size:.78rem;font-weight:700;color:#888;text-decoration:underline;text-decoration-color:#ddd;">${escHtml(post.authorName??"不明なユーザー")}</span>${post.isAdmin?'<i class="fa-solid fa-circle-check" style="color:#3b82f6;font-size:.75rem;"></i>':""}<i class="fa-solid fa-chevron-right" style="font-size:.6rem;color:#ccc;margin-left:2px;"></i></div><h1 style="font-size:1.6rem;font-weight:800;color:#111;margin-bottom:12px;line-height:1.35;">${escHtml(post.text)}</h1><div style="height:1px;background:#f0f0f0;margin-bottom:16px;"></div><div id="detail-content-text" style="color:#222;line-height:1.75;margin-bottom:32px;">${content.trim()}</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">${renderHashtagBadges?.(post.tags)??""}</div><div id="detail-author-card-wrap" style="margin-bottom:24px;"></div><div id="detail-answers-section" class="no-print"><div class="so-answers-header"><span class="so-answers-title">コメント</span></div><div id="detail-answers-container"><div style="text-align:center;color:#ccc;font-size:.82rem;padding:20px 0;">読み込み中…</div></div><div id="private-chat-container"></div>${commentInputHtml}</div></div>`;
+  container.innerHTML = `<div class="mb-6"><div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;"><span style="font-size:.72rem;font-weight:700;padding:4px 12px;border-radius:20px;${gc[colorKey]}">${gradeLabel}</span><span style="font-size:.75rem;color:#bbb;">${formatDate?.(post.timestamp)??""}</span>${editedHtml}</div><div style="display:flex;align-items:center;gap:6px;margin-bottom:14px;cursor:pointer;" onclick="window.location.href='mypage.html?uid=${post.authorId}'"><i class="fa-solid fa-circle-user" style="color:#ddd;font-size:1rem;"></i><span style="font-size:.78rem;font-weight:700;color:#888;text-decoration:underline;text-decoration-color:#ddd;">${escHtml(post.authorName??"不明なユーザー")}</span>${post.isAdmin?'<i class="fa-solid fa-circle-check" style="color:#3b82f6;font-size:.75rem;"></i>':""}<i class="fa-solid fa-chevron-right" style="font-size:.6rem;color:#ccc;margin-left:2px;"></i></div><h1 style="font-size:1.6rem;font-weight:800;color:#111;margin-bottom:12px;line-height:1.35;">${escHtml(post.text)}</h1><div style="height:1px;background:#f0f0f0;margin-bottom:16px;"></div><div id="detail-content-text" style="color:#222;line-height:1.75;margin-bottom:32px;">${content.trim()}</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">${renderHashtagBadges?.(post.tags)??""}</div><div id="detail-author-card-wrap" style="margin-bottom:24px;"></div><div id="detail-related-posts" style="margin-bottom:24px;"></div><div id="detail-answers-section" class="no-print"><div class="so-answers-header"><span class="so-answers-title">コメント</span></div><div id="detail-answers-container"><div style="text-align:center;color:#ccc;font-size:.82rem;padding:20px 0;">読み込み中…</div></div><div id="private-chat-container"></div>${commentInputHtml}</div></div>`;
   tryRenderMath?.(container);
   _appendAuthorCard(post);
   _updateDetailMenu(post);

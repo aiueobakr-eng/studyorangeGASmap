@@ -96,7 +96,15 @@ loadPersistedFilters();
 updateStyleFilterUI();
 
 // ── 初回ロード時の post パラメータ取得 ──────────────
-const _initialPostId = new URLSearchParams(location.search).get("post");
+// ?post=xxx または /share/{postId} の両方に対応
+const _shareMatch   = location.pathname.match(/^\/share\/([^/?]+)/);
+const _initialPostId = new URLSearchParams(location.search).get("post")
+                     || (_shareMatch ? _shareMatch[1] : null);
+
+// /share/{postId} でアクセスされた場合はURLを /?post={postId} に書き換える
+if (_shareMatch && _initialPostId) {
+  window.history.replaceState({}, "", "/?post=" + _initialPostId);
+}
 
 let _timelineInited = false;
 function _ensureTimeline() {
