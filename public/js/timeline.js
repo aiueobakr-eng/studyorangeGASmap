@@ -320,7 +320,9 @@ export function renderTimeline() {
   } = getState();
 
   let filtered = allPostsCache.filter(p => {
-    if (p.isPrivate && p.authorId !== currentUser?.uid && !isAdmin) return false;
+    // ★ 非公開投稿はタイムラインに一切表示しない（本人・管理者も含む）
+    // 自分の非公開投稿はマイページの「投稿した記事」からのみ確認可能
+    if (p.isPrivate) return false;
     if (!activeFilters.includes(p.category))                         return false;
     if (!activeTypes.includes(p.postType ?? "normal"))               return false;
     if (activeStyleFilter !== "all" && p.style !== activeStyleFilter) return false;

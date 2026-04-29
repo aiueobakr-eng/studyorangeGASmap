@@ -136,7 +136,7 @@ exports.registerFcmToken = onCall(async (request) => {
 // ★ 追加：Dynamic Rendering（Googlebot向けSSR）
 // ============================================================
 const SITE      = "https://skyseed-7ea9c.web.app";
-const SITE_NAME = "StudyOrange Plus";
+const SITE_NAME = "StudyOrange（スタディオレンジ）";
 
 // Googlebot等（本文テキストが必要なクローラー）
 const CONTENT_BOT_UA = /googlebot|bingbot|slurp|duckduckbot|baiduspider|yandexbot/i;
@@ -160,6 +160,11 @@ function extractText(html, maxLen = 150) {
 // ★ <head>の先頭にOGPタグを挿入（既存タグより先に置くことで優先される）
 // OGP仕様：同じプロパティが複数ある場合は最初のものが使われる
 function injectAtHead(html, ogp) {
+    // ★ 既存のcanonicalとtitleを先に除去してから新しいものを注入
+    let result = html
+        .replace(/<link\s+rel="canonical"[^>]*>/gi, "")
+        .replace(/<title>[^<]*<\/title>/gi, "");
+
     const tags = [
         `<base href="/">`,
         `<title>${ogp.title || ""}</title>`,
@@ -179,8 +184,8 @@ function injectAtHead(html, ogp) {
         ogp.jsonLd ? `<script type="application/ld+json">${ogp.jsonLd}</script>` : "",
     ].filter(Boolean).join("\n");
 
-    // <head>の直後に挿入（これより後ろの同名タグは無視される）
-    return html.replace(/(<head[^>]*>)/i, `$1\n${tags}`);
+    // <head>の直後に挿入
+    return result.replace(/(<head[^>]*>)/i, `$1\n${tags}`);
 }
 
 exports.ssr = onRequest(
@@ -195,6 +200,12 @@ exports.ssr = onRequest(
         const wordParam = req.query.word;
 
         console.log(`[SSR] path=${req.path} query=${JSON.stringify(req.query)} postId=${postId} shareMatch=${JSON.stringify(shareMatch)}`);
+
+        // ★ 静的ファイルはSSRをスキップ（サイトマップ・manifest等）
+        const staticPaths = ["/sitemap.xml", "/robots.txt", "/manifest.json", "/ogp.png", "/icon.png"];
+        if (staticPaths.includes(req.path) || req.path.match(/\.(xml|txt|json|png|jpg|ico|css|js|woff|woff2|webp|svg)$/i)) {
+            return res.status(404).send("Not found via SSR - should be served as static");
+        }
 
         // ★ template.html を読む（predeploy で public/index.html からコピーされる）
         const getBaseHtml = () => {
@@ -265,7 +276,7 @@ exports.ssr = onRequest(
                     "url": url,
                     "datePublished": pubDate,
                     "author": { "@type": "Person", "name": d.authorName || "匿名ユーザー" },
-                    "publisher": { "@type": "Organization", "name": SITE_NAME, "url": SITE },
+                    "publisher": { "@type": "Organization", "name": "StudyOrange（スタディオレンジ）", "alternateName": ["StudyOrange", "スタディオレンジ", "スタディーオレンジ", "study orange", "studyorange", "オレンジスタディー"], "url": SITE },
                     "image": ogImageUrl,
                     "keywords": (d.tags || []).join(", "),
                     "inLanguage": "ja"
@@ -281,11 +292,22 @@ exports.ssr = onRequest(
 
                 let injected = injectAtHead(baseHtml, ogp);
 
+                // ★ タイムラインを隠すCSS（真っ白な画面）+ postId埋め込み
+                const ssrScript = `<script>window.__INITIAL_POST_ID__ = ${JSON.stringify(postId)};</script>
+<style id="ssr-skeleton-style">
+  #timeline-wrapper,
+  #home-content,
+  [data-timeline],
+  .so-timeline-wrap { display: none !important; }
+</style>`;
+
+                injected = injected.replace(/<\/head>/i, `${ssrScript}\n</head>`);
+
                 // Googlebotには本文テキストも追加（SEO用）
                 if (isGoogleBot) {
                     const bodyText = esc(extractText(d.explanation||d.body||"", 500));
-                    injected = injected.replace(/<body[^>]*>/i,
-                        `$&<div id="ssr-data" style="display:none"><h1>${esc(titleRaw)}</h1><p>${bodyText}</p></div>`);
+                    injected = injected.replace(/<body([^>]*)>/i,
+                        `<body$1><div id="ssr-seo" style="display:none"><h1>${esc(titleRaw)}</h1><p>${bodyText}</p></div>`);
                 }
 
                 res.set("Content-Type", "text/html; charset=utf-8");

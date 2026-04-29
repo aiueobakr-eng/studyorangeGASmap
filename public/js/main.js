@@ -96,9 +96,10 @@ loadPersistedFilters();
 updateStyleFilterUI();
 
 // ── 初回ロード時の post パラメータ取得 ──────────────
-// ?post=xxx または /share/{postId} の両方に対応
-const _shareMatch   = location.pathname.match(/^\/share\/([^/?]+)/);
-const _initialPostId = new URLSearchParams(location.search).get("post")
+// SSRで埋め込まれた__INITIAL_POST_ID__を最優先で使用（ホーム経由なしで直接開く）
+const _shareMatch    = location.pathname.match(/^\/share\/([^/?]+)/);
+const _initialPostId = window.__INITIAL_POST_ID__
+                     || new URLSearchParams(location.search).get("post")
                      || (_shareMatch ? _shareMatch[1] : null);
 
 // /share/{postId} でアクセスされた場合はURLを /?post={postId} に書き換える
@@ -106,11 +107,30 @@ if (_shareMatch && _initialPostId) {
   window.history.replaceState({}, "", "/?post=" + _initialPostId);
 }
 
+// ★ 投稿IDがある場合は認証を待たずに即座に投稿画面を開く
+if (_initialPostId) {
+  requestAnimationFrame(() => {
+    if (!_detailOpened) {
+      openDetail(_initialPostId, true);
+      _detailOpened = true;
+      setTimeout(_ensureTimeline, 2000);
+    }
+    // タイムラインを隠すCSSを解除（投稿が開いたら戻せるように）
+    const style = document.getElementById("ssr-skeleton-style");
+    if (style) style.remove();
+  });
+}
+
 let _timelineInited = false;
 function _ensureTimeline() {
   if (_timelineInited) return;
   _timelineInited = true;
   initTimelineListener();
+}
+
+// ★ 投稿IDがない場合はすぐにタイムラインを開始（認証を待たない）
+if (!_initialPostId) {
+  requestAnimationFrame(() => _ensureTimeline());
 }
 
 let _detailOpened = false;
@@ -181,13 +201,14 @@ initAuth({
     setupNotificationListener();
     setupDowntimeListener();
     updateFilterUI();
+    // 投稿IDがある場合で未開封なら開く（認証が必要な投稿用）
     if (_initialPostId && !_detailOpened) {
       _detailOpened = true;
       openDetail(_initialPostId, true);
-      setTimeout(_ensureTimeline, 2000);
-    } else if (!_initialPostId) {
-      _ensureTimeline();
     }
+    // タイムラインはすでに起動済みのため不要・UIのみ更新
+    if (_timelineInited) renderTimeline();
+    else _ensureTimeline();
   },
   onNeedsRegistration: () => {
     showToast("表示名を設定してください", "info");
@@ -198,10 +219,9 @@ initAuth({
     if (_initialPostId && !_detailOpened) {
       _detailOpened = true;
       openDetail(_initialPostId, true);
-      setTimeout(_ensureTimeline, 2000);
-    } else if (!_initialPostId) {
-      _ensureTimeline();
     }
+    if (_timelineInited) renderTimeline();
+    else _ensureTimeline();
   },
   onGuest: () => {},
 });
