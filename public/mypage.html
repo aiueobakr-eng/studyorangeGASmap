@@ -231,7 +231,7 @@ import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebase
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, getDocs, setDoc, addDoc,
-  collection, query, where, limit, serverTimestamp,
+  deleteDoc, collection, query, where, limit, serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 const FB = {
@@ -420,6 +420,245 @@ function renderPosts() {
     </div>`;
   }).join("");
 }
+
+
+// ★ 強制非公開投稿の削除
+window._mypostDelete = async (postId) => {
+  if (!confirm("この投稿を完全に削除しますか？\nこの操作は取り消せません。復元はできません。")) return;
+  try {
+    await deleteDoc(doc(db,"artifacts",ROOM,"public","data","problems",postId));
+    posts = posts.filter(p => p.id !== postId);
+    renderPosts();
+    showToast("削除しました","success");
+  } catch(e) { showToast("エラー: "+e.message,"error"); }
+};
+
+// ★ 異議申し立てモーダル
+window._mypostAppeal = (postId) => {
+  const post = posts.find(p => p.id === postId);
+  if (!post) return;
+  _showAppealModal(post);
+};
+
+// ★ YouTube Studio風 異議申し立て（5ステップ）
+let _appealPost = null;
+let _appealStep = 0;
+const _appealData = { reasons: [], detail: "", agreed: [] };
+
+function _showAppealModal(post) {
+  _appealPost = post;
+  _appealStep = 0;
+  _appealData.reasons = [];
+  _appealData.detail  = "";
+  _appealData.agreed  = [];
+  document.getElementById("appeal-modal")?.remove();
+
+  const modal = document.createElement("div");
+  modal.id = "appeal-modal";
+  modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;";
+  modal.innerHTML = `<div id="appeal-inner" style="background:#fff;width:100%;max-width:560px;border-radius:16px;overflow:hidden;max-height:90vh;display:flex;flex-direction:column;"></div>`;
+  document.body.appendChild(modal);
+  _renderAppealStep();
+}
+
+const STEPS = ["概要","理由","オプション","詳細","根拠"];
+
+function _appealStepBar() {
+  return `<div style="display:flex;align-items:center;padding:16px 20px 0;gap:0;">
+    ${STEPS.map((s,i) => `
+      <div style="display:flex;flex-direction:column;align-items:center;flex:1;position:relative;">
+        ${i > 0 ? `<div style="position:absolute;top:11px;left:-50%;right:50%;height:2px;background:${i <= _appealStep ? '#f97316' : '#e5e7eb'};"></div>` : ''}
+        <div style="width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;z-index:1;
+          background:${i < _appealStep ? '#f97316' : i === _appealStep ? '#f97316' : '#e5e7eb'};
+          color:${i <= _appealStep ? '#fff' : '#9ca3af'};">
+          ${i < _appealStep ? '✓' : i+1}
+        </div>
+        <div style="font-size:.65rem;margin-top:4px;color:${i === _appealStep ? '#f97316' : '#9ca3af'};font-weight:${i === _appealStep ? '700' : '400'};">${s}</div>
+      </div>`).join("")}
+  </div>
+  <div style="height:1px;background:#f0f0f0;margin:12px 0 0;"></div>`;
+}
+
+function _renderAppealStep() {
+  const inner = document.getElementById("appeal-inner");
+  if (!inner) return;
+  const post = _appealPost;
+  const reason = post?.adminPrivateReason || "copyright";
+  const REASON_LABELS = { copyright:"著作権侵害", spam:"スパムや宣伝", harmful:"第三者を傷つける可能性のある投稿" };
+
+  const header = (title) => `
+    <div style="padding:16px 20px 0;">
+      <div style="font-size:.75rem;color:#9ca3af;margin-bottom:2px;">異議申し立て：${REASON_LABELS[reason]||"非公開"}</div>
+      <div style="font-size:1rem;font-weight:800;color:#111;">${title}</div>
+    </div>`;
+
+  const footer = (backFn, nextFn, nextLabel="次へ", nextDisabled=false) => `
+    <div style="display:flex;justify-content:flex-end;gap:10px;padding:16px 20px;border-top:1px solid #f0f0f0;flex-shrink:0;">
+      ${backFn ? `<button onclick="${backFn}" style="padding:8px 20px;border:1.5px solid #e5e7eb;border-radius:20px;font-weight:700;font-size:.83rem;background:#fff;cursor:pointer;">戻る</button>` : `<button onclick="document.getElementById('appeal-modal').remove()" style="padding:8px 20px;border:1.5px solid #e5e7eb;border-radius:20px;font-weight:700;font-size:.83rem;background:#fff;cursor:pointer;">キャンセル</button>`}
+      <button onclick="${nextFn}" ${nextDisabled?'disabled':''} style="padding:8px 20px;background:${nextDisabled?'#e5e7eb':'#f97316'};color:${nextDisabled?'#9ca3af':'#fff'};border:none;border-radius:20px;font-weight:700;font-size:.83rem;cursor:${nextDisabled?'not-allowed':'pointer'};">${nextLabel}</button>
+    </div>`;
+
+  // ステップ0：概要
+  if (_appealStep === 0) {
+    inner.innerHTML = _appealStepBar() + header("異議申し立てはどのような場合に行うことができますか？") + `
+      <div style="padding:16px 20px;overflow-y:auto;flex:1;">
+        <p style="font-size:.83rem;color:#374151;line-height:1.7;margin-bottom:16px;">
+          コンテンツに対して必要なすべての権利を保有しているか、他の正当な理由がある場合に、異議申し立てを行います。
+          申立人は、30日以内に再審査請求を承認するか、却下することができます。
+          異議申し立てが却下されても、アカウントは違反警告を受けません。
+        </p>
+        <div style="font-size:.83rem;font-weight:700;color:#111;margin-bottom:10px;">今後の流れ</div>
+        ${[
+          ["1","異議申し立てを送信する","手続きを開始するために必要な情報がすべて揃うよう、フォームに正確に記入してください"],
+          ["2","申立人による審査","申立人は、30日以内に再審査請求を承認するか、却下することができます。期限切れになるまで待つこともできます。"],
+          ["3","最終結果","異議申し立てが申立人によって却下された場合、投稿に対する非公開措置は維持されます。"],
+        ].map(([n,t,d]) => `
+          <div style="display:flex;gap:12px;margin-bottom:14px;">
+            <div style="width:26px;height:26px;border-radius:50%;border:2px solid #e5e7eb;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#374151;flex-shrink:0;">${n}</div>
+            <div><div style="font-size:.83rem;font-weight:700;color:#111;margin-bottom:3px;">${t}</div><div style="font-size:.75rem;color:#6b7280;line-height:1.5;">${d}</div></div>
+          </div>`).join("")}
+      </div>
+      ${footer(null, "window._appealNext()")}`;
+    return;
+  }
+
+  // ステップ1：理由
+  const COPYRIGHT_OPTIONS = [
+    { key:"self_created",  label:"オリジナルコンテンツ",       detail:"投稿内の申し立てがあったコンテンツは私のオリジナルコンテンツであり、私がすべての権利を所有しています" },
+    { key:"permission",    label:"ライセンス",                  detail:"私は投稿内の申し立てがあったコンテンツを使用する許可を得ている、またはライセンスを持っています" },
+    { key:"citation",      label:"著作権保護の例外（フェアユースなど）", detail:"投稿内の申し立てがあったコンテンツは大幅に変更されており、フェアユース、フェアディーリング、または同様の著作権に対する例外措置による保護対象となります" },
+    { key:"not_protected", label:"パブリックドメイン",          detail:"投稿内の申し立てがあったコンテンツはパブリックドメインであり、著作権で保護されているものではありません" },
+  ];
+  const SPAM_OPTIONS = [
+    { key:"no_url",          label:"宣伝・URLを含んでいない",      detail:"投稿に外部誘導のURLや宣伝目的の内容は含まれていません" },
+    { key:"not_promotion",   label:"学習目的の投稿である",          detail:"体験談・勉強法共有・学習情報の共有が目的で宣伝ではありません" },
+    { key:"false_report",    label:"誤検知・誤通報",                detail:"自動検出または通報の誤りです" },
+  ];
+  const HARMFUL_OPTIONS = [
+    { key:"criticism",     label:"批判・議論であり攻撃ではない",   detail:"学習内容に関する意見・批評であり個人攻撃ではありません" },
+    { key:"not_personal",  label:"特定個人への誹謗中傷ではない",   detail:"侮辱・嘲笑・排除を目的とした表現は含まれていません" },
+    { key:"false_report",  label:"誤検知・誤通報",                  detail:"自動検出または通報の誤りです" },
+  ];
+  const OPTIONS = reason === "spam" ? SPAM_OPTIONS : reason === "harmful" ? HARMFUL_OPTIONS : COPYRIGHT_OPTIONS;
+
+  if (_appealStep === 1) {
+    inner.innerHTML = _appealStepBar() + header("理由") + `
+      <div style="padding:12px 20px;overflow-y:auto;flex:1;">
+        <div style="font-size:.8rem;color:#6b7280;margin-bottom:14px;">この申し立てに異議を申し立てる主な理由を選択してください</div>
+        ${OPTIONS.map(o => `
+          <label style="display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1.5px solid #e5e7eb;border-radius:10px;margin-bottom:8px;cursor:pointer;transition:border-color .15s;" onclick="this.style.borderColor='#f97316'">
+            <input type="radio" name="appeal-reason-radio" value="${o.key}" style="margin-top:3px;accent-color:#f97316;flex-shrink:0;">
+            <div>
+              <div style="font-size:.85rem;font-weight:700;color:#111;margin-bottom:2px;">${o.label}</div>
+              <div style="font-size:.73rem;color:#9ca3af;line-height:1.5;">${o.detail}</div>
+            </div>
+          </label>`).join("")}
+      </div>
+      ${footer("window._appealBack()", "window._appealNext()")}`;
+    return;
+  }
+
+  // ステップ2：オプション
+  if (_appealStep === 2) {
+    const SUPPLEMENT = reason === "copyright"
+      ? ["自分で作成した素材のみを使用した","権利者から書面による許可を得ている","必要最小限の引用のみ使用した","出典を明記している","学習・教育目的での引用である"]
+      : reason === "spam"
+      ? ["学習コンテンツとして適切な内容である","繰り返しの投稿ではない","固有名詞は説明上必要な記載である"]
+      : ["批判的意見の表明が目的である","特定の差別用語は使用していない","内容は学習に関連している"];
+    inner.innerHTML = _appealStepBar() + header("オプション") + `
+      <div style="padding:12px 20px;overflow-y:auto;flex:1;">
+        <div style="font-size:.8rem;color:#6b7280;margin-bottom:14px;">あてはまる項目をすべて選択してください（任意）</div>
+        ${SUPPLEMENT.map((s,i) => `
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid #e5e7eb;border-radius:8px;margin-bottom:6px;cursor:pointer;">
+            <input type="checkbox" name="appeal-supp" value="${i}" style="accent-color:#f97316;">
+            <span style="font-size:.83rem;color:#374151;">${s}</span>
+          </label>`).join("")}
+      </div>
+      ${footer("window._appealBack()", "window._appealNext()")}`;
+    return;
+  }
+
+  // ステップ3：詳細
+  if (_appealStep === 3) {
+    inner.innerHTML = _appealStepBar() + header("詳細") + `
+      <div style="padding:12px 20px;overflow-y:auto;flex:1;">
+        <div style="font-size:.8rem;color:#6b7280;margin-bottom:10px;line-height:1.6;">
+          申し立てが行われたコンテンツの使用が正当な理由に該当する理由（必須）<br>
+          <span style="color:#9ca3af;font-size:.72rem;">記入された内容は確認のため申立人と共有されます。</span>
+        </div>
+        <textarea id="appeal-detail-text" placeholder="あなたの投稿がフェアユース、フェアディーリング、または著作権に関する同様の例外措置によって保護されている理由について、できるだけ詳しい情報を申立人にお知らせください。"
+          style="width:100%;border:1.5px solid #e5e7eb;border-radius:10px;padding:12px;font-size:.82rem;resize:none;outline:none;height:120px;box-sizing:border-box;line-height:1.6;">${_appealData.detail}</textarea>
+      </div>
+      ${footer("window._appealBack()", "window._appealNext()")}`;
+    return;
+  }
+
+  // ステップ4：根拠（同意チェック）
+  if (_appealStep === 4) {
+    inner.innerHTML = _appealStepBar() + header("根拠") + `
+      <div style="padding:12px 20px;overflow-y:auto;flex:1;">
+        <div style="font-size:.8rem;color:#6b7280;margin-bottom:14px;line-height:1.6;">下記の項目を読み、チェックボックスをオンにして同意してください。</div>
+        ${[
+          "私の投稿は申し立てに記載されている規定に違反していません",
+          "申立人が私の投稿および異議申し立て理由を確認できることを理解しています",
+          "⚠️ 不正に異議を申し立てた場合、アカウントが制限される可能性があることを理解しています",
+        ].map((t,i) => `
+          <label style="display:flex;align-items:flex-start;gap:10px;padding:12px;border:1.5px solid #e5e7eb;border-radius:8px;margin-bottom:8px;cursor:pointer;line-height:1.5;">
+            <input type="checkbox" id="appeal-agree-${i}" style="margin-top:3px;accent-color:#f97316;flex-shrink:0;">
+            <span style="font-size:.82rem;color:#374151;">${t}</span>
+          </label>`).join("")}
+      </div>
+      ${footer("window._appealBack()", "window._appealSubmitFinal()", "送信")}`;
+    return;
+  }
+}
+
+window._appealNext = () => {
+  // 各ステップのバリデーション
+  if (_appealStep === 1) {
+    const sel = document.querySelector('input[name="appeal-reason-radio"]:checked');
+    if (!sel) { showToast("理由を選択してください","error"); return; }
+    _appealData.reasons = [sel.value];
+  }
+  if (_appealStep === 3) {
+    const txt = document.getElementById("appeal-detail-text")?.value?.trim();
+    if (!txt) { showToast("詳細を入力してください","error"); return; }
+    _appealData.detail = txt;
+  }
+  _appealStep++;
+  _renderAppealStep();
+};
+
+window._appealBack = () => {
+  if (_appealStep === 3) {
+    _appealData.detail = document.getElementById("appeal-detail-text")?.value?.trim() || "";
+  }
+  _appealStep--;
+  _renderAppealStep();
+};
+
+window._appealSubmitFinal = async () => {
+  const checks = document.querySelectorAll('[id^="appeal-agree-"]');
+  const allChecked = Array.from(checks).every(c => c.checked);
+  if (!allChecked) { showToast("すべての項目に同意してください","error"); return; }
+
+  try {
+    await setDoc(doc(db,"artifacts",ROOM,"public","data","appeals",_appealPost.id), {
+      postId:    _appealPost.id,
+      authorId:  currentUser.uid,
+      reasons:   _appealData.reasons,
+      detail:    _appealData.detail,
+      status:    "pending",
+      createdAt: serverTimestamp(),
+      deadline:  new Date(Date.now() + 30*24*60*60*1000),
+    });
+    document.getElementById("appeal-modal")?.remove();
+    showToast("異議申し立てを送信しました。30日以内に審査されます。","success");
+  } catch(e) { showToast("エラー: "+e.message,"error"); }
+};
+
+// 旧関数（互換性）
+window._appealSubmit = window._appealSubmitFinal;
 
 window.doSort = async m => {
   sortMode = m;

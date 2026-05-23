@@ -5,55 +5,61 @@
       "firebase.json",
       "**/.*",
       "**/node_modules/**",
-      "index.html"
+      "sitemap.xml"
     ],
     "rewrites": [
       {
-        "source": "/api/debug",
-        "function": {
-          "functionId": "debug",
-          "region": "asia-northeast1"
-        }
+        "source": "/sitemap.xml",
+        "function": "sitemap"
       },
       {
         "source": "/api/ogimage",
-        "function": {
-          "functionId": "ogimage",
-          "region": "asia-northeast1"
-        }
+        "function": "ogimage",
+        "region": "asia-northeast1"
       },
       {
-        "source": "/blog",
-        "destination": "/blog.html"
+        "source": "/api/debug",
+        "function": "debug",
+        "region": "asia-northeast1"
       },
       {
-        "source": "/blog.html",
-        "destination": "/blog.html"
+        "source": "/share/**",
+        "function": "ssr",
+        "region": "asia-northeast1"
+      },
+      {
+        "source": "/{math,english,japanese,science,physics,chemistry,biology,social,history,geography,arithmetic,junior,high,elementary}/**",
+        "function": "ssrRoutes",
+        "region": "asia-northeast1"
+      },
+      {
+        "source": "/{math,english,japanese,science,physics,chemistry,biology,social,history,geography,arithmetic,junior,high,elementary}",
+        "function": "ssrRoutes",
+        "region": "asia-northeast1"
+      },
+      {
+        "source": "/other/**",
+        "function": "ssr",
+        "region": "asia-northeast1"
+      },
+      {
+        "source": "/post",
+        "function": "ssr",
+        "region": "asia-northeast1"
+      },
+      {
+        "source": "/post/**",
+        "function": "ssr",
+        "region": "asia-northeast1"
       },
       {
         "source": "**",
-        "function": {
-          "functionId": "ssr",
-          "region": "asia-northeast1"
-        }
+        "destination": "/index.html"
       }
     ],
     "cleanUrls": true,
     "trailingSlash": false,
     "headers": [
-      {
-        "source": "/sitemap.xml",
-        "headers": [
-          {
-            "key": "Content-Type",
-            "value": "application/xml; charset=utf-8"
-          },
-          {
-            "key": "Cache-Control",
-            "value": "public, max-age=3600"
-          }
-        ]
-      },
       {
         "source": "**/*.@(js|css|png|jpg|jpeg|gif|webp|svg|ico|woff|woff2)",
         "headers": [
@@ -83,10 +89,37 @@
             "value": "no-referrer-when-downgrade"
           }
         ]
+      },
+      {
+        "source": "**/*.mp4",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "video/mp4"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000"
+          },
+          {
+            "key": "Accept-Ranges",
+            "value": "bytes"
+          },
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          }
+        ]
       }
     ]
   },
   "functions": {
-    "source": "functions"
+    "source": "functions",
+    "predeploy": [
+      "node copy-template.js"
+    ]
+  },
+  "firestore": {
+    "indexes": "firestore.indexes.json"
   }
 }

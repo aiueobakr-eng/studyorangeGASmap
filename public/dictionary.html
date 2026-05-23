@@ -1,28 +1,161 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" prefix="og: https://ogp.me/ns#">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-    <!-- ★ SEO基本メタタグ（動的に上書きされる） -->
-    <title>Studytips - 学習百科事典</title>
-    <meta name="description"    id="meta-description"    content="学習百科事典Studytips。小中高生のための学習・勉強用語辞典です。数学・英語・理科・社会など各教科の用語をわかりやすく解説しています。">
-    <meta name="keywords"       content="学習,勉強,用語,辞典,百科事典,数学,英語,理科,社会,国語,小学生,中学生,高校生">
-    <meta name="robots"         content="index, follow">
-    <meta property="og:site_name" content="Studytips">
-    <meta property="og:type"      id="og-type"         content="website">
-    <meta property="og:title"     id="og-title"        content="Studytips - 学習百科事典">
-    <meta property="og:description" id="og-description" content="学習百科事典Studytips。小中高生のための学習・勉強用語辞典です。">
-    <meta property="og:url"       id="og-url"          content="https://skyseed-7ea9c.web.app/dictionary.html">
-    <meta property="og:image"     content="https://skyseed-7ea9c.web.app/ogp.png">
-    <meta name="twitter:card"     content="summary">
-    <link rel="canonical"         id="canonical-link"  href="https://skyseed-7ea9c.web.app/dictionary.html">
+    <title>Studytips - 学習百科事典｜勉強用語をわかりやすく解説</title>
+
+    <!-- ★ SEO基本メタタグ -->
+    <meta name="description" id="meta-description"
+        content="学習百科事典Studytips（スタディチップス）。小中高生のための勉強用語辞典。数学・英語・理科・社会など各教科の用語をわかりやすく解説。無料で使える学習辞典サイトです。">
+    <meta name="keywords"
+        content="Studytips,スタディチップス,学習百科事典,勉強用語辞典,学習辞典,勉強用語,学習サイト,無料,小学生,中学生,高校生,数学,英語,理科,社会,国語,物理,化学,古文,用語解説">
+    <!-- max-snippet等はindex.htmlに合わせる -->
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+    <link rel="canonical" id="canonical-link" href="https://skyseed-7ea9c.web.app/dictionary.html">
+
+    <!-- ★ OGP（index.htmlに合わせて画像サイズ・altを追加） -->
+    <meta property="og:site_name"    content="Studytips（スタディチップス）">
+    <meta property="og:type"         id="og-type"        content="website">
+    <meta property="og:title"        id="og-title"       content="Studytips - 学習百科事典｜勉強用語をわかりやすく解説">
+    <meta property="og:description"  id="og-description" content="学習百科事典Studytips。小中高生のための勉強用語辞典です。">
+    <meta property="og:url"          id="og-url"         content="https://skyseed-7ea9c.web.app/dictionary.html">
+    <meta property="og:image"        content="https://skyseed-7ea9c.web.app/ogp.png">
+    <meta property="og:image:width"  content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt"    content="Studytips（スタディチップス）- 小中高生の学習百科事典">
+    <meta property="og:locale"       content="ja_JP">
+
+    <!-- ★ Twitterカード（summary_large_imageに変更） -->
+    <meta name="twitter:card"        content="summary_large_image">
+    <meta name="twitter:title"       content="Studytips - 学習百科事典｜勉強用語をわかりやすく解説">
+    <meta name="twitter:description" content="学習百科事典Studytips。小中高生のための勉強用語辞典。数学・英語・理科・社会などの用語を無料で解説。">
+    <meta name="twitter:image"       content="https://skyseed-7ea9c.web.app/ogp.png">
+
+    <!-- ★ PWA（index.htmlに合わせて追加） -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#C2410C">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Studytips">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <!-- ★ JSON-LD 構造化データ（サイト全体分・静的）
+         index.htmlと同じく @graph 形式で複数スキーマを定義 -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://skyseed-7ea9c.web.app/#website",
+          "url": "https://skyseed-7ea9c.web.app/",
+          "name": "Studytips",
+          "alternateName": ["スタディチップス", "学習百科事典Studytips"],
+          "description": "小学生・中学生・高校生のための学習・勉強用語辞典サイト",
+          "inLanguage": "ja",
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": {
+              "@type": "EntryPoint",
+              "urlTemplate": "https://skyseed-7ea9c.web.app/dictionary.html?word={search_term_string}"
+            },
+            "query-input": "required name=search_term_string"
+          }
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://skyseed-7ea9c.web.app/#organization",
+          "name": "Studytips",
+          "alternateName": ["スタディチップス"],
+          "url": "https://skyseed-7ea9c.web.app/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://skyseed-7ea9c.web.app/icon.png",
+            "width": 512,
+            "height": 512
+          }
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://skyseed-7ea9c.web.app/dictionary.html#webpage",
+          "url": "https://skyseed-7ea9c.web.app/dictionary.html",
+          "name": "Studytips - 学習百科事典｜勉強用語をわかりやすく解説",
+          "description": "小学生・中学生・高校生のための学習百科事典。数学・英語・理科・社会などの用語をわかりやすく解説。",
+          "isPartOf": { "@id": "https://skyseed-7ea9c.web.app/#website" },
+          "publisher": { "@id": "https://skyseed-7ea9c.web.app/#organization" },
+          "inLanguage": "ja",
+          "breadcrumb": {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://skyseed-7ea9c.web.app/" },
+              { "@type": "ListItem", "position": 2, "name": "学習百科事典", "item": "https://skyseed-7ea9c.web.app/dictionary.html" }
+            ]
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Studytips（スタディチップス）とは何ですか？",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Studytips（スタディチップス）は、小学生・中学生・高校生のための学習百科事典です。数学・英語・国語・理科・社会など全科目の勉強用語をわかりやすく解説しています。"
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Studytipsは無料で使えますか？",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "はい、Studytipsは完全無料でご利用いただけます。すべての用語解説を無料で閲覧できます。"
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Studytipsで対応している科目は何ですか？",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "数学・英語・国語・理科・社会・算数・物理・化学・生物・地理・歴史・古文など、小学生・中学生・高校生のほぼ全科目に対応しています。"
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Studytipsの記事は誰でも編集できますか？",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Googleアカウントでログインし、認証済みユーザーになることで記事の作成・編集ができます。ウィキペディアのように皆で作り上げる学習辞典です。"
+              }
+            }
+          ]
+        },
+        {
+          "@type": "EducationalOrganization",
+          "name": "Studytips",
+          "alternateName": "スタディチップス",
+          "url": "https://skyseed-7ea9c.web.app/dictionary.html",
+          "description": "小学生・中学生・高校生の学習を支援するオンライン学習百科事典",
+          "educationalLevel": ["小学生", "中学生", "高校生"],
+          "teaches": ["数学", "英語", "国語", "理科", "社会", "算数", "物理", "化学", "生物", "地理", "歴史", "古文"]
+        }
+      ]
+    }
+    </script>
+
+    <!-- ★ 記事ページ用JSON-LD（JSから動的に差し込む） -->
+    <script id="json-ld-article" type="application/ld+json"></script>
 
     <link rel="icon" type="image/png" href="icon.png">
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- ★ index.htmlと同じフォント -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://www.google.com/recaptcha/api.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jsdiff/5.1.0/diff.min.js"></script>
+    <!-- ★ DOMPurify: XSS対策 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
     <style>
         :root {
             --primary: #C2410C;
@@ -32,12 +165,12 @@
             --text-muted: #6B7280;
             --border-color: #E5E7EB;
         }
-        body { 
-            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif; 
-            background-color: var(--bg-color); 
-            color: var(--text-main); 
-            line-height: 1.6; 
-            overscroll-behavior-y: none; 
+        body {
+            font-family: 'Noto Sans JP', 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            overscroll-behavior-y: none;
         }
         .dic-header { padding-bottom: 16px; margin-bottom: 24px; }
         .dic-yomi { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 4px; }
@@ -77,56 +210,72 @@
         .con-item-num { color: #aaa; font-size: 0.75rem; min-width: 18px; }
         .an-section-header { background: var(--primary); color: white; padding: 6px 12px; border-radius: 4px; margin: 24px 0 12px 0; font-weight: bold; font-size: 1rem; display: inline-flex; align-items: center; gap: 8px; }
         .an-section-num { background: rgba(255,255,255,0.3); font-size: 0.75rem; font-weight: bold; padding: 2px 6px; border-radius: 4px; }
-        .accordion-header { cursor: pointer; user-select: none; }
-        .accordion-header:hover { color: var(--primary-hover); }
-        .accordion-icon { display: inline-block; width: 1.2em; text-align: center; color: var(--primary); font-size: 0.8em; margin-right: 4px; }
-        .accordion-content { display: none; }
-        .accordion-content.open { display: block; animation: fadeIn 0.2s ease-out; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         .animate-fade-in { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         .circle-check { appearance: none; -webkit-appearance: none; width: 1.1rem; height: 1.1rem; border: 2px solid #D1D5DB; border-radius: 50%; outline: none; cursor: pointer; position: relative; background-color: #fff; transition: all 0.2s; }
         .circle-check:checked { background-color: #F97316; border-color: #F97316; }
         .circle-check:checked::after { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 0.4rem; height: 0.4rem; background-color: white; border-radius: 50%; }
         .suggestion-item { padding: 10px 16px; cursor: pointer; border-bottom: 1px solid #f3f4f6; font-size: 0.9rem; transition: background 0.2s; color: #374151; }
         .suggestion-item:last-child { border-bottom: none; }
         .suggestion-item:hover { background-color: #f9fafb; color: var(--primary); }
+        /* ★ index.htmlに合わせてsr-only定義 */
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <header class="bg-white border-b border-gray-200 sticky top-0 z-[40] shadow-sm">
+<!-- ★ index.htmlと同じ手法: クローラー向けsr-onlyコンテンツ（画面には表示されない） -->
+<div class="sr-only" aria-label="サイト説明">
+    <h1>Studytips（スタディチップス）- 小中高生の学習百科事典</h1>
+    <p>
+        Studytips（スタディチップス）は、小学生・中学生・高校生が数学・英語・国語・理科・社会などの
+        勉強用語をわかりやすく調べられる無料の学習百科事典です。
+    </p>
+    <nav aria-label="主なコンテンツ">
+        <ul>
+            <li><a href="/">ホーム - StudyOrange（スタディオレンジ）</a></li>
+            <li><a href="/dictionary.html">学習百科事典 Studytips</a></li>
+        </ul>
+    </nav>
+</div>
+
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-[40] shadow-sm" role="banner">
         <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3 shrink-0">
-                <button id="header-back-btn" onclick="showListView()" class="hidden text-gray-500 hover:text-orange-700" title="辞書ホームへ戻る"><i class="fa-solid fa-arrow-left text-lg"></i></button>
+                <button id="header-back-btn" onclick="showListView()" class="hidden text-gray-500 hover:text-orange-700" title="辞書ホームへ戻る" aria-label="辞書ホームへ戻る"><i class="fa-solid fa-arrow-left text-lg"></i></button>
                 <h1 class="font-bold text-xl cursor-pointer tracking-tight whitespace-nowrap" onclick="showListView()" style="color: var(--primary);">Studytips</h1>
             </div>
             <div class="flex-1 max-w-sm hidden sm:block ml-auto relative">
-                <div class="search-box">
-                    <input type="text" id="header-search-input" placeholder="辞書を検索..." class="py-1.5 px-3 text-sm" oninput="filterWords(this.value);">
-                    <button class="py-1.5 px-4 text-sm" onclick="filterWords(document.getElementById('header-search-input').value)"><i class="fa-solid fa-magnifying-glass"></i></button>
-                </div>
-                <div id="pc-suggestions" class="absolute left-0 right-0 top-full bg-white border border-gray-200 shadow-xl rounded-b-md z-[100] hidden overflow-hidden"></div>
+                <form onsubmit="filterWords(document.getElementById('header-search-input').value); return false;" role="search" aria-label="辞書を検索">
+                    <div class="search-box">
+                        <input type="text" id="header-search-input" placeholder="辞書を検索..." class="py-1.5 px-3 text-sm" oninput="filterWords(this.value);" aria-label="キーワードを入力">
+                        <button class="py-1.5 px-4 text-sm" type="submit" aria-label="検索"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    </div>
+                </form>
+                <div id="pc-suggestions" class="absolute left-0 right-0 top-full bg-white border border-gray-200 shadow-xl rounded-b-md z-[100] hidden overflow-hidden" role="listbox"></div>
             </div>
             <div class="flex items-center gap-3 shrink-0">
                 <button onclick="openEditView()" class="btn-primary text-sm shadow-sm hidden sm:flex"><i class="fa-solid fa-pen"></i> 新規記事作成</button>
-                <button onclick="openEditView()" class="btn-primary text-sm shadow-sm sm:hidden"><i class="fa-solid fa-pen"></i></button>
+                <button onclick="openEditView()" class="btn-primary text-sm shadow-sm sm:hidden" aria-label="新規記事作成"><i class="fa-solid fa-pen"></i></button>
                 <button id="header-login-btn" onclick="showLoginModal()" class="text-sm font-bold text-gray-600 hover:text-orange-700 whitespace-nowrap hidden">ログイン</button>
                 <div id="header-user-info" class="flex items-center gap-2">
                     <span id="header-user-name" class="text-sm font-bold text-gray-700 whitespace-nowrap truncate max-w-[100px]">読み込み中...</span>
-                    <button onclick="signOutUser()" class="text-xs text-red-500 hover:underline whitespace-nowrap"><i class="fa-solid fa-right-from-bracket"></i></button>
+                    <button onclick="signOutUser()" class="text-xs text-red-500 hover:underline whitespace-nowrap" aria-label="ログアウト"><i class="fa-solid fa-right-from-bracket"></i></button>
                 </div>
             </div>
         </div>
         <div class="sm:hidden px-4 pb-3 relative">
-            <div class="search-box">
-                <input type="text" id="mobile-search-input" placeholder="辞書を検索..." class="py-1.5 px-3 text-sm" oninput="filterWords(this.value);">
-                <button class="py-1.5 px-4 text-sm" onclick="filterWords(document.getElementById('mobile-search-input').value)"><i class="fa-solid fa-magnifying-glass"></i></button>
-            </div>
-            <div id="mobile-suggestions" class="absolute left-4 right-4 top-full bg-white border border-gray-200 shadow-xl rounded-b-md z-[100] hidden overflow-hidden" style="margin-top:-12px;"></div>
+            <form onsubmit="filterWords(document.getElementById('mobile-search-input').value); return false;" role="search" aria-label="辞書を検索（モバイル）">
+                <div class="search-box">
+                    <input type="text" id="mobile-search-input" placeholder="辞書を検索..." class="py-1.5 px-3 text-sm" oninput="filterWords(this.value);" aria-label="キーワードを入力">
+                    <button class="py-1.5 px-4 text-sm" type="submit" aria-label="検索"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </div>
+            </form>
+            <div id="mobile-suggestions" class="absolute left-4 right-4 top-full bg-white border border-gray-200 shadow-xl rounded-b-md z-[100] hidden overflow-hidden" style="margin-top:-12px;" role="listbox"></div>
         </div>
     </header>
 
-    <main class="w-full max-w-none mx-auto p-4 md:p-6 flex flex-col min-h-screen relative">
+    <main class="w-full max-w-none mx-auto p-4 md:p-6 flex flex-col min-h-screen relative" role="main">
         <div id="view-list" class="block animate-fade-in bg-white px-0 py-6 md:py-8">
             <div class="text-center mb-8">
                 <h2 class="text-2xl font-bold mb-2 text-gray-800">学習百科事典 Studytips</h2>
@@ -135,10 +284,10 @@
             <div class="flex justify-between items-center mb-4 border-b-2 border-gray-800 pb-2">
                 <h2 class="font-bold text-lg text-gray-800">最近更新された記事</h2>
             </div>
-            <div id="word-list" class="space-y-0"></div>
+            <div id="word-list" class="space-y-0" aria-live="polite"></div>
         </div>
 
-        <div id="view-detail" class="hidden animate-fade-in bg-white px-0 py-6 md:py-10 min-h-screen">
+        <div id="view-detail" class="hidden animate-fade-in bg-white px-0 py-6 md:py-10 min-h-screen" role="article">
             <div class="dic-header">
                 <div class="flex justify-between items-start gap-4">
                     <div class="flex-1">
@@ -154,17 +303,27 @@
                     <div class="flex flex-col gap-2 shrink-0">
                         <button onclick="openHistoryModal(currentWordId)" class="btn-edit shrink-0"><i class="fa-solid fa-clock-rotate-left text-gray-400"></i> 編集履歴</button>
                         <button onclick="openEditView(currentWordId)" class="btn-edit shrink-0"><i class="fa-solid fa-pen-to-square text-orange-500"></i> 編集する</button>
+                        <button onclick="openReportModal()" class="btn-edit shrink-0" style="color:#ef4444;border-color:#fecaca;"><i class="fa-solid fa-flag" style="color:#ef4444;"></i> 報告</button>
                     </div>
                 </div>
                 <div class="dic-meta mt-3">
                     <span title="最終更新日時"><i class="fa-solid fa-clock"></i> <span id="detail-updated"></span></span>
                     <span title="最終更新者"><i class="fa-solid fa-user-pen"></i> <span id="detail-author"></span></span>
+                    <span title="総閲覧数"><i class="fa-solid fa-eye"></i> <span id="detail-view-count">-</span></span>
                 </div>
             </div>
             <div id="detail-content" class="dic-content mt-8 pb-10"></div>
         </div>
 
         <div id="view-edit" class="hidden flex-col h-full animate-fade-in bg-white px-0 py-6 md:py-8 min-h-screen">
+            <!-- ★ 下書き復元バナー -->
+            <div id="draft-banner" class="hidden mb-4 bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 flex items-center justify-between gap-3">
+                <span class="text-sm text-amber-800 font-bold"><i class="fa-solid fa-floppy-disk mr-2"></i>保存済みの下書きがあります</span>
+                <div class="flex gap-2">
+                    <button onclick="restoreDraft()" class="text-xs bg-amber-500 text-white px-3 py-1.5 rounded font-bold hover:bg-amber-600">復元する</button>
+                    <button onclick="discardDraft()" class="text-xs border border-amber-300 text-amber-700 px-3 py-1.5 rounded font-bold hover:bg-amber-100">削除</button>
+                </div>
+            </div>
             <div class="flex justify-between items-center mb-6 border-b border-gray-200 pb-4">
                 <h2 class="font-bold text-gray-800 text-xl" id="edit-heading">記事の編集</h2>
                 <div class="flex gap-2">
@@ -228,7 +387,7 @@
                         </div>
                     </div>
                     <div id="editor-container" class="flex-1 flex flex-col border border-gray-300 rounded focus-within:border-orange-600 focus-within:ring-1 focus-within:ring-orange-600 overflow-hidden">
-                        <div id="dic-toolbar" class="flex-none bg-gray-50 border-b border-gray-300 p-1.5 flex items-center gap-2 overflow-x-auto">
+                        <div id="dic-toolbar" class="flex-none bg-gray-50 border-b border-gray-300 p-1.5 flex items-center gap-2 overflow-x-auto" role="toolbar" aria-label="編集ツールバー">
                             <div class="flex items-center gap-1 border-r border-gray-300 pr-2 shrink-0">
                                 <button type="button" onclick="execCmd('formatBlock', 'H1')" class="p-1.5 hover:bg-gray-200 rounded text-sm font-bold" title="見出し">H1</button>
                                 <button type="button" onclick="execCmd('bold')" class="p-1.5 hover:bg-gray-200 rounded text-sm font-bold" title="太字"><i class="fa-solid fa-bold"></i></button>
@@ -248,7 +407,7 @@
                                 <button type="button" onclick="insertDicAn()" class="px-2 py-1.5 hover:bg-gray-200 rounded text-xs font-bold text-purple-600 flex items-center gap-1" title="見出しアンカー"><i class="fa-solid fa-heading"></i> AN</button>
                             </div>
                         </div>
-                        <div id="edit-content" contenteditable="true" class="flex-1 p-4 outline-none text-base leading-relaxed dic-content bg-white overflow-y-auto" placeholder="記事の解説を入力..."></div>
+                        <div id="edit-content" contenteditable="true" class="flex-1 p-4 outline-none text-base leading-relaxed dic-content bg-white overflow-y-auto" placeholder="記事の解説を入力..." aria-label="記事本文を入力"></div>
                     </div>
                     <div id="preview-container" class="hidden flex-1 border border-gray-300 rounded p-6 bg-white overflow-y-auto dic-content"></div>
                 </div>
@@ -257,7 +416,7 @@
     </main>
 
     <!-- ログインモーダル -->
-    <div id="login-modal" class="fixed inset-0 z-[110] bg-black/50 hidden items-center justify-center backdrop-blur-sm p-4">
+    <div id="login-modal" class="fixed inset-0 z-[110] bg-black/50 hidden items-center justify-center backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-label="ログイン">
         <div class="bg-white w-full max-w-sm rounded shadow-xl p-8 text-center animate-fade-in">
             <div class="w-16 h-16 bg-orange-50 rounded-full flex items-center justify-center mx-auto mb-4">
                 <i class="fa-solid fa-book-open text-orange-500 text-2xl"></i>
@@ -272,14 +431,18 @@
     </div>
 
     <!-- 編集履歴モーダル -->
-    <div id="history-modal" class="fixed inset-0 z-[110] bg-black/50 hidden items-center justify-center backdrop-blur-sm p-4">
+    <div id="history-modal" class="fixed inset-0 z-[110] bg-black/50 hidden items-center justify-center backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-label="編集履歴">
         <div class="bg-white w-full max-w-lg rounded shadow-xl flex flex-col max-h-[80vh] animate-fade-in">
             <div class="p-4 border-b flex justify-between items-center bg-gray-50">
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-3 flex-wrap">
                     <h3 class="font-bold text-gray-800"><i class="fa-solid fa-clock-rotate-left mr-2 text-gray-500"></i>編集履歴</h3>
                     <button id="btn-enter-compare" onclick="toggleCompareMode()" class="bg-gray-200 text-gray-500 hover:bg-gray-300 px-3 py-1 rounded text-xs font-bold transition-colors">比較する</button>
+                    <!-- ★ 運営専用ボタン（admin時のみ表示） -->
+                    <button id="btn-admin-article" onclick="openAdminArticleModal()" class="hidden bg-orange-100 text-orange-700 hover:bg-orange-200 px-3 py-1 rounded text-xs font-bold transition-colors border border-orange-300">
+                        <i class="fa-solid fa-shield-halved mr-1"></i>運営管理
+                    </button>
                 </div>
-                <button onclick="closeHistoryModal()" class="text-gray-500 hover:text-gray-800 text-xl">×</button>
+                <button onclick="closeHistoryModal()" class="text-gray-500 hover:text-gray-800 text-xl" aria-label="閉じる">×</button>
             </div>
             <div id="compare-instruction-area" class="hidden px-4 pt-3 pb-3 border-b text-sm text-gray-700 bg-white justify-between items-center">
                 <span>比較対象を2個選んでください。</span>
@@ -290,11 +453,11 @@
     </div>
 
     <!-- 差分モーダル -->
-    <div id="diff-modal" class="fixed inset-0 z-[120] bg-black/50 hidden items-center justify-center backdrop-blur-sm p-4">
+    <div id="diff-modal" class="fixed inset-0 z-[120] bg-black/50 hidden items-center justify-center backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-label="差分比較">
         <div class="bg-white w-full max-w-5xl rounded shadow-xl flex flex-col max-h-[90vh] animate-fade-in">
             <div class="p-4 border-b flex justify-between items-center bg-gray-50">
                 <h3 class="font-bold text-gray-800"><i class="fa-solid fa-code-compare mr-2 text-gray-500"></i>変更内容の差分</h3>
-                <button onclick="closeDiffModal()" class="text-gray-500 hover:text-gray-800 text-xl">×</button>
+                <button onclick="closeDiffModal()" class="text-gray-500 hover:text-gray-800 text-xl" aria-label="閉じる">×</button>
             </div>
             <div class="p-4 overflow-y-auto flex-1 bg-gray-100 flex flex-col md:flex-row gap-4">
                 <div class="flex-1 bg-white p-4 rounded border border-gray-200 overflow-y-auto">
@@ -309,13 +472,191 @@
         </div>
     </div>
 
-    <div id="toast-container" class="fixed top-14 right-4 z-[150] flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toast-container" class="fixed top-14 right-4 z-[150] flex flex-col gap-2 pointer-events-none" aria-live="assertive"></div>
+
+    <!-- ★ 報告モーダル -->
+    <div id="report-modal" class="fixed inset-0 z-[200] bg-black/50 hidden items-center justify-center backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-label="記事の報告">
+        <div class="bg-white w-full max-w-md rounded-xl shadow-2xl flex flex-col max-h-[90vh] animate-fade-in">
+            <div class="p-5 border-b flex items-center justify-between flex-shrink-0">
+                <h3 class="font-bold text-lg text-gray-800 flex items-center gap-2">
+                    <i class="fa-solid fa-flag text-red-500"></i> 記事の報告
+                </h3>
+                <button onclick="closeReportModal()" class="text-gray-400 hover:text-gray-600 text-xl leading-none" aria-label="閉じる">×</button>
+            </div>
+            <div class="p-5 overflow-y-auto flex-1 space-y-4">
+                <p class="text-sm text-gray-500">報告する理由を選択し、詳しい内容を入力してください。</p>
+                <!-- 報告理由ラジオ -->
+                <div class="space-y-2" role="radiogroup" aria-label="報告理由">
+                    <label class="flex items-start gap-3 p-3 rounded-lg border border-gray-200 cursor-pointer hover:bg-red-50 hover:border-red-200 transition-colors has-[:checked]:bg-red-50 has-[:checked]:border-red-300">
+                        <input type="radio" name="report-reason" value="1" class="mt-0.5 accent-red-500 shrink-0">
+                        <span class="text-sm text-gray-700"><span class="font-bold text-gray-900">①</span> 短時間に過剰な編集が繰り返されている</span>
+                    </label>
+                    <label class="flex items-start gap-3 p-3 rounded-lg border border-gray-200 cursor-pointer hover:bg-red-50 hover:border-red-200 transition-colors has-[:checked]:bg-red-50 has-[:checked]:border-red-300">
+                        <input type="radio" name="report-reason" value="2" class="mt-0.5 accent-red-500 shrink-0">
+                        <span class="text-sm text-gray-700"><span class="font-bold text-gray-900">②</span> 解説を目的としない、個人的な主張が記事に入っている</span>
+                    </label>
+                    <label class="flex items-start gap-3 p-3 rounded-lg border border-gray-200 cursor-pointer hover:bg-red-50 hover:border-red-200 transition-colors has-[:checked]:bg-red-50 has-[:checked]:border-red-300">
+                        <input type="radio" name="report-reason" value="3" class="mt-0.5 accent-red-500 shrink-0">
+                        <span class="text-sm text-gray-700"><span class="font-bold text-gray-900">③</span> 記事名に問題のある情報が含まれている</span>
+                    </label>
+                    <label class="flex items-start gap-3 p-3 rounded-lg border border-gray-200 cursor-pointer hover:bg-red-50 hover:border-red-200 transition-colors has-[:checked]:bg-red-50 has-[:checked]:border-red-300">
+                        <input type="radio" name="report-reason" value="4" class="mt-0.5 accent-red-500 shrink-0">
+                        <span class="text-sm text-gray-700"><span class="font-bold text-gray-900">④</span> 運営による一時的な記事の保護が必要</span>
+                    </label>
+                    <label class="flex items-start gap-3 p-3 rounded-lg border border-gray-200 cursor-pointer hover:bg-red-50 hover:border-red-200 transition-colors has-[:checked]:bg-red-50 has-[:checked]:border-red-300">
+                        <input type="radio" name="report-reason" value="5" class="mt-0.5 accent-red-500 shrink-0">
+                        <span class="text-sm text-gray-700"><span class="font-bold text-gray-900">⑤</span> 編集履歴に個人情報など残ってはいけないものが含まれている</span>
+                    </label>
+                    <label class="flex items-start gap-3 p-3 rounded-lg border border-gray-200 cursor-pointer hover:bg-red-50 hover:border-red-200 transition-colors has-[:checked]:bg-red-50 has-[:checked]:border-red-300">
+                        <input type="radio" name="report-reason" value="6" class="mt-0.5 accent-red-500 shrink-0">
+                        <span class="text-sm text-gray-700"><span class="font-bold text-gray-900">その他</span> ガイドラインに違反している</span>
+                    </label>
+                </div>
+                <!-- 詳細入力 -->
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">
+                        詳しい内容 <span class="text-red-500">*</span>
+                        <span class="text-xs font-normal text-gray-400">（必須・10文字以上）</span>
+                    </label>
+                    <textarea id="report-detail" rows="4"
+                        placeholder="具体的にどのような問題があるか記入してください。"
+                        class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-red-300 focus:border-red-400 outline-none resize-none font-sans"
+                        oninput="checkReportForm()"></textarea>
+                    <p class="text-xs text-gray-400 mt-1">報告内容は運営メールに直接送信されます。</p>
+                </div>
+            </div>
+            <div class="p-4 border-t flex gap-3 flex-shrink-0">
+                <button onclick="closeReportModal()" class="flex-1 py-2.5 text-gray-500 hover:bg-gray-100 rounded-lg text-sm font-bold transition-colors">キャンセル</button>
+                <button onclick="submitReport()" id="report-submit-btn" disabled
+                    class="flex-1 py-2.5 bg-red-500 text-white rounded-lg text-sm font-bold disabled:bg-gray-300 disabled:cursor-not-allowed hover:bg-red-600 transition-colors shadow-sm">
+                    報告を送信
+                </button>
+            </div>
+        </div>
+    </div>
+
+<!-- ★ クローラー向けフッター -->
+<footer class="sr-only" aria-label="フッター情報">
+    <nav aria-label="サイト情報">
+        <h2>Studytips（スタディチップス）について</h2>
+        <p>Studytips（スタディチップス）は、小学生・中学生・高校生が数学・英語・国語・理科・社会などの勉強用語を無料で調べられる学習百科事典です。</p>
+        <ul>
+            <li>対象: 小学生・中学生・高校生</li>
+            <li>科目: 数学・英語・国語・理科・社会・算数・物理・化学・生物・地理・歴史・古文</li>
+            <li>機能: 用語検索・用語解説・記事編集・編集履歴</li>
+            <li>料金: 無料</li>
+        </ul>
+    </nav>
+</footer>
+
+<!-- ★ 履歴からのユーザー報告モーダル -->
+<div id="user-report-modal" class="fixed inset-0 z-[210] bg-black/50 hidden items-center justify-center backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <div class="bg-white w-full max-w-md rounded-xl shadow-2xl flex flex-col animate-fade-in">
+        <div class="p-5 border-b flex items-center justify-between">
+            <h3 class="font-bold text-lg text-gray-800 flex items-center gap-2">
+                <i class="fa-solid fa-user-slash text-red-500"></i> ユーザーを報告
+            </h3>
+            <button onclick="closeUserReportModal()" class="text-gray-400 hover:text-gray-600 text-xl" aria-label="閉じる">×</button>
+        </div>
+        <div class="p-5 space-y-4">
+            <div class="bg-gray-50 rounded-lg px-4 py-3 text-sm text-gray-700">
+                報告対象: <span id="user-report-target-name" class="font-bold text-gray-900"></span>
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-gray-700 mb-1">
+                    報告内容 <span class="text-red-500">*</span>
+                    <span class="text-xs font-normal text-gray-400">（必須・10文字以上）</span>
+                </label>
+                <textarea id="user-report-message" rows="4"
+                    placeholder="このユーザーのどのような行動が問題だったか具体的に記入してください。"
+                    class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:ring-2 focus:ring-red-300 outline-none resize-none"
+                    oninput="checkUserReportForm()"></textarea>
+            </div>
+        </div>
+        <div class="p-4 border-t flex gap-3">
+            <button onclick="closeUserReportModal()" class="flex-1 py-2.5 text-gray-500 hover:bg-gray-100 rounded-lg text-sm font-bold">キャンセル</button>
+            <button onclick="submitUserReport()" id="user-report-submit-btn" disabled
+                class="flex-1 py-2.5 bg-red-500 text-white rounded-lg text-sm font-bold disabled:bg-gray-300 disabled:cursor-not-allowed hover:bg-red-600 shadow-sm">
+                報告を送信
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ★ 運営管理モーダル -->
+<div id="admin-article-modal" class="fixed inset-0 z-[210] bg-black/50 hidden items-center justify-center backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <div class="bg-white w-full max-w-lg rounded-xl shadow-2xl flex flex-col max-h-[92vh] animate-fade-in">
+        <div class="p-5 border-b flex items-center justify-between bg-orange-50 flex-shrink-0">
+            <h3 class="font-bold text-lg text-orange-800 flex items-center gap-2">
+                <i class="fa-solid fa-shield-halved text-orange-600"></i> 運営管理パネル
+            </h3>
+            <button onclick="closeAdminArticleModal()" class="text-gray-400 hover:text-gray-600 text-xl" aria-label="閉じる">×</button>
+        </div>
+        <div class="overflow-y-auto flex-1 divide-y divide-gray-100">
+
+            <!-- 記事保護設定 -->
+            <div class="p-5 space-y-3">
+                <h4 class="font-bold text-sm text-gray-700 flex items-center gap-2"><i class="fa-solid fa-lock text-orange-500"></i> 記事の編集保護</h4>
+                <div class="space-y-2" role="radiogroup">
+                    <label class="flex items-center gap-3 p-3 rounded-lg border cursor-pointer hover:bg-orange-50 has-[:checked]:bg-orange-50 has-[:checked]:border-orange-300 transition-colors">
+                        <input type="radio" name="protection-level" value="none" class="accent-orange-500">
+                        <div><div class="text-sm font-bold text-gray-800">保護なし（デフォルト）</div><div class="text-xs text-gray-500">公認ユーザーが編集可能</div></div>
+                    </label>
+                    <label class="flex items-center gap-3 p-3 rounded-lg border cursor-pointer hover:bg-orange-50 has-[:checked]:bg-orange-50 has-[:checked]:border-orange-300 transition-colors">
+                        <input type="radio" name="protection-level" value="verified_only" class="accent-orange-500">
+                        <div><div class="text-sm font-bold text-gray-800">公認ユーザーのみ編集可能</div><div class="text-xs text-gray-500">認証済みユーザーに限定</div></div>
+                    </label>
+                    <label class="flex items-center gap-3 p-3 rounded-lg border cursor-pointer hover:bg-orange-50 has-[:checked]:bg-orange-50 has-[:checked]:border-orange-300 transition-colors">
+                        <input type="radio" name="protection-level" value="admin_only" class="accent-orange-500">
+                        <div><div class="text-sm font-bold text-red-700">運営以外の全ユーザー編集不可</div><div class="text-xs text-gray-500">管理者のみ編集できる完全保護</div></div>
+                    </label>
+                </div>
+                <button onclick="applyProtectionLevel()" class="w-full py-2 bg-orange-500 text-white rounded-lg text-sm font-bold hover:bg-orange-600">保護設定を適用</button>
+            </div>
+
+            <!-- 編集履歴設定 -->
+            <div class="p-5 space-y-3">
+                <h4 class="font-bold text-sm text-gray-700 flex items-center gap-2"><i class="fa-solid fa-eye-slash text-orange-500"></i> 編集履歴の表示設定</h4>
+                <label class="flex items-center justify-between p-3 rounded-lg border cursor-pointer hover:bg-gray-50">
+                    <div><div class="text-sm font-bold text-gray-800">履歴の内容を非表示</div><div class="text-xs text-gray-500">エントリーは残るが詳細を非表示にする</div></div>
+                    <input type="checkbox" id="admin-history-redacted" class="w-4 h-4 accent-orange-500">
+                </label>
+                <label class="flex items-center justify-between p-3 rounded-lg border cursor-pointer hover:bg-gray-50">
+                    <div><div class="text-sm font-bold text-red-700">全ユーザーに履歴を非公開</div><div class="text-xs text-gray-500">運営以外は履歴ボタンを押せなくなる</div></div>
+                    <input type="checkbox" id="admin-history-locked" class="w-4 h-4 accent-red-500">
+                </label>
+                <button onclick="applyHistorySettings()" class="w-full py-2 bg-orange-500 text-white rounded-lg text-sm font-bold hover:bg-orange-600">履歴設定を適用</button>
+            </div>
+
+            <!-- 違反警告送信 -->
+            <div class="p-5 space-y-3">
+                <h4 class="font-bold text-sm text-gray-700 flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation text-yellow-500"></i> 違反警告を送信</h4>
+                <input type="text" id="admin-warn-uid" placeholder="対象ユーザーのUID" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-orange-300">
+                <input type="text" id="admin-warn-name" placeholder="対象ユーザーの表示名（任意）" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-orange-300">
+                <textarea id="admin-warn-message" rows="3" placeholder="警告内容（ユーザーのアプリ内通知に届きます）" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none resize-none focus:ring-2 focus:ring-orange-300"></textarea>
+                <button onclick="sendViolationWarning()" class="w-full py-2 bg-yellow-500 text-white rounded-lg text-sm font-bold hover:bg-yellow-600">警告を送信</button>
+            </div>
+
+            <!-- ユーザーBAN -->
+            <div class="p-5 space-y-3">
+                <h4 class="font-bold text-sm text-red-700 flex items-center gap-2"><i class="fa-solid fa-ban text-red-500"></i> ユーザーを永久BAN</h4>
+                <p class="text-xs text-gray-500">BANされたユーザーはStudytips辞書への投稿・編集が一切できなくなります。</p>
+                <input type="text" id="admin-ban-uid" placeholder="BANするユーザーのUID" class="w-full px-3 py-2 border border-red-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-red-300">
+                <input type="text" id="admin-ban-reason" placeholder="BAN理由（記録用）" class="w-full px-3 py-2 border border-red-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-red-300">
+                <button onclick="banUserExec()" class="w-full py-2 bg-red-600 text-white rounded-lg text-sm font-bold hover:bg-red-700">永久BANを実行</button>
+            </div>
+        </div>
+        <div class="p-4 border-t flex-shrink-0">
+            <button onclick="closeAdminArticleModal()" class="w-full py-2 text-gray-500 hover:bg-gray-100 rounded-lg text-sm font-bold">閉じる</button>
+        </div>
+    </div>
+</div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app-check.js";
 import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, updateDoc, Timestamp, getDoc, setDoc, getDocs, limit } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, updateDoc, getDoc, setDoc, Timestamp, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyDZxmTb1uQOutxzhyrkgQc_8rHcrqmGnFU",
@@ -342,26 +683,104 @@ const googleProvider = new GoogleAuthProvider();
 let currentUser = null;
 let dictionaryWords = [];
 window.currentWordId = null;
+let isAdminUser = false; // ★ 管理者フラグ（カスタムクレーム）
+
+// ページネーション状態
+const LIST_INITIAL = 10;
+const LIST_MORE    = 15;
+let listDisplayCount = LIST_INITIAL;
+
+// 今日の日付
+function todayStr() { return new Date().toISOString().split('T')[0]; }
 
 // =====================
-// ★ SEOメタタグ更新ヘルパー
+// ★ DOMPurify 設定
+// =====================
+const PURIFY_CONFIG = {
+    ALLOWED_TAGS: ['p','div','span','br','h1','h2','h3','b','strong','em','i','u','a','ul','ol','li','table','thead','tbody','tr','th','td','hr'],
+    ALLOWED_ATTR: ['class', 'id', 'style', 'data-word', 'data-anchor'],
+    FORBID_TAGS:  ['script','iframe','object','embed','form','input','button'],
+    FORBID_ATTR:  ['onerror','onload','onclick','onmouseover','onfocus','onblur'],
+};
+function sanitize(html) {
+    if (typeof DOMPurify === 'undefined') return html;
+    return DOMPurify.sanitize(html, PURIFY_CONFIG);
+}
+
+// =====================
+// ★ SEOメタタグ更新
 // =====================
 function _setMeta(id, val) {
     const el = document.getElementById(id);
     if (el) el.setAttribute('content', val);
 }
 
+// =====================
+// ★ JSON-LD 記事ページ用（動的注入）
+//    index.htmlと同じく @graph 形式でArticle + BreadcrumbListを含める
+// =====================
+function injectJsonLd(word) {
+    const el = document.getElementById('json-ld-article');
+    if (!el) return;
+    if (!word) { el.textContent = ''; return; }
+
+    const isEnglish  = word.articleType === 'english';
+    const titleStr   = isEnglish ? `${word.title}とは` : word.title;
+    const bodyText   = (word.content || '')
+        .replace(/<[^>]*>/g, '').replace(/\[\[.*?\]\]/g, '').replace(/\s+/g, ' ').trim()
+        .substring(0, 200);
+    const updatedISO = word.updatedAt?.toDate  ? word.updatedAt.toDate().toISOString()  : new Date().toISOString();
+    const createdISO = word.createdAt?.toDate  ? word.createdAt.toDate().toISOString()  : updatedISO;
+    const genres     = (word.genres || []).join('、') || undefined;
+    const pageUrl    = `${SITE}/dictionary.html?word=${encodeURIComponent(word.title)}`;
+
+    const schema = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "Article",
+                "headline": titleStr,
+                "description": bodyText || `${titleStr}について解説します。`,
+                "keywords": genres,
+                "url": pageUrl,
+                "datePublished": createdISO,
+                "dateModified":  updatedISO,
+                "author": {
+                    "@type": "Person",
+                    "name": word.authorName || word.updatedByName || '編集者'
+                },
+                "publisher": {
+                    "@type": "Organization",
+                    "name": "Studytips",
+                    "logo": { "@type": "ImageObject", "url": `${SITE}/icon.png` }
+                },
+                "mainEntityOfPage": { "@type": "WebPage", "@id": pageUrl },
+                "isPartOf": { "@id": "https://skyseed-7ea9c.web.app/#website" }
+            },
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    { "@type": "ListItem", "position": 1, "name": "ホーム",       "item": `${SITE}/` },
+                    { "@type": "ListItem", "position": 2, "name": "学習百科事典", "item": `${SITE}/dictionary.html` },
+                    { "@type": "ListItem", "position": 3, "name": titleStr,       "item": pageUrl }
+                ]
+            }
+        ]
+    };
+    el.textContent = JSON.stringify(schema);
+}
+
 function updateDicSEO(word) {
     if (!word || !word.title) {
-        // トップに戻る時はデフォルトに戻す
-        document.title = 'Studytips - 学習百科事典';
-        _setMeta('meta-description', '学習百科事典Studytips。小中高生のための学習・勉強用語辞典です。数学・英語・理科・社会など各教科の用語をわかりやすく解説しています。');
-        _setMeta('og-title',       'Studytips - 学習百科事典');
-        _setMeta('og-description', '学習百科事典Studytips。小中高生のための学習・勉強用語辞典です。');
+        document.title = 'Studytips - 学習百科事典｜勉強用語をわかりやすく解説';
+        _setMeta('meta-description', '学習百科事典Studytips。小中高生のための勉強用語辞典。数学・英語・理科・社会など各教科の用語をわかりやすく解説。無料で使える学習辞典サイトです。');
+        _setMeta('og-title',       'Studytips - 学習百科事典｜勉強用語をわかりやすく解説');
+        _setMeta('og-description', '学習百科事典Studytips。小中高生のための勉強用語辞典です。');
         _setMeta('og-url',         SITE + '/dictionary.html');
         _setMeta('og-type',        'website');
         const canon = document.getElementById('canonical-link');
         if (canon) canon.href = SITE + '/dictionary.html';
+        injectJsonLd(null);
         return;
     }
 
@@ -369,25 +788,20 @@ function updateDicSEO(word) {
     const titleStr  = isEnglish ? `${word.title}とは` : word.title;
     const pageTitle = `${titleStr} - Studytips 学習百科事典`;
 
-    // 本文から最初の120文字をdescriptionに
     const bodyText = (word.content || '')
-        .replace(/<[^>]*>/g, '')
-        .replace(/\[\[.*?\]\]/g, '')
-        .replace(/\{\{.*?\}\}/g, '')
-        .replace(/\s+/g, ' ')
-        .trim()
-        .substring(0, 120);
-    const desc = bodyText || `${titleStr}について解説します。`;
+        .replace(/<[^>]*>/g, '').replace(/\[\[.*?\]\]/g, '').replace(/\{\{.*?\}\}/g, '')
+        .replace(/\s+/g, ' ').trim().substring(0, 120);
+    const desc = bodyText
+        ? `${bodyText}…（${titleStr}の解説）`
+        : `${titleStr}について解説します。`;
 
-    // ジャンルがあればkeywordsに追加
     const genres = (word.genres || []).join(',');
     if (genres) {
         let kwMeta = document.querySelector('meta[name="keywords"]');
-        if (kwMeta) kwMeta.setAttribute('content', `${word.title},${genres},学習,勉強,用語,辞典`);
+        if (kwMeta) kwMeta.setAttribute('content', `${word.title},${genres},学習,勉強,用語,辞典,${isEnglish?'英単語,英語':''}Studytips`);
     }
 
     const pageUrl = `${SITE}/dictionary.html?word=${encodeURIComponent(word.title)}`;
-
     document.title = pageTitle;
     _setMeta('meta-description', desc);
     _setMeta('og-title',         pageTitle);
@@ -396,6 +810,8 @@ function updateDicSEO(word) {
     _setMeta('og-type',          'article');
     const canon = document.getElementById('canonical-link');
     if (canon) canon.href = pageUrl;
+
+    injectJsonLd(word);
 }
 
 // =====================
@@ -448,16 +864,12 @@ function escHtml(str) {
 
 window.setupAccordion = (container) => {
     if (!container) return;
-    const h1s = container.querySelectorAll('h1');
-    h1s.forEach(h1 => {
+    container.querySelectorAll('h1').forEach(h1 => {
         h1.classList.add('open');
         h1.addEventListener('click', () => {
             const isOpen = h1.classList.toggle('open');
-            let sibling = h1.nextElementSibling;
-            while (sibling && sibling.tagName !== 'H1') {
-                sibling.style.display = isOpen ? '' : 'none';
-                sibling = sibling.nextElementSibling;
-            }
+            let s = h1.nextElementSibling;
+            while (s && s.tagName !== 'H1') { s.style.display = isOpen ? '' : 'none'; s = s.nextElementSibling; }
         });
     });
 };
@@ -477,9 +889,7 @@ window.handleDiffCheck = () => {
     const btn = document.getElementById('btn-exec-compare');
     if (checks.length === 2) { btn.disabled = false; btn.classList.remove('opacity-50','cursor-not-allowed'); }
     else { btn.disabled = true; btn.classList.add('opacity-50','cursor-not-allowed'); }
-    document.querySelectorAll('input[name="diff-check"]').forEach(cb => {
-        cb.disabled = (!cb.checked && checks.length >= 2);
-    });
+    document.querySelectorAll('input[name="diff-check"]').forEach(cb => { cb.disabled = (!cb.checked && checks.length >= 2); });
 };
 window.toggleCompareMode = () => {
     window.isCompareMode = !window.isCompareMode;
@@ -528,7 +938,7 @@ window.openDiffModal = (wordId, indexNew, indexOld) => {
         if (diff.length > 0) {
             diff.forEach(part => {
                 const v = escHtml(part.value);
-                if (part.added) { newHtml += `<span class="bg-green-200 text-green-900 font-bold px-0.5 rounded">${v}</span>`; }
+                if (part.added)   { newHtml += `<span class="bg-green-200 text-green-900 font-bold px-0.5 rounded">${v}</span>`; }
                 else if (part.removed) { oldHtml += `<span class="bg-red-200 text-red-900 font-bold px-0.5 rounded">${v}</span>`; }
                 else { oldHtml += `<span class="text-gray-800">${v}</span>`; newHtml += `<span class="text-gray-800">${v}</span>`; }
             });
@@ -575,27 +985,30 @@ window.togglePreview = () => {
         btnPreview.innerHTML = '<i class="fa-solid fa-pencil"></i> 編集';
         const rawHtml = document.getElementById('edit-content').innerHTML;
         const title = document.getElementById('edit-title').value || '名称未設定';
-        const yomi = document.getElementById('edit-yomi').value || '';
-        const pos = document.getElementById('edit-pos')?.value || '';
-        const baseWord = document.getElementById('edit-base-word')?.value || '';
-        const conjugation = document.getElementById('edit-conjugation')?.value || '';
+        const yomi  = document.getElementById('edit-yomi').value || '';
         let headerHtml = '';
         if (window.currentArticleType === 'english') {
-            headerHtml = `<div class="mb-6 border-b border-gray-200 pb-4"><div class="dic-title font-bold text-gray-800 mb-1" style="color:var(--primary);font-family:'Helvetica Neue',Arial,sans-serif;">${escHtml(title)}とは</div>${yomi?`<div class="text-sm text-gray-500 mt-2">発音記号(${escHtml(yomi)})</div>`:''}</div>`;
+            headerHtml = `<div class="mb-6 border-b border-gray-200 pb-4"><div class="dic-title font-bold mb-1" style="color:var(--primary);font-family:'Helvetica Neue',Arial,sans-serif;">${escHtml(title)}とは</div>${yomi?`<div class="text-sm text-gray-500 mt-2">発音記号(${escHtml(yomi)})</div>`:''}</div>`;
         } else {
             headerHtml = `<div class="mb-6 border-b border-gray-200 pb-4"><h1 class="text-2xl font-bold text-gray-800 mb-1">${escHtml(title)}</h1>${yomi?`<div class="text-sm text-gray-500 mt-2">${escHtml(yomi)}</div>`:''}</div>`;
         }
         let html = rawHtml
-            .replace(/\[\[(.*?)\]\]/g,'<a class="dic-link" onclick="searchAndOpen(\'$1\')">$1</a>')
+            .replace(/\[\[(.*?)\]\]/g, (_, w) => `<a class="dic-link" data-word="${escHtml(w)}">${escHtml(w)}</a>`)
             .replace(/\{\{CON\|([^}]*)\}\}/g,(match,items)=>{
                 const labels=items.split(',').map(s=>s.trim()).filter(Boolean);
-                const rows=labels.map((l,i)=>`<div class="con-item" onclick="scrollToDicAnchor(${i+1})"><span style="color:#333;font-size:0.72rem;">&#9658;</span><span class="con-item-num">${i+1}</span><span>${l}</span></div>`).join('');
+                const rows=labels.map((l,i)=>`<div class="con-item" data-anchor="${i+1}"><span style="color:#333;font-size:0.72rem;">&#9658;</span><span class="con-item-num">${i+1}</span><span>${escHtml(l)}</span></div>`).join('');
                 return `<div class="con-box"><div class="con-box-title"><i class="fa-regular fa-file-lines"></i> 目次</div>${rows}</div>`;
             })
             .replace(/\{\{AN(\d+)\}\}/g,(match,num)=>`<div class="an-section-header" id="an-anchor-${num}"><span class="an-section-num">${num}</span></div>`);
-        previewContainer.innerHTML = headerHtml + html;
+        previewContainer.innerHTML = headerHtml + sanitize(html);
         if (window.currentArticleType === 'english') previewContainer.classList.add('english-mode');
         else previewContainer.classList.remove('english-mode');
+        previewContainer.addEventListener('click', (e) => {
+            const link   = e.target.closest('.dic-link[data-word]');
+            const anchor = e.target.closest('.con-item[data-anchor]');
+            if (link)   { e.preventDefault(); searchAndOpen(link.dataset.word); }
+            if (anchor) { scrollToDicAnchor(anchor.dataset.anchor); }
+        }, { once: true });
     } else {
         editorContainer.classList.remove('hidden'); previewContainer.classList.add('hidden');
         btnPreview.innerHTML = '<i class="fa-solid fa-eye"></i> 閲覧';
@@ -616,26 +1029,20 @@ window.applyTemplate = () => {
         if (!confirm('テンプレートを適用すると、現在の編集内容がすべて消去されます。\nよろしいですか？')) { select.value = window.currentArticleType||'standard'; return; }
     }
     window.currentArticleType = type;
-    let templateHtml = '';
     if (type === 'standard') {
-        templateHtml = '<h1>概要</h1><p><br></p><h1>関連投稿記事</h1><p><br></p><h1>関連タグ</h1><p><br></p><h1>カテゴリー</h1><p><br></p>';
+        editor.innerHTML = '<h1>概要</h1><p><br></p><h1>関連投稿記事</h1><p><br></p><h1>関連タグ</h1><p><br></p><h1>カテゴリー</h1><p><br></p>';
         window.setFormLabels('standard');
     } else if (type === 'english') {
-        templateHtml = '<h1>日本語訳</h1><p><br></p><h1>現在形/過去形/過去分詞形</h1><p><br></p><h1>英検レベルと習う学年</h1><p><br></p><h1>概要</h1><p><br></p><h1>語源</h1><p><br></p><h1>覚え方</h1><p><br></p><h1>例文</h1><p><br></p><h1>関連投稿記事</h1><p><br></p>';
+        editor.innerHTML = '<h1>日本語訳</h1><p><br></p><h1>現在形/過去形/過去分詞形</h1><p><br></p><h1>英検レベルと習う学年</h1><p><br></p><h1>概要</h1><p><br></p><h1>語源</h1><p><br></p><h1>覚え方</h1><p><br></p><h1>例文</h1><p><br></p><h1>関連投稿記事</h1><p><br></p>';
         window.setFormLabels('english');
     }
-    editor.innerHTML = templateHtml;
     showToast('テンプレートを適用しました','success');
 };
 window.setFormLabels = (type) => {
-    const titleLabel = document.getElementById('edit-title-label');
-    const titleHint = document.getElementById('edit-title-hint');
-    const titleInput = document.getElementById('edit-title');
-    const yomiLabel = document.getElementById('edit-yomi-label');
-    const yomiInput = document.getElementById('edit-yomi');
-    const posContainer = document.getElementById('edit-pos-container');
-    const englishExtras = document.getElementById('edit-english-extras');
-    const templateSelect = document.getElementById('template-select');
+    const titleLabel=document.getElementById('edit-title-label'), titleHint=document.getElementById('edit-title-hint');
+    const titleInput=document.getElementById('edit-title'), yomiLabel=document.getElementById('edit-yomi-label');
+    const yomiInput=document.getElementById('edit-yomi'), posContainer=document.getElementById('edit-pos-container');
+    const englishExtras=document.getElementById('edit-english-extras'), templateSelect=document.getElementById('template-select');
     if (templateSelect && templateSelect.value !== type) templateSelect.value = type;
     if (type === 'english') {
         titleLabel.innerHTML = '英単語名 <span class="text-red-500">*</span>';
@@ -655,21 +1062,23 @@ window.setFormLabels = (type) => {
 // =====================
 // Authentication
 // =====================
-onAuthStateChanged(auth, (user) => {
-    const loginBtn = document.getElementById('header-login-btn');
-    const userInfo = document.getElementById('header-user-info');
-    const userName = document.getElementById('header-user-name');
+onAuthStateChanged(auth, async (user) => {
+    const loginBtn=document.getElementById('header-login-btn'), userInfo=document.getElementById('header-user-info'), userName=document.getElementById('header-user-name');
     if (user) {
-        currentUser = user;
-        loginBtn.classList.add('hidden'); userInfo.classList.remove('hidden');
+        currentUser = user; loginBtn.classList.add('hidden'); userInfo.classList.remove('hidden');
         userName.textContent = user.displayName || 'ユーザー';
+        // ★ 管理者クレーム確認（true = 強制リフレッシュ）
+        try {
+            const tok = await user.getIdTokenResult(true);
+            isAdminUser = tok.claims.admin === true;
+        } catch(_) { isAdminUser = false; }
     } else {
-        currentUser = null;
+        currentUser = null; isAdminUser = false;
         loginBtn.classList.remove('hidden'); userInfo.classList.add('hidden');
     }
 });
-window.showLoginModal = () => { const m=document.getElementById('login-modal');m.classList.remove('hidden');m.classList.add('flex'); };
-window.closeLoginModal = () => { const m=document.getElementById('login-modal');m.classList.add('hidden');m.classList.remove('flex'); };
+window.showLoginModal  = () => { const m=document.getElementById('login-modal'); m.classList.remove('hidden'); m.classList.add('flex'); };
+window.closeLoginModal = () => { const m=document.getElementById('login-modal'); m.classList.add('hidden'); m.classList.remove('flex'); };
 window.signIn = async () => {
     try {
         await signInWithPopup(auth, googleProvider);
@@ -678,7 +1087,6 @@ window.signIn = async () => {
         window.location.reload();
     } catch (error) {
         if (error.code !== 'auth/popup-closed-by-user' && error.code !== 'auth/cancelled-popup-request') {
-            console.error("Login Error:", error);
             showToast('認証エラー: '+error.code,'error');
         }
     }
@@ -695,8 +1103,6 @@ onSnapshot(qDocs, {
     next: (snapshot) => {
         dictionaryWords = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
         if (!document.getElementById('view-list').classList.contains('hidden')) filterWords();
-
-        // URLのパラメータから直接開く処理
         const urlParams = new URLSearchParams(window.location.search);
         const wordParam = urlParams.get('word');
         if (wordParam && !window.currentWordId) {
@@ -717,40 +1123,94 @@ window.showListView = () => {
     document.getElementById('view-edit').classList.add('hidden');
     document.getElementById('view-edit').classList.remove('flex');
     window.currentWordId = null;
+    listDisplayCount = LIST_INITIAL; // ★ 件数リセット
     window.history.replaceState({}, '', 'dictionary.html');
     hideAllSuggestions();
-    // ★ SEOをデフォルトに戻す
     updateDicSEO(null);
 };
 
+// =====================
+// ★ ホーム表示用ソート（24h閲覧数→総閲覧数）
+// =====================
+function getSortedWords() {
+    const today = todayStr();
+    return [...dictionaryWords].sort((a, b) => {
+        const aDay = (a.todayDate === today ? a.viewCountToday : 0) || 0;
+        const bDay = (b.todayDate === today ? b.viewCountToday : 0) || 0;
+        if (bDay !== aDay) return bDay - aDay;
+        return (b.viewCount || 0) - (a.viewCount || 0);
+    });
+}
+
+function renderWordListItems(filtered, count) {
+    const listEl = document.getElementById('word-list');
+    const today  = todayStr();
+    if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="text-center py-10 text-gray-400 text-sm">該当する記事が見つかりません。</div>';
+        return;
+    }
+    const toShow = filtered.slice(0, count);
+    const todayTotal = toShow.reduce((s, w) => s + ((w.todayDate === today ? w.viewCountToday : 0) || 0), 0);
+
+    listEl.innerHTML = toShow.map((w, i) => {
+        const dayViews   = (w.todayDate === today ? w.viewCountToday : 0) || 0;
+        const totalViews = w.viewCount || 0;
+        const rankBadge  = i < 3
+            ? `<span class="text-xs font-bold px-1.5 py-0.5 rounded mr-1 ${i===0?'bg-yellow-400 text-yellow-900':i===1?'bg-gray-300 text-gray-700':'bg-amber-600 text-white'}">${i+1}位</span>`
+            : `<span class="text-xs text-gray-400 mr-1">${i+1}.</span>`;
+        return `<div class="word-card" onclick="openDetailView('${w.id}')" role="link" tabindex="0" aria-label="${escHtml(w.title)}の記事を開く">
+            <div class="flex items-center gap-1 mb-0.5">${rankBadge}<span class="word-card-title" style="margin-bottom:0">${escHtml(w.title)}</span></div>
+            <div class="word-card-meta">
+                <span><i class="fa-solid fa-clock"></i> ${formatDate(w.updatedAt)}</span>
+                <span><i class="fa-solid fa-eye"></i> 今日${dayViews}回 / 累計${totalViews.toLocaleString()}回</span>
+            </div>
+        </div>`;
+    }).join('');
+
+    // もっと表示ボタン
+    const remaining = filtered.length - count;
+    const existingBtn = document.getElementById('load-more-btn');
+    if (existingBtn) existingBtn.remove();
+    if (remaining > 0) {
+        const btn = document.createElement('button');
+        btn.id = 'load-more-btn';
+        btn.className = 'mt-4 w-full py-3 border border-gray-300 rounded-lg text-sm font-bold text-gray-600 hover:bg-gray-50 transition-colors';
+        btn.innerHTML = `<i class="fa-solid fa-chevron-down mr-2"></i>もっと表示（残り${remaining}件）`;
+        btn.onclick = () => {
+            listDisplayCount += LIST_MORE;
+            renderWordListItems(filtered, listDisplayCount);
+        };
+        listEl.after(btn);
+    }
+}
+
 window.filterWords = (val = null) => {
-    const hi = document.getElementById('header-search-input');
-    const mi = document.getElementById('mobile-search-input');
+    const hi=document.getElementById('header-search-input'), mi=document.getElementById('mobile-search-input');
     const inputVal = (val !== null ? val : (hi?.value || mi?.value || ''));
     const queryTxt = inputVal.toLowerCase().trim();
     const isListView = !document.getElementById('view-list').classList.contains('hidden');
+
     if (isListView) {
-        const listEl = document.getElementById('word-list');
-        const filtered = dictionaryWords.filter(w => (w.title||'').toLowerCase().includes(queryTxt)||(w.yomi||'').toLowerCase().includes(queryTxt));
-        if (filtered.length === 0) {
-            listEl.innerHTML = '<div class="text-center py-10 text-gray-400 text-sm">該当する記事が見つかりません。</div>';
-        } else {
-            listEl.innerHTML = filtered.map(w => `
-                <div class="word-card" onclick="openDetailView('${w.id}')">
-                    <span class="word-card-title">${escHtml(w.title)}</span>
-                    <div class="word-card-meta">
-                        <span><i class="fa-solid fa-clock"></i> ${formatDate(w.updatedAt)}</span>
-                        <span><i class="fa-solid fa-user"></i> ${escHtml(w.updatedByName||w.authorName||'')}</span>
-                    </div>
-                </div>`).join('');
+        const sorted   = getSortedWords();
+        const filtered = queryTxt
+            ? dictionaryWords.filter(w => (w.title||'').toLowerCase().includes(queryTxt)||(w.yomi||'').toLowerCase().includes(queryTxt))
+            : sorted;
+
+        // 検索中はページネーションなし、ホームはページネーションあり
+        const count = queryTxt ? filtered.length : listDisplayCount;
+        renderWordListItems(filtered, count);
+
+        // 検索中はもっと表示ボタンを非表示
+        if (queryTxt) {
+            const btn = document.getElementById('load-more-btn');
+            if (btn) btn.remove();
         }
     }
     showSuggestions(queryTxt);
 };
 
 function showSuggestions(queryTxt) {
-    const pcDest = document.getElementById('pc-suggestions');
-    const mbDest = document.getElementById('mobile-suggestions');
+    const pcDest=document.getElementById('pc-suggestions'), mbDest=document.getElementById('mobile-suggestions');
     if (!queryTxt) { hideAllSuggestions(); return; }
     const allMatches = dictionaryWords.filter(w => (w.title||'').toLowerCase().includes(queryTxt)||(w.yomi||'').toLowerCase().includes(queryTxt));
     const countHeader = `<div class="px-4 py-2 bg-gray-50 text-[10px] text-gray-400 font-bold border-b border-gray-100">候補 ${allMatches.length}</div>`;
@@ -759,7 +1219,7 @@ function showSuggestions(queryTxt) {
         html = countHeader + '<div class="suggestion-item text-center text-gray-400 py-4">見つかりませんでした</div>';
     } else {
         html = countHeader + allMatches.slice(0,8).map(w => `
-            <div class="suggestion-item flex justify-between items-center gap-2" onclick="selectSuggestion('${w.id}')">
+            <div class="suggestion-item flex justify-between items-center gap-2" onclick="selectSuggestion('${w.id}')" role="option">
                 <div class="flex-1 truncate"><span class="font-bold">${escHtml(w.title)}</span>${w.yomi?`<span class="text-[10px] text-gray-400 ml-1">(${escHtml(w.yomi)})</span>`:''}</div>
                 <i class="fa-solid fa-chevron-right text-[10px] text-gray-300"></i>
             </div>`).join('');
@@ -769,8 +1229,8 @@ function showSuggestions(queryTxt) {
 }
 window.selectSuggestion = (id) => {
     openDetailView(id); hideAllSuggestions();
-    const hi = document.getElementById('header-search-input'); if(hi) hi.value='';
-    const mi = document.getElementById('mobile-search-input'); if(mi) mi.value='';
+    const hi=document.getElementById('header-search-input'); if(hi) hi.value='';
+    const mi=document.getElementById('mobile-search-input'); if(mi) mi.value='';
 };
 function hideAllSuggestions() {
     document.getElementById('pc-suggestions')?.classList.add('hidden');
@@ -791,22 +1251,16 @@ window.openDetailView = (id) => {
     document.getElementById('view-edit').classList.add('hidden');
     document.getElementById('view-edit').classList.remove('flex');
     window.history.replaceState({}, '', `dictionary.html?word=${encodeURIComponent(word.title)}`);
-
-    // ★ SEOメタタグを動的に更新
     updateDicSEO(word);
 
-    const posContainer = document.getElementById('detail-pos-container');
-    const posEl = document.getElementById('detail-pos');
-    const baseWordEl = document.getElementById('detail-base-word');
-    const conjugationEl = document.getElementById('detail-conjugation');
-    const genreContainer = document.getElementById('detail-genre-container');
+    const posContainer=document.getElementById('detail-pos-container'), posEl=document.getElementById('detail-pos');
+    const baseWordEl=document.getElementById('detail-base-word'), conjugationEl=document.getElementById('detail-conjugation');
+    const genreContainer=document.getElementById('detail-genre-container');
 
     if (word.genres && word.genres.length > 0) {
         genreContainer.innerHTML = word.genres.map(g => `<span class="inline-block bg-orange-50 border border-orange-200 text-orange-700 text-xs font-bold px-2 py-0.5 rounded">${escHtml(g)}</span>`).join('');
         genreContainer.classList.remove('hidden');
-    } else {
-        genreContainer.classList.add('hidden');
-    }
+    } else { genreContainer.classList.add('hidden'); }
 
     if (word.articleType === 'english') {
         document.getElementById('detail-title').innerHTML = `${escHtml(word.title)}とは`;
@@ -829,20 +1283,375 @@ window.openDetailView = (id) => {
 
     document.getElementById('detail-updated').textContent = formatDate(word.updatedAt);
     document.getElementById('detail-author').textContent = word.updatedByName || word.authorName || '不明';
+    // ★ 閲覧数表示
+    document.getElementById('detail-view-count').textContent = `${(word.viewCount || 0).toLocaleString()}回`;
+    // ★ 閲覧数トラッキング（30分スロットル）
+    trackView(word);
 
     let html = (word.content || '')
-        .replace(/\[\[(.*?)\]\]/g, '<a class="dic-link" onclick="searchAndOpen(\'$1\')">$1</a>')
+        .replace(/\[\[(.*?)\]\]/g, (_, w) => `<a class="dic-link" data-word="${escHtml(w)}">${escHtml(w)}</a>`)
         .replace(/\{\{CON\|([^}]*)\}\}/g, (match, items) => {
-            const labels = items.split(',').map(s=>s.trim()).filter(Boolean);
-            const rows = labels.map((l,i)=>`<div class="con-item" onclick="scrollToDicAnchor(${i+1})"><span style="color:#333;font-size:0.72rem;">&#9658;</span><span class="con-item-num">${i+1}</span><span>${l}</span></div>`).join('');
+            const labels=items.split(',').map(s=>s.trim()).filter(Boolean);
+            const rows=labels.map((l,i)=>`<div class="con-item" data-anchor="${i+1}"><span style="color:#333;font-size:0.72rem;">&#9658;</span><span class="con-item-num">${i+1}</span><span>${escHtml(l)}</span></div>`).join('');
             return `<div class="con-box"><div class="con-box-title"><i class="fa-regular fa-file-lines"></i> 目次</div>${rows}</div>`;
         })
-        .replace(/\{\{AN(\d+)\}\}/g, (match, num) => `<div class="an-section-header" id="an-anchor-${num}"><span class="an-section-num">${num}</span></div>`);
+        .replace(/\{\{AN(\d+)\}\}/g, (_, num) => `<div class="an-section-header" id="an-anchor-${num}"><span class="an-section-num">${num}</span></div>`);
 
-    document.getElementById('detail-content').innerHTML = html;
-    window.setupAccordion(document.getElementById('detail-content'));
+    document.getElementById('detail-content').innerHTML = sanitize(html);
+
+    // イベント委譲（古いリスナーをリセット）
+    const detailEl = document.getElementById('detail-content');
+    const fresh = detailEl.cloneNode(true);
+    detailEl.parentNode.replaceChild(fresh, detailEl);
+    window.setupAccordion(fresh);
+    fresh.addEventListener('click', (e) => {
+        const link   = e.target.closest('.dic-link[data-word]');
+        const anchor = e.target.closest('.con-item[data-anchor]');
+        if (link)   { e.preventDefault(); searchAndOpen(link.dataset.word); }
+        if (anchor) { scrollToDicAnchor(anchor.dataset.anchor); }
+    });
+
     window.scrollTo(0, 0);
 };
+
+// =====================
+// ★ 報告モーダル
+// =====================
+// ▼ GASのウェブアプリURLをデプロイ後にここに貼る
+const GAS_REPORT_URL = 'https://script.google.com/macros/s/YOUR_GAS_DEPLOYMENT_ID/exec';
+
+const REPORT_REASONS = {
+    '1': '① 短時間に過剰な編集が繰り返されている',
+    '2': '② 解説を目的としない、個人的な主張が記事に入っている',
+    '3': '③ 記事名に問題のある情報が含まれている',
+    '4': '④ 運営による一時的な記事の保護が必要',
+    '5': '⑤ 編集履歴に個人情報など残ってはいけないものが含まれている',
+    '6': 'その他 ガイドラインに違反している',
+};
+
+window.openReportModal = () => {
+    const word = dictionaryWords.find(w => w.id === window.currentWordId);
+    if (!word) return;
+    // フォームリセット
+    document.querySelectorAll('input[name="report-reason"]').forEach(r => r.checked = false);
+    const detail = document.getElementById('report-detail');
+    if (detail) detail.value = '';
+    const btn = document.getElementById('report-submit-btn');
+    if (btn) { btn.disabled = true; }
+    const m = document.getElementById('report-modal');
+    m.classList.remove('hidden'); m.classList.add('flex');
+};
+
+window.closeReportModal = () => {
+    const m = document.getElementById('report-modal');
+    m.classList.add('hidden'); m.classList.remove('flex');
+};
+
+window.checkReportForm = () => {
+    const reason = document.querySelector('input[name="report-reason"]:checked');
+    const detail = document.getElementById('report-detail')?.value.trim() || '';
+    const btn    = document.getElementById('report-submit-btn');
+    if (btn) btn.disabled = !(reason && detail.length >= 10);
+};
+
+// ラジオ変更でも検証
+document.addEventListener('change', (e) => {
+    if (e.target.name === 'report-reason') checkReportForm();
+});
+
+window.submitReport = async () => {
+    const word   = dictionaryWords.find(w => w.id === window.currentWordId);
+    const reason = document.querySelector('input[name="report-reason"]:checked')?.value;
+    const detail = document.getElementById('report-detail')?.value.trim() || '';
+    if (!word || !reason || detail.length < 10) return;
+
+    const btn = document.getElementById('report-submit-btn');
+    btn.disabled = true; btn.textContent = '送信中...';
+
+    const payload = {
+        articleTitle : word.title,
+        articleUrl   : `${SITE}/dictionary.html?word=${encodeURIComponent(word.title)}`,
+        wordId       : word.id,
+        reasonCode   : reason,
+        reasonLabel  : REPORT_REASONS[reason] || 'その他',
+        detail       : detail,
+        reporterUid  : currentUser?.uid  || '未ログイン',
+        reporterName : currentUser?.displayName || '未ログイン',
+        reportedAt   : new Date().toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' }),
+    };
+
+    try {
+        await fetch(GAS_REPORT_URL, {
+            method : 'POST',
+            mode   : 'no-cors', // GASはCORSを返さないのでno-cors必須
+            headers: { 'Content-Type': 'application/json' },
+            body   : JSON.stringify(payload),
+        });
+        closeReportModal();
+        showToast('報告を送信しました。ご協力ありがとうございます。', 'success');
+    } catch(e) {
+        showToast('送信に失敗しました。時間をおいて再度お試しください。', 'error');
+        btn.disabled = false; btn.textContent = '報告を送信';
+    }
+};
+
+// =====================
+// ★ 履歴からのユーザー報告
+// =====================
+let _reportTargetUid = '', _reportTargetName = '';
+
+window.openUserReportModal = (uid, name) => {
+    _reportTargetUid  = uid;
+    _reportTargetName = name;
+    document.getElementById('user-report-target-name').textContent = name;
+    document.getElementById('user-report-message').value = '';
+    document.getElementById('user-report-submit-btn').disabled = true;
+    const m = document.getElementById('user-report-modal');
+    m.classList.remove('hidden'); m.classList.add('flex');
+};
+window.closeUserReportModal = () => {
+    const m = document.getElementById('user-report-modal');
+    m.classList.add('hidden'); m.classList.remove('flex');
+};
+window.checkUserReportForm = () => {
+    const msg = document.getElementById('user-report-message')?.value.trim() || '';
+    const btn = document.getElementById('user-report-submit-btn');
+    if (btn) btn.disabled = msg.length < 10;
+};
+window.submitUserReport = async () => {
+    const msg = document.getElementById('user-report-message')?.value.trim() || '';
+    if (msg.length < 10) return;
+    const btn = document.getElementById('user-report-submit-btn');
+    btn.disabled = true; btn.textContent = '送信中...';
+    const word = dictionaryWords.find(w => w.id === window.currentWordId);
+    const payload = {
+        action         : 'report_user',
+        articleTitle   : word?.title || '不明',
+        articleUrl     : `${SITE}/dictionary.html?word=${encodeURIComponent(word?.title||'')}`,
+        targetUid      : _reportTargetUid,
+        targetName     : _reportTargetName,
+        message        : msg,
+        reporterUid    : currentUser?.uid          || '未ログイン',
+        reporterName   : currentUser?.displayName  || '未ログイン',
+        reportedAt     : new Date().toLocaleString('ja-JP', {timeZone:'Asia/Tokyo'}),
+    };
+    try {
+        await fetch(GAS_REPORT_URL, { method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+        closeUserReportModal();
+        showToast('ユーザーへの報告を送信しました', 'success');
+    } catch(_) { showToast('送信に失敗しました', 'error'); btn.disabled=false; btn.textContent='報告を送信'; }
+};
+
+// =====================
+// ★ 運営管理パネル
+// =====================
+const usersRef = () => collection(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'users');
+
+window.openAdminArticleModal = () => {
+    if (!isAdminUser) return;
+    const word = dictionaryWords.find(w => w.id === window.diffTargetWordId);
+    if (!word) return;
+    // 現在設定を反映
+    const level = word.protectionLevel || 'none';
+    document.querySelectorAll('input[name="protection-level"]').forEach(r => { r.checked = r.value === level; });
+    document.getElementById('admin-history-redacted').checked = !!word.historyRedacted;
+    document.getElementById('admin-history-locked').checked   = !!word.historyLocked;
+    document.getElementById('admin-warn-uid').value     = '';
+    document.getElementById('admin-warn-name').value    = '';
+    document.getElementById('admin-warn-message').value = '';
+    document.getElementById('admin-ban-uid').value      = '';
+    document.getElementById('admin-ban-reason').value   = '';
+    const m = document.getElementById('admin-article-modal');
+    m.classList.remove('hidden'); m.classList.add('flex');
+};
+window.closeAdminArticleModal = () => {
+    const m = document.getElementById('admin-article-modal');
+    m.classList.add('hidden'); m.classList.remove('flex');
+};
+
+// 記事保護設定を適用
+window.applyProtectionLevel = async () => {
+    if (!isAdminUser) return;
+    const level = document.querySelector('input[name="protection-level"]:checked')?.value;
+    if (!level) { showToast('保護レベルを選択してください', 'error'); return; }
+    try {
+        await updateDoc(doc(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'dictionary', window.diffTargetWordId),
+            { protectionLevel: level });
+        showToast(`保護設定を「${level}」に変更しました`, 'success');
+    } catch(e) { showToast('設定失敗: '+e.message, 'error'); }
+};
+
+// 履歴表示設定を適用
+window.applyHistorySettings = async () => {
+    if (!isAdminUser) return;
+    const redacted = document.getElementById('admin-history-redacted').checked;
+    const locked   = document.getElementById('admin-history-locked').checked;
+    try {
+        await updateDoc(doc(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'dictionary', window.diffTargetWordId),
+            { historyRedacted: redacted, historyLocked: locked });
+        showToast('履歴表示設定を保存しました', 'success');
+    } catch(e) { showToast('設定失敗: '+e.message, 'error'); }
+};
+
+// 違反警告送信（Firestore官公メッセージ + GASログ）
+window.sendViolationWarning = async () => {
+    if (!isAdminUser) return;
+    const uid     = document.getElementById('admin-warn-uid').value.trim();
+    const name    = document.getElementById('admin-warn-name').value.trim();
+    const message = document.getElementById('admin-warn-message').value.trim();
+    if (!uid)     { showToast('UID を入力してください', 'error'); return; }
+    if (!message) { showToast('警告内容を入力してください', 'error'); return; }
+    if (!confirm(`UID: ${uid} (${name||'不明'}) に違反警告を送信しますか？`)) return;
+    try {
+        // Firestoreのofficial_messages（既存StudyOrangeの仕組みを流用）
+        const msgRef = doc(collection(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'official_messages', uid, 'items'));
+        await setDoc(msgRef, {
+            title    : '【Studytips辞書】違反行為に関する警告',
+            body     : message,
+            time     : new Date().toLocaleString('ja-JP', {timeZone:'Asia/Tokyo'}),
+            docType  : 'warning',
+            fromAdmin: true,
+            createdAt: serverTimestamp(),
+        });
+        // 未読バッジ更新
+        await setDoc(doc(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'official_unread', uid),
+            { count: increment(1) }, { merge: true });
+        // GASにもログとして送信
+        await fetch(GAS_REPORT_URL, {
+            method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ action:'violation_warning', targetUid:uid, targetName:name, message, sentAt:new Date().toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}) }),
+        });
+        document.getElementById('admin-warn-uid').value     = '';
+        document.getElementById('admin-warn-name').value    = '';
+        document.getElementById('admin-warn-message').value = '';
+        showToast('違反警告を送信しました', 'success');
+    } catch(e) { showToast('送信失敗: '+e.message, 'error'); }
+};
+
+// ユーザー永久BAN
+window.banUserExec = async () => {
+    if (!isAdminUser) return;
+    const uid    = document.getElementById('admin-ban-uid').value.trim();
+    const reason = document.getElementById('admin-ban-reason').value.trim();
+    if (!uid)    { showToast('UID を入力してください', 'error'); return; }
+    if (!reason) { showToast('BAN理由を入力してください', 'error'); return; }
+    if (!confirm(`UID: ${uid} を永久BANしますか？\n理由: ${reason}\n\nこの操作は取り消せません。`)) return;
+    try {
+        // ユーザードキュメントにisBanned=trueをセット
+        await setDoc(doc(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'users', uid),
+            { isBanned: true, bannedReason: reason, bannedAt: serverTimestamp(), bannedBy: currentUser.uid }, { merge: true });
+        // ban_recordsにも記録（既存ルールに従って）
+        await setDoc(doc(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'ban_records', uid),
+            { reason, bannedAt: serverTimestamp(), bannedBy: currentUser.uid, bannedByName: currentUser.displayName }, { merge: true });
+        // GASにログ送信
+        await fetch(GAS_REPORT_URL, {
+            method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ action:'ban_user', targetUid:uid, reason, bannedAt:new Date().toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}), adminUid:currentUser.uid }),
+        });
+        document.getElementById('admin-ban-uid').value    = '';
+        document.getElementById('admin-ban-reason').value = '';
+        showToast(`UID: ${uid} を永久BANしました`, 'success');
+    } catch(e) { showToast('BAN失敗: '+e.message, 'error'); }
+};
+
+// =====================
+// ★ 閲覧数トラッキング
+// =====================
+async function trackView(word) {
+    const key = `dic_viewed_${word.id}`;
+    const last = parseInt(localStorage.getItem(key) || '0');
+    const now  = Date.now();
+    if (now - last < 1800000) return; // 30分以内は再カウントしない
+    localStorage.setItem(key, now.toString());
+
+    const today   = todayStr();
+    const updates = { viewCount: increment(1) };
+    if (word.todayDate === today) {
+        updates.viewCountToday = increment(1);
+    } else {
+        updates.viewCountToday = 1;
+        updates.todayDate      = today;
+    }
+    try { await updateDoc(doc(wordsRef, word.id), updates); } catch(_) {}
+}
+
+// =====================
+// ★ 下書き自動保存（新規投稿時のみ）
+// =====================
+const DRAFT_KEY = 'dic_draft_new';
+let draftTimer  = null;
+
+function saveDraft() {
+    const title       = document.getElementById('edit-title')?.value || '';
+    const yomi        = document.getElementById('edit-yomi')?.value  || '';
+    const pos         = document.getElementById('edit-pos')?.value   || '';
+    const baseWord    = document.getElementById('edit-base-word')?.value || '';
+    const conjugation = document.getElementById('edit-conjugation')?.value || '';
+    const summary     = document.getElementById('edit-summary')?.value || '';
+    const content     = document.getElementById('edit-content')?.innerHTML || '';
+    if (!title && !content) return; // 何も書いてない時は保存しない
+    const draft = { title, yomi, pos, baseWord, conjugation, summary, content,
+                    articleType: window.currentArticleType || 'standard',
+                    genres: dicSelectedGenres, savedAt: Date.now() };
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch(_) {}
+}
+
+function scheduleDraftSave() {
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(saveDraft, 1000); // 1秒後に保存
+}
+
+function loadDraftIfExists() {
+    try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (!raw) return;
+        const draft = JSON.parse(raw);
+        if (!draft.title && !draft.content) return;
+        // バナーを表示
+        const banner = document.getElementById('draft-banner');
+        if (banner) banner.classList.remove('hidden');
+    } catch(_) {}
+}
+
+window.restoreDraft = () => {
+    try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (!raw) return;
+        const draft = JSON.parse(raw);
+        document.getElementById('edit-title').value   = draft.title || '';
+        document.getElementById('edit-yomi').value    = draft.yomi  || '';
+        if(document.getElementById('edit-pos'))           document.getElementById('edit-pos').value           = draft.pos || '';
+        if(document.getElementById('edit-base-word'))     document.getElementById('edit-base-word').value     = draft.baseWord || '';
+        if(document.getElementById('edit-conjugation'))   document.getElementById('edit-conjugation').value   = draft.conjugation || '';
+        if(document.getElementById('edit-summary'))       document.getElementById('edit-summary').value       = draft.summary || '';
+        document.getElementById('edit-content').innerHTML = draft.content || '';
+        window.currentArticleType = draft.articleType || 'standard';
+        dicSelectedGenres = draft.genres || [];
+        window.setFormLabels(window.currentArticleType);
+        populateGenreSelect();
+        renderDicGenreBadges();
+        const banner = document.getElementById('draft-banner');
+        if (banner) banner.classList.add('hidden');
+        showToast('下書きを復元しました','success');
+    } catch(_) { showToast('下書きの復元に失敗しました','error'); }
+};
+
+window.discardDraft = () => {
+    localStorage.removeItem(DRAFT_KEY);
+    const banner = document.getElementById('draft-banner');
+    if (banner) banner.classList.add('hidden');
+    showToast('下書きを削除しました','info');
+};
+
+function attachDraftListeners() {
+    const fields = ['edit-title','edit-yomi','edit-pos','edit-base-word','edit-conjugation','edit-summary'];
+    fields.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', scheduleDraftSave);
+    });
+    const content = document.getElementById('edit-content');
+    if (content) content.addEventListener('input', scheduleDraftSave);
+}
 
 window.searchAndOpen = (wordTitle) => {
     const target = dictionaryWords.find(w => w.title === wordTitle);
@@ -850,36 +1659,111 @@ window.searchAndOpen = (wordTitle) => {
     else showToast(`「${wordTitle}」の記事はまだ作成されていません`,'error');
 };
 
-window.openHistoryModal = (id) => {
+window.openHistoryModal = async (id) => {
     window.diffTargetWordId = id;
     window.isCompareMode = false;
     const word = dictionaryWords.find(w => w.id === id);
     if (!word) return;
-    const historyList = document.getElementById('history-list');
-    const instructionArea = document.getElementById('compare-instruction-area');
+
+    // ★ タイミング問題対策: モーダルを開く時点でも管理者クレームを直接確認
+    if (currentUser && !isAdminUser) {
+        try {
+            const tok = await currentUser.getIdTokenResult(true);
+            isAdminUser = tok.claims.admin === true;
+        } catch(_) {}
+    }
+
+    // 運営ボタンの表示切り替え
+    const adminBtn = document.getElementById('btn-admin-article');
+    if (adminBtn) { isAdminUser ? adminBtn.classList.remove('hidden') : adminBtn.classList.add('hidden'); }
+
+    const historyList=document.getElementById('history-list'), instructionArea=document.getElementById('compare-instruction-area');
     if (instructionArea) { instructionArea.classList.add('hidden'); instructionArea.classList.remove('flex'); }
-    const btnCompare = document.getElementById('btn-enter-compare');
+    const btnCompare=document.getElementById('btn-enter-compare');
     if (btnCompare) { btnCompare.textContent='比較する'; btnCompare.classList.remove('bg-orange-100','text-orange-600'); btnCompare.classList.add('bg-gray-200','text-gray-500'); }
-    const btnExec = document.getElementById('btn-exec-compare');
+    const btnExec=document.getElementById('btn-exec-compare');
     if (btnExec) { btnExec.disabled=true; btnExec.classList.add('opacity-50','cursor-not-allowed'); }
+
+    // 非管理者かつ履歴ロック中
+    if (!isAdminUser && word.historyLocked) {
+        historyList.innerHTML = '<div class="text-center py-10 text-gray-400 text-sm"><i class="fa-solid fa-lock text-gray-300 text-2xl mb-3 block"></i>この記事の編集履歴は非公開に設定されています。</div>';
+        const m=document.getElementById('history-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+        return;
+    }
+
     if (!word.editHistory || word.editHistory.length === 0) {
         historyList.innerHTML = '<div class="text-center py-8 text-gray-500 text-sm">編集履歴はありません。</div>';
     } else {
         historyList.innerHTML = word.editHistory.map((h, index) => {
-            const added = h.addedChars > 0 ? `<span class="text-green-600 font-bold ml-2">+${h.addedChars}文字</span>` : '';
+            const added   = h.addedChars   > 0 ? `<span class="text-green-600 font-bold ml-2">+${h.addedChars}文字</span>` : '';
             const removed = h.removedChars > 0 ? `<span class="text-red-500 font-bold ml-2">-${h.removedChars}文字</span>` : '';
-            return `<div class="border-b border-gray-100 pb-3 last:border-none cursor-pointer hover:bg-gray-50 p-2 rounded transition-colors flex items-start gap-3" onclick="handleHistoryCardClick(event,'${word.id}',${index})"><div class="flex-1 min-w-0"><div class="flex justify-between items-center mb-1"><span class="text-sm font-bold text-gray-800 truncate pr-2"><i class="fa-solid fa-user text-gray-400 mr-1"></i> ${escHtml(h.updatedByName||'不明')}</span><div class="flex items-center gap-2 shrink-0"><input type="checkbox" name="diff-check" value="${index}" onchange="handleDiffCheck()" class="diff-checkbox hidden circle-check"><span class="text-xs text-gray-500">${formatDate(h.updatedAt)}</span></div></div><div class="text-sm text-gray-700 mb-1 break-words">${escHtml(h.summary)}</div><div class="text-xs text-gray-500 flex items-center">変更: ${added}${removed}${!added&&!removed?'文字数の増減なし':''}</div></div></div>`;
+            // 履歴内容が非表示設定の場合（管理者は常に見える）
+            const isRedacted = !isAdminUser && word.historyRedacted;
+            const summaryHtml = isRedacted
+                ? '<span class="text-gray-400 italic text-xs">内容は非表示に設定されています</span>'
+                : `<div class="text-sm text-gray-700 mb-1 break-words">${escHtml(h.summary)}</div>`;
+            const diffHtml = isRedacted ? '' : `<div class="text-xs text-gray-500 flex items-center">変更: ${added}${removed}${!added&&!removed?'文字数の増減なし':''}</div>`;
+            // ★ユーザー名をクリッカブルに
+            const uid  = escHtml(h.updatedBy   || '');
+            const name = escHtml(h.updatedByName || '不明');
+            const userSpan = uid
+                ? `<span class="history-user-name text-sm font-bold text-gray-800 truncate pr-2 cursor-pointer hover:text-red-500 hover:underline" data-uid="${uid}" data-name="${name}" title="このユーザーを報告"><i class="fa-solid fa-user text-gray-400 mr-1"></i>${name}</span>`
+                : `<span class="text-sm font-bold text-gray-800 truncate pr-2"><i class="fa-solid fa-user text-gray-400 mr-1"></i>${name}</span>`;
+            return `<div class="border-b border-gray-100 pb-3 last:border-none cursor-pointer hover:bg-gray-50 p-2 rounded transition-colors flex items-start gap-3" onclick="handleHistoryCardClick(event,'${word.id}',${index})"><div class="flex-1 min-w-0"><div class="flex justify-between items-center mb-1">${userSpan}<div class="flex items-center gap-2 shrink-0"><input type="checkbox" name="diff-check" value="${index}" onchange="handleDiffCheck()" class="diff-checkbox hidden circle-check"><span class="text-xs text-gray-500">${formatDate(h.updatedAt)}</span></div></div>${summaryHtml}${diffHtml}</div></div>`;
         }).join('');
+
+        // ★ ユーザー名クリックで報告モーダル
+        historyList.querySelectorAll('.history-user-name').forEach(el => {
+            el.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openUserReportModal(el.dataset.uid, el.dataset.name);
+            });
+        });
     }
-    const m = document.getElementById('history-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+    const m=document.getElementById('history-modal'); m.classList.remove('hidden'); m.classList.add('flex');
 };
 window.closeHistoryModal = () => { const m=document.getElementById('history-modal'); m.classList.add('hidden'); m.classList.remove('flex'); };
 
 // =====================
 // Edit & Save
 // =====================
-window.openEditView = (id = null) => {
+window.openEditView = async (id = null) => {
     if (!currentUser) { showLoginModal(); return; }
+
+    // ★ BANチェック
+    try {
+        const userSnap = await getDoc(doc(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'users', currentUser.uid));
+        if (userSnap.exists() && userSnap.data().isBanned) {
+            showToast('アカウントが制限されており、投稿・編集できません', 'error');
+            return;
+        }
+    } catch(_) {}
+
+    // ★ 記事保護チェック
+    if (id) {
+        const word = dictionaryWords.find(w => w.id === id);
+        if (word && !isAdminUser) {
+            if (word.protectionLevel === 'admin_only') {
+                showToast('現在保護されているため、誰も編集できません。', 'error');
+                return;
+            }
+            if (word.protectionLevel === 'verified_only') {
+                // 公認ユーザーかどうかFirestoreで確認
+                try {
+                    const userSnap = await getDoc(doc(db, 'artifacts', APP_ROOM_ID, 'public', 'data', 'users', currentUser.uid));
+                    const isVerified = userSnap.exists() && userSnap.data().isVerified === true;
+                    if (!isVerified) {
+                        showToast('現在保護されているため、公認ユーザーしか編集できません。', 'error');
+                        return;
+                    }
+                } catch(_) {
+                    showToast('現在保護されているため、公認ユーザーしか編集できません。', 'error');
+                    return;
+                }
+            }
+        }
+    }
+
     document.getElementById('view-list').classList.add('hidden');
     document.getElementById('view-detail').classList.add('hidden');
     document.getElementById('view-edit').classList.remove('hidden');
@@ -890,6 +1774,9 @@ window.openEditView = (id = null) => {
     document.getElementById('preview-container').classList.add('hidden');
     document.getElementById('btn-preview').innerHTML = '<i class="fa-solid fa-eye"></i> 閲覧';
     document.getElementById('edit-summary').value = '';
+    // ★ 下書きバナーは新規作成時のみ
+    const draftBanner = document.getElementById('draft-banner');
+    if (draftBanner) draftBanner.classList.add('hidden');
     window.history.pushState({}, '', id ? `?edit=${id}` : '?new=true');
     if (id) {
         const word = dictionaryWords.find(w => w.id === id);
@@ -906,6 +1793,7 @@ window.openEditView = (id = null) => {
         dicSelectedGenres = word.genres || [];
         window.oldContentForDiff = word.content || '';
     } else {
+        // ★ 新規作成: フォームをリセットしてから下書きチェック
         window.currentArticleType = 'standard';
         window.setFormLabels('standard');
         document.getElementById('edit-heading').textContent = '記事の新規作成';
@@ -918,6 +1806,8 @@ window.openEditView = (id = null) => {
         document.getElementById('edit-content').innerHTML = '';
         dicSelectedGenres = [];
         window.oldContentForDiff = '';
+        loadDraftIfExists(); // ★ 下書きがあればバナー表示
+        attachDraftListeners(); // ★ 自動保存リスナー
     }
     populateGenreSelect();
     renderDicGenreBadges();
@@ -926,25 +1816,24 @@ window.cancelEdit = () => { if (window.currentWordId) openDetailView(window.curr
 
 window.saveArticle = async () => {
     if (!currentUser) return;
-    const title = document.getElementById('edit-title').value.trim();
-    const yomi = document.getElementById('edit-yomi').value.trim();
-    const pos = document.getElementById('edit-pos')?.value.trim()||'';
-    const baseWord = document.getElementById('edit-base-word')?.value.trim()||'';
-    const conjugation = document.getElementById('edit-conjugation')?.value.trim()||'';
-    const content = document.getElementById('edit-content').innerHTML.trim();
-    const summary = document.getElementById('edit-summary').value.trim();
+    const title=document.getElementById('edit-title').value.trim();
+    const yomi=document.getElementById('edit-yomi').value.trim();
+    const pos=document.getElementById('edit-pos')?.value.trim()||'';
+    const baseWord=document.getElementById('edit-base-word')?.value.trim()||'';
+    const conjugation=document.getElementById('edit-conjugation')?.value.trim()||'';
+    const content=document.getElementById('edit-content').innerHTML.trim();
+    const summary=document.getElementById('edit-summary').value.trim();
     if (!title || !content || content === '<br>') { showToast('用語名と本文は必須です','error'); return; }
     if (!summary) { showToast('編集内容の要約を入力してください','error'); return; }
-    const btn = document.getElementById('btn-save-article');
-    btn.disabled = true; btn.textContent = '保存中...';
-    const oldText = (window.oldContentForDiff||'').replace(/<[^>]*>/g,'');
-    const newText = content.replace(/<[^>]*>/g,'');
+    const btn=document.getElementById('btn-save-article');
+    btn.disabled=true; btn.textContent='保存中...';
+    const oldText=(window.oldContentForDiff||'').replace(/<[^>]*>/g,'');
+    const newText=content.replace(/<[^>]*>/g,'');
     let start=0;
     while(start<oldText.length&&start<newText.length&&oldText[start]===newText[start])start++;
     let oldEnd=oldText.length-1,newEnd=newText.length-1;
     while(oldEnd>=start&&newEnd>=start&&oldText[oldEnd]===newText[newEnd]){oldEnd--;newEnd--;}
-    const removedChars=Math.max(0,oldEnd-start+1);
-    const addedChars=Math.max(0,newEnd-start+1);
+    const removedChars=Math.max(0,oldEnd-start+1), addedChars=Math.max(0,newEnd-start+1);
     let currentHistory=[];
     if (window.currentWordId) {
         const existingWord=dictionaryWords.find(w=>w.id===window.currentWordId);
@@ -961,6 +1850,7 @@ window.saveArticle = async () => {
             const exists=dictionaryWords.find(w=>w.title===title);
             if(exists){showToast('その用語は既に存在します','error');btn.disabled=false;btn.textContent='保存する';return;}
             const newDocRef=await addDoc(wordsRef,{title,yomi,pos,baseWord,conjugation,content,articleType:window.currentArticleType||'standard',genres:dicSelectedGenres,editHistory:currentHistory,authorId:currentUser.uid,authorName:currentUser.displayName,updatedBy:currentUser.uid,updatedByName:currentUser.displayName,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+            localStorage.removeItem(DRAFT_KEY); // ★ 保存成功時に下書き削除
             showToast('新しい記事を作成しました','success');
             window.currentWordId=newDocRef.id;
             setTimeout(()=>{openDetailView(newDocRef.id);},500);

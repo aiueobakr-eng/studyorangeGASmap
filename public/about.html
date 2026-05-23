@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>
+    運営者情報｜StudyOrange（スタディオレンジ）高校生開発者による無料学習サイト
+  </title>
+
+  <meta name="description"
+    content="StudyOrange（スタディオレンジ）は、高校生開発者が運営する広告なし・無料の勉強投稿サイトです。開発理由・学習コミュニティとしての思想・SNS・最新のお知らせを掲載しています。">
+
+  <meta name="robots" content="index,follow">
+
+  <link rel="canonical"
+    href="https://skyseed-7ea9c.web.app/about.html">
+
+  <!-- OGP -->
+  <meta property="og:type" content="website">
+  <meta property="og:title"
+    content="運営者情報｜StudyOrange（スタディオレンジ）">
+
+  <meta property="og:description"
+    content="高校生開発者による、広告なし・無料の学習コミュニティ『StudyOrange』について。">
+
+  <meta property="og:url"
+    content="https://skyseed-7ea9c.web.app/about.html">
+
+  <meta property="og:image"
+    content="https://skyseed-7ea9c.web.app/ogp.png">
+
+  <meta property="og:site_name"
+    content="StudyOrange">
+
+  <meta property="og:locale"
+    content="ja_JP">
+
+  <meta name="twitter:card"
+    content="summary_large_image">
+
+  <!-- JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@graph":[
+
+      {
+        "@type":"AboutPage",
+        "@id":"https://skyseed-7ea9c.web.app/about.html#about",
+        "name":"StudyOrange 運営者情報",
+        "url":"https://skyseed-7ea9c.web.app/about.html",
+        "description":"高校生開発者による無料学習コミュニティ『StudyOrange』の運営者ページ"
+      },
+
+      {
+        "@type":"WebSite",
+        "@id":"https://skyseed-7ea9c.web.app/#website",
+        "name":"StudyOrange",
+        "alternateName":[
+          "スタディオレンジ",
+          "スタディーオレンジ",
+          "Study Orange"
+        ],
+        "url":"https://skyseed-7ea9c.web.app/"
+      },
+
+      {
+        "@type":"Organization",
+        "@id":"https://skyseed-7ea9c.web.app/#organization",
+        "name":"StudyOrange",
+        "url":"https://skyseed-7ea9c.web.app/",
+        "logo":{
+          "@type":"ImageObject",
+          "url":"https://skyseed-7ea9c.web.app/icon.png"
+        },
+        "sameAs":[
+          "https://note.com/o_hiya0209",
+          "https://x.com/studyorange",
+          "https://www.instagram.com/studyorange_developer",
+          "https://m.youtube.com/@公式StudyOrange"
+        ]
+      },
+
+      {
+        "@type":"Person",
+        "@id":"https://skyseed-7ea9c.web.app/#creator",
+        "name":"StudyOrange 開発者",
+        "description":"高校生開発者・StudyOrange運営者",
+        "url":"https://skyseed-7ea9c.web.app/about.html",
+        "sameAs":[
+          "https://note.com/o_hiya0209",
+          "https://x.com/studyorange",
+          "https://www.instagram.com/studyorange_developer",
+          "https://m.youtube.com/@公式StudyOrange"
+        ]
+      }
+
+    ]
+  }
+  </script>
+
+  <link rel="preconnect"
+    href="https://fonts.googleapis.com">
+
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap"
+    rel="stylesheet">
+
+  <style>
+
+    *{
+      box-sizing:border-box;
+    }
+
+    body{
+      margin:0;
+      background:#f5f5f5;
+      color:#111;
+      font-family:'Noto Sans JP',sans-serif;
+      line-height:1.9;
+    }
+
+    .container{
+      width:100%;
+      max-width:950px;
+      margin:0 auto;
+      padding:24px 20px 90px;
+    }
+
+    .home-link{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      margin-bottom:20px;
+      text-decoration:none;
+      color:#f97316;
+      font-weight:700;
+      font-size:.92rem;
+    }
+
+    .card{
+      background:#fff;
+      border-radius:20px;
+      padding:28px;
+      border:1px solid #e5e7eb;
+      margin-bottom:22px;
+    }
+
+    h1{
+      margin:0 0 18px;
+      font-size:1.9rem;
+      line-height:1.5;
+      font-weight:800;
+    }
+
+    h2{
+      margin:0 0 16px;
+      color:#f97316;
+      font-size:1.25rem;
+      font-weight:800;
+    }
+
+    h3{
+      margin:0 0 10px;
+      font-size:1rem;
+      font-weight:700;
+    }
+
+    p{
+      margin:0 0 16px;
+      color:#333;
+      font-size:.96rem;
+    }
+
+    strong{
+      color:#111;
+    }
+
+    .highlight{
+      color:#f97316;
+      font-weight:700;
+    }
+
+    .hero-text{
+      font-size:1rem;
+    }
+
+    .feature-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+      gap:14px;
+      margin-top:18px;
+    }
+
+    .feature{
+      background:#fafafa;
+      border:1px solid #ececec;
+      border-radius:16px;
+      padding:18px;
+    }
+
+    .feature-title{
+      font-weight:700;
+      margin-bottom:8px;
+      font-size:.95rem;
+    }
+
+    .feature p{
+      margin:0;
+      font-size:.86rem;
+      color:#555;
+      line-height:1.8;
+    }
+
+    .about-links{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      margin-top:20px;
+    }
+
+    .about-links a{
+      text-decoration:none;
+      color:#444;
+      background:#fff;
+      border:1.5px solid #e5e7eb;
+      padding:10px 16px;
+      border-radius:999px;
+      font-size:.88rem;
+      font-weight:700;
+      transition:.15s;
+    }
+
+    .about-links a:hover{
+      transform:translateY(-2px);
+    }
+
+    .news-list{
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      margin-top:18px;
+    }
+
+    .news-item{
+      background:#fafafa;
+      border:1px solid #ececec;
+      border-radius:16px;
+      padding:18px;
+    }
+
+    .news-date{
+      color:#f97316;
+      font-size:.78rem;
+      font-weight:700;
+      margin-bottom:8px;
+    }
+
+    .news-item h3{
+      margin-bottom:8px;
+    }
+
+    .news-item p{
+      margin:0;
+      font-size:.9rem;
+      color:#555;
+    }
+
+    .note-box{
+      background:#fff7ed;
+      border:1px solid #fed7aa;
+      border-radius:18px;
+      padding:22px;
+      margin-top:18px;
+    }
+
+    .note-button{
+      display:inline-block;
+      margin-top:12px;
+      background:#f97316;
+      color:#fff;
+      text-decoration:none;
+      padding:12px 22px;
+      border-radius:12px;
+      font-size:.92rem;
+      font-weight:700;
+    }
+
+    ul{
+      padding-left:1.2em;
+      margin:0;
+    }
+
+    li{
+      margin-bottom:10px;
+      color:#444;
+      font-size:.92rem;
+    }
+
+    footer{
+      text-align:center;
+      color:#777;
+      font-size:.82rem;
+      margin-top:30px;
+    }
+
+    @media(max-width:640px){
+
+      h1{
+        font-size:1.5rem;
+      }
+
+      .card{
+        padding:22px;
+      }
+
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- 戻る -->
+  <a href="/"
+     class="home-link">
+    ← StudyOrange トップページへ
+  </a>
+
+  <!-- HERO -->
+  <section class="card">
+
+    <h1>
+      StudyOrange（スタディオレンジ）について
+    </h1>
+
+    <p class="hero-text">
+      StudyOrange（スタディオレンジ）は、
+      <span class="highlight">高校生開発者</span>によって制作・運営されている、
+      <strong>広告なし・無料</strong>の勉強投稿サイトです。
+    </p>
+
+    <p>
+      「塾に行けない学生でも、
+      本気で学べる環境をネット上に作りたい」
+      そんな思いから開発を始めました。
+    </p>
+
+    <p>
+      数学・英語・理科・社会などの学習解説、
+      PDF共有、
+      AI活用機能など、
+      学習に特化した機能を中心に継続開発しています。
+    </p>
+
+  </section>
+
+  <!-- 開発理由 -->
+  <section class="card">
+
+    <h2>
+      なぜこの学習サイトを作ったのか
+    </h2>
+
+    <p>
+      私自身、中学生の頃に受験勉強で大きな壁にぶつかりました。
+    </p>
+
+    <p>
+      高額な学習塾に通っても、
+      本当に知りたかった
+      「なぜその解法になるのか」
+      という本質的な理解を得られず、
+      ネット検索をしても広告やアフィリエイト記事ばかり。
+    </p>
+
+    <p>
+      本気で勉強したい学生のための場所が、
+      ネット上にほとんど存在しない。
+      そう感じたことが、
+      StudyOrangeを作るきっかけになりました。
+    </p>
+
+    <p>
+      だからこそ、
+      このサイトでは広告をなるべく排除し、
+      学生同士が純粋に学びを共有できる環境を目指しています。
+    </p>
+
+  </section>
+
+  <!-- 特徴 -->
+  <section class="card">
+
+    <h2>
+      StudyOrangeの特徴
+    </h2>
+
+    <div class="feature-grid">
+
+      <div class="feature">
+        <div class="feature-title">
+          広告なし
+        </div>
+
+        <p>
+          学習の集中を邪魔する大量広告をできる限り排除しています。
+        </p>
+      </div>
+
+      <div class="feature">
+        <div class="feature-title">
+          完全無料
+        </div>
+
+        <p>
+          学生がお金の有無で学習機会を失わないよう、
+          無料運営を重視しています。
+        </p>
+      </div>
+
+      <div class="feature">
+        <div class="feature-title">
+          勉強投稿に特化
+        </div>
+
+        <p>
+          数学・英語・理科・社会など、
+          学習コンテンツ共有に特化した構造になっています。
+        </p>
+      </div>
+
+      <div class="feature">
+        <div class="feature-title">
+          PDF共有対応
+        </div>
+
+        <p>
+          ノートまとめ・問題集・解説資料などをPDFで共有できます。
+        </p>
+      </div>
+
+      <div class="feature">
+        <div class="feature-title">
+          AI活用
+        </div>
+
+        <p>
+          AIを活用しながら、
+          学習効率や理解を高める機能を研究・開発しています。
+        </p>
+      </div>
+
+      <div class="feature">
+        <div class="feature-title">
+          高校生開発
+        </div>
+
+        <p>
+          実際に受験や勉強を経験した学生視点で、
+          UIや機能を設計しています。
+        </p>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- 思想 -->
+  <section class="card">
+
+    <h2>
+      目指しているもの
+    </h2>
+
+    <p>
+      StudyOrangeは、
+      単なる「勉強サイト」を目指しているわけではありません。
+    </p>
+
+    <p>
+      お金がなくても、
+      良い塾が近くになくても、
+      本気で学びたい人が知識を共有し、
+      助け合いながら成長できる場所を作りたいと思っています。
+    </p>
+
+    <p>
+      学生による、
+      学生のための、
+      新しい学習コミュニティを本気で作っています。
+    </p>
+
+  </section>
+
+  <!-- SNS -->
+  <section class="card">
+
+    <h2>
+      SNS・開発記録
+    </h2>
+
+    <p>
+      開発の裏側や、
+      サイト更新情報、
+      学習に対する考え方などを発信しています。
+    </p>
+
+    <div class="about-links">
+
+      <a href="https://note.com/o_hiya0209"
+         target="_blank"
+         rel="noopener noreferrer">
+        📝 Note
+      </a>
+
+      <a href="https://x.com/studyorange"
+         target="_blank"
+         rel="noopener noreferrer">
+        𝕏 X
+      </a>
+
+      <a href="https://www.instagram.com/studyorange_developer"
+         target="_blank"
+         rel="noopener noreferrer">
+        📸 Instagram
+      </a>
+
+      <a href="https://m.youtube.com/@公式StudyOrange?ra=m"
+         target="_blank"
+         rel="noopener noreferrer">
+        ▶ YouTube
+      </a>
+
+    </div>
+
+    <div class="note-box">
+
+      <h3>
+        開発ストーリー全文
+      </h3>
+
+      <p>
+        なぜStudyOrangeを作ったのか、
+        受験で何を経験したのか、
+        教育業界に何を感じたのかを詳しく書いています。
+      </p>
+
+      <a class="note-button"
+         href="https://note.com/o_hiya0209"
+         target="_blank"
+         rel="noopener noreferrer">
+        Noteを読む →
+      </a>
+
+    </div>
+
+  </section>
+
+  <!-- お知らせ -->
+  <section class="card">
+
+    <h2>
+      最新のお知らせ
+    </h2>
+
+    <div class="news-list">
+
+      <!-- ▼ お知らせ1 ▼ -->
+      <article class="news-item">
+
+        <div class="news-date">
+          2026.05.21
+        </div>
+
+        <h3>
+          Aboutページを公開しました
+        </h3>
+
+        <p>
+          StudyOrangeを作った理由や、
+          開発背景についてまとめた運営者ページを公開しました。
+        </p>
+
+      </article>
+
+      <!-- ▼ お知らせ2 ▼ -->
+      <article class="news-item">
+
+        <div class="news-date">
+          2026.05.20
+        </div>
+
+        <h3>
+          高校数学カテゴリを強化しました
+        </h3>
+
+        <p>
+          円の方程式や二次関数など、
+          高校数学の解説コンテンツを追加しています。
+        </p>
+
+      </article>
+
+      <!-- ▼ お知らせ追加テンプレ ▼ -->
+      <!--
+
+      <article class="news-item">
+
+        <div class="news-date">
+          2026.05.xx
+        </div>
+
+        <h3>
+          タイトル
+        </h3>
+
+        <p>
+          内容
+        </p>
+
+      </article>
+
+      -->
+
+    </div>
+
+  </section>
+
+  <!-- サイトリンク -->
+  <section class="card">
+
+    <h2>
+      StudyOrange内の主なページ
+    </h2>
+
+    <ul>
+
+      <li>
+        <a href="/high/">
+          高校生向け勉強ページ
+        </a>
+      </li>
+
+      <li>
+        <a href="/junior/">
+          中学生向け勉強ページ
+        </a>
+      </li>
+
+      <li>
+        <a href="/elementary/">
+          小学生向け勉強ページ
+        </a>
+      </li>
+
+      <li>
+        <a href="/post/">
+          勉強投稿一覧
+        </a>
+      </li>
+
+    </ul>
+
+  </section>
+
+  <footer>
+    © StudyOrange
+  </footer>
+
+</div>
+
+</body>
+</html>

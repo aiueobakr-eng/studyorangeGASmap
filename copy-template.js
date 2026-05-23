@@ -2,7 +2,7 @@
 const fs   = require("fs");
 const path = require("path");
 
-const src  = path.join(__dirname, "public", "index.html");
+const src  = path.join(__dirname, "public", "post.html");
 const dest = path.join(__dirname, "functions", "template.html");
 
 try {

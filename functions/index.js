@@ -8,11 +8,13 @@ const fs   = require("fs");
 const { createCanvas } = require("canvas");
 
 initializeApp();
+const { handleNewRoutes, buildPostUrl, SUBJECT_SLUG, ssrRoutesHandler } = require('./ssr-routes');
+exports.ssrRoutes = onRequest({ region: "asia-northeast1", cors: false }, ssrRoutesHandler);
 const db = getFirestore();
 const APP_ROOM_ID = "study-orange-default";
 
 // ============================================================
-// 既存：通知履歴の保存
+// 通知履歴の保存
 // ============================================================
 async function saveNotifHistory(roomId, userId, title, body, postId, type) {
     try {
@@ -25,7 +27,7 @@ async function saveNotifHistory(roomId, userId, title, body, postId, type) {
             isRead: false,
             timestamp: FieldValue.serverTimestamp(),
         });
-        const snap = await colRef.orderBy('timestamp', 'desc').get();
+        const snap = await colRef.orderBy("timestamp", "desc").get();
         if (snap.size > 5) {
             const toDelete = snap.docs.slice(5);
             const batch = db.batch();
@@ -38,7 +40,7 @@ async function saveNotifHistory(roomId, userId, title, body, postId, type) {
 }
 
 // ============================================================
-// 既存：コメント通知
+// コメント通知
 // ============================================================
 exports.onNewComment = onDocumentCreated(
     "artifacts/{roomId}/public/data/{commentCollection}/{commentId}",
@@ -48,21 +50,21 @@ exports.onNewComment = onDocumentCreated(
         const postId = commentCollection.replace("comments_", "");
         const commentData = event.data?.data();
         if (!commentData) return null;
-        const commenterName = commentData.authorName || "誰か";
-        const commentText = (commentData.text || "").substring(0, 50);
+        const commenterName  = commentData.authorName || "誰か";
+        const commentText    = (commentData.text || "").substring(0, 50);
         const commentAuthorId = commentData.authorId;
         try {
             const postSnap = await db.doc(`artifacts/${roomId}/public/data/problems/${postId}`).get();
             if (!postSnap.exists) return null;
-            const postData = postSnap.data();
+            const postData   = postSnap.data();
             const postAuthorId = postData.authorId;
-            const postTitle = (postData.text || "").substring(0, 40);
+            const postTitle  = (postData.text || "").substring(0, 40);
             if (postAuthorId === commentAuthorId) return null;
 
             const title = `💬 ${commenterName}さんがコメントしました`;
-            const body = `「${postTitle}」に: ${commentText}`;
+            const body  = `「${postTitle}」に: ${commentText}`;
 
-            await saveNotifHistory(roomId, postAuthorId, title, body, postId, 'comment');
+            await saveNotifHistory(roomId, postAuthorId, title, body, postId, "comment");
 
             const userSnap = await db.doc(`artifacts/${roomId}/public/data/users/${postAuthorId}`).get();
             if (!userSnap.exists) return null;
@@ -71,17 +73,20 @@ exports.onNewComment = onDocumentCreated(
             await getMessaging().send({
                 token: fcmToken,
                 webpush: {
-                    fcmOptions: { link: `https://skyseed-7ea9c.web.app/?post=${postId}` },
+                    fcmOptions: { link: `https://skyseed-7ea9c.web.app${buildPostUrl(postData)}` },
                     notification: {
                         title, body,
-                        icon: "https://skyseed-7ea9c.web.app/icon.png",
+                        icon:  "https://skyseed-7ea9c.web.app/icon.png",
                         badge: "https://skyseed-7ea9c.web.app/icon.png",
                     },
                 },
             });
         } catch (err) {
             if (err.code === "messaging/registration-token-not-registered") {
-                try { await db.doc(`artifacts/${roomId}/public/data/users/${postData?.authorId}`).update({ fcmToken: FieldValue.delete() }); } catch(e) {}
+                try {
+                    await db.doc(`artifacts/${roomId}/public/data/users/${postData?.authorId}`)
+                            .update({ fcmToken: FieldValue.delete() });
+                } catch(e) {}
             }
             console.error("通知送信失敗:", err);
         }
@@ -90,7 +95,7 @@ exports.onNewComment = onDocumentCreated(
 );
 
 // ============================================================
-// 既存：いいね通知
+// いいね通知
 // ============================================================
 exports.onPostLiked = onDocumentCreated(
     "artifacts/{roomId}/public/data/like_notifications/{notifId}",
@@ -100,10 +105,13 @@ exports.onPostLiked = onDocumentCreated(
         const { postId, likerName, postAuthorId } = data;
         const roomId = event.params.roomId;
         try {
+            const postSnap = await db.doc(`artifacts/${roomId}/public/data/problems/${postId}`).get();
+            if (!postSnap.exists) return null;
+            const postData = postSnap.data();
             const title = `❤️ ${likerName}さんがいいねしました`;
-            const body = "投稿を確認してみましょう";
+            const body  = "投稿を確認してみましょう";
 
-            await saveNotifHistory(roomId, postAuthorId, title, body, postId, 'like');
+            await saveNotifHistory(roomId, postAuthorId, title, body, postId, "like");
 
             const userSnap = await db.doc(`artifacts/${roomId}/public/data/users/${postAuthorId}`).get();
             const fcmToken = userSnap.data()?.fcmToken;
@@ -111,7 +119,7 @@ exports.onPostLiked = onDocumentCreated(
             await getMessaging().send({
                 token: fcmToken,
                 webpush: {
-                    fcmOptions: { link: `https://skyseed-7ea9c.web.app/?post=${postId}` },
+                    fcmOptions: { link: `https://skyseed-7ea9c.web.app${buildPostUrl(postData)}` },
                     notification: { title, body, icon: "https://skyseed-7ea9c.web.app/icon.png" },
                 },
             });
@@ -122,25 +130,24 @@ exports.onPostLiked = onDocumentCreated(
 );
 
 // ============================================================
-// 既存：FCMトークン登録
+// FCMトークン登録
 // ============================================================
 exports.registerFcmToken = onCall(async (request) => {
     if (!request.auth) throw new HttpsError("unauthenticated", "ログインが必要です");
     const { token } = request.data;
     if (!token || typeof token !== "string") throw new HttpsError("invalid-argument", "トークンが無効です");
-    await db.doc(`artifacts/${APP_ROOM_ID}/public/data/users/${request.auth.uid}`).set({ fcmToken: token }, { merge: true });
+    await db.doc(`artifacts/${APP_ROOM_ID}/public/data/users/${request.auth.uid}`)
+            .set({ fcmToken: token }, { merge: true });
     return { success: true };
 });
 
 // ============================================================
-// ★ 追加：Dynamic Rendering（Googlebot向けSSR）
+// SSR ユーティリティ
 // ============================================================
 const SITE      = "https://skyseed-7ea9c.web.app";
 const SITE_NAME = "StudyOrange（スタディオレンジ）";
 
-// Googlebot等（本文テキストが必要なクローラー）
-const CONTENT_BOT_UA = /googlebot|bingbot|slurp|duckduckbot|baiduspider|yandexbot/i;
-
+// HTMLエスケープ (ssr-routes.js と重複しているが、ssr-routes.js は独立した関数として扱われているため、ここでは残す)
 function esc(s) {
     return String(s || "")
         .replace(/&/g, "&amp;")
@@ -148,25 +155,31 @@ function esc(s) {
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
 }
+
+// HTMLタグを除去してプレーンテキストを抽出 (ssr-routes.js と重複しているが、ssr-routes.js は独立した関数として扱われているため、ここでは残す)
 function extractText(html, maxLen = 150) {
-    return (html || "")
+    const text = (html || "")
         .replace(/<[^>]*>/g, "")
         .replace(/\{\{[^}]*\}\}/g, "")
         .replace(/\s+/g, " ")
-        .trim()
-        .substring(0, maxLen);
+        .trim();
+    return text.length <= maxLen ? text : text.substring(0, maxLen - 3) + "...";
 }
 
-// ★ <head>の先頭にOGPタグを挿入（既存タグより先に置くことで優先される）
-// OGP仕様：同じプロパティが複数ある場合は最初のものが使われる
+/**
+ * <head> の直後に OGP・構造化データを注入する。
+ * 既存の重複タグを先に除去することで二重出力を防ぐ。
+ */
 function injectAtHead(html, ogp) {
-    // ★ 既存のcanonicalとtitleを先に除去してから新しいものを注入
     let result = html
-        .replace(/<link\s+rel="canonical"[^>]*>/gi, "")
-        .replace(/<title>[^<]*<\/title>/gi, "");
+        .replace(/<title>[^<]*<\/title>/gi, "")
+        .replace(/<link\s+[^>]*rel=["']canonical["'][^>]*>/gi, "")
+        .replace(/<meta\s+[^>]*name=["']description["'][^>]*>/gi, "")
+        .replace(/<meta\s+[^>]*name=["']keywords["'][^>]*>/gi, "")
+        .replace(/<meta\s+[^>]*name=["']twitter:[^"']+["'][^>]*>/gi, "")
+        .replace(/<meta\s+[^>]*property=["']og:[^"']+["'][^>]*>/gi, "");
 
     const tags = [
-        `<base href="/">`,
         `<title>${ogp.title || ""}</title>`,
         `<meta name="description" content="${ogp.desc || ""}">`,
         `<meta property="og:title" content="${ogp.title || ""}">`,
@@ -184,39 +197,38 @@ function injectAtHead(html, ogp) {
         ogp.jsonLd ? `<script type="application/ld+json">${ogp.jsonLd}</script>` : "",
     ].filter(Boolean).join("\n");
 
-    // <head>の直後に挿入
     return result.replace(/(<head[^>]*>)/i, `$1\n${tags}`);
 }
 
+// ============================================================
+// ★ Dynamic Rendering（SSR）
+// ============================================================
 exports.ssr = onRequest(
     { region: "asia-northeast1", cors: false },
     async (req, res) => {
-        const ua        = req.headers["user-agent"] || "";
-        const isGoogleBot = CONTENT_BOT_UA.test(ua);
 
-        // ★ /share/{postId} 形式のURLに対応
-        const shareMatch = (req.path || "").match(/^\/share\/([^/?]+)/);
-        const postId    = req.query.post || (shareMatch ? shareMatch[1] : null);
-        const wordParam = req.query.word;
+        // パスをデコードして正規化
+        const fullPath = decodeURIComponent(req.path || "");
 
-        console.log(`[SSR] path=${req.path} query=${JSON.stringify(req.query)} postId=${postId} shareMatch=${JSON.stringify(shareMatch)}`);
+        // /share/{postId} または /post/{postId} 形式のURLに対応 (先頭の / 有無に関わらずマッチさせる)
+        const shareMatch = fullPath.match(/^\/(?:share|post)\/([^/?]+)/);
+        const postId     = req.query.post || (shareMatch ? shareMatch[1] : null);
+        const wordParam  = req.query.word;
 
-        // ★ 静的ファイルはSSRをスキップ（サイトマップ・manifest等）
-        const staticPaths = ["/sitemap.xml", "/robots.txt", "/manifest.json", "/ogp.png", "/icon.png"];
-        if (staticPaths.includes(req.path) || req.path.match(/\.(xml|txt|json|png|jpg|ico|css|js|woff|woff2|webp|svg)$/i)) {
-            return res.status(404).send("Not found via SSR - should be served as static");
+        console.log(`[SSR] path=${req.path} postId=${postId} word=${wordParam}`);
+
+        // 静的ファイルへのリクエストはスキップ
+        const staticExt = /\.(xml|txt|json|png|jpg|ico|css|js|woff|woff2|webp|svg|mp4)$/i;
+        if (staticExt.test(req.path)) {
+            return res.status(404).send("Not found via SSR");
         }
 
-        // ★ template.html を読む（predeploy で public/index.html からコピーされる）
         const getBaseHtml = () => {
             const filePath = path.join(__dirname, "template.html");
-            console.log(`[SSR] reading template from: ${filePath}`);
             try {
-                const html = fs.readFileSync(filePath, "utf8");
-                console.log(`[SSR] template.html loaded: ${html.length} bytes`);
-                return html;
+                return fs.readFileSync(filePath, "utf8");
             } catch(e) {
-                console.error(`[SSR] CRITICAL: template.html not found at ${filePath}. Run: cp public/index.html functions/template.html`);
+                console.error(`[SSR] template.html not found at ${filePath}`);
                 return null;
             }
         };
@@ -226,18 +238,34 @@ exports.ssr = onRequest(
             catch(e) { return getBaseHtml(); }
         };
 
-        // postもwordもない → そのままファイルを返す
+        // ── ホームページ ──
         if (!postId && !wordParam) {
-            const urlPath = req.path || "/";
-            let html = null;
-            if (urlPath.includes("dictionary")) html = getDictHtml();
-            else html = getBaseHtml();
-            if (!html) {
-                console.error("[SSR] No template found, returning 500");
-                return res.status(500).send("Template not found. Please run: cp public/index.html functions/template.html");
+            const html = req.path.includes("dictionary") ? getDictHtml() : getBaseHtml();
+            if (!html) return res.status(500).send("Template not found");
+
+            if (!req.path.includes("dictionary")) {
+                const homeJsonLd = JSON.stringify({
+                    "@context": "https://schema.org",
+                    "@type": "WebSite",
+                    "name": SITE_NAME,
+                    "alternateName": ["StudyOrange","スタディオレンジ","スタディーオレンジ"],
+                    "url": SITE,
+                    "description": "塾いらない・勉強分からないを解決する無料の学習投稿サイト。小中高生が解説・問題・質問を投稿して学び合う広告なしのコミュニティ。",
+                    "potentialAction": {
+                        "@type": "SearchAction",
+                        "target": `${SITE}/?q={search_term_string}`,
+                        "query-input": "required name=search_term_string"
+                    }
+                });
+                const withLd = html.replace(/<\/head>/i,
+                    `  <script type="application/ld+json">${homeJsonLd}</script>\n</head>`);
+                res.set("Content-Type", "text/html; charset=utf-8");
+                res.set("Cache-Control", "public, max-age=300"); // 5分キャッシュ
+                return res.status(200).send(withLd);
             }
+
             res.set("Content-Type", "text/html; charset=utf-8");
-            res.set("Cache-Control", "no-cache, no-store");
+            res.set("Cache-Control", "public, max-age=300");
             return res.status(200).send(html);
         }
 
@@ -245,38 +273,51 @@ exports.ssr = onRequest(
             // ── 投稿ページ ──
             if (postId) {
                 const baseHtml = getBaseHtml();
-                if (!baseHtml) {
-                    console.error("[SSR] template.html missing for post page");
-                    return res.status(500).send("Template not found");
-                }
+                if (!baseHtml) return res.status(500).send("Template not found");
 
                 const snap = await db
                     .doc(`artifacts/${APP_ROOM_ID}/public/data/problems/${postId}`)
                     .get();
 
+                // 存在しない・非公開の場合はそのままテンプレートを返す
                 if (!snap.exists || snap.data().isPrivate) {
                     res.set("Content-Type", "text/html; charset=utf-8");
+                    res.set("Cache-Control", "no-cache");
                     return res.status(200).send(baseHtml);
                 }
 
-                const d          = snap.data();
-                const titleRaw   = d.text || "";
-                const grade      = { elementary:"小学生", junior:"中学生", high:"高校生" }[d.category] || "";
-                const fullTitle  = esc(grade ? `【${grade}】${titleRaw} - ${SITE_NAME}` : `${titleRaw} - ${SITE_NAME}`);
-                const desc       = esc(extractText(d.explanation || d.body || ""));
-                const url        = `${SITE}/?post=${postId}`;
-                const ogImageUrl = `${SITE}/api/ogimage?post=${postId}`;
-                const pubDate    = d.timestamp ? d.timestamp.toDate().toISOString() : new Date().toISOString();
+                const d = snap.data();
 
+                // ── ▼ FIX 1: postUrl を先に定義し jsonLd・ogp で共通使用 ──
+                // サイトマップと合わせて ?post=ID 形式に統一
+                const postUrl    = `${SITE}${buildPostUrl(d)}`;
+                const ogImageUrl = `${SITE}/api/ogimage?post=${postId}`;
+                const pubDate    = d.timestamp
+                    ? d.timestamp.toDate().toISOString()
+                    : new Date().toISOString();
+
+                const titleRaw  = d.text || "";
+                const grade     = { elementary:"小学生", junior:"中学生", high:"高校生" }[d.category] || "";
+                const fullTitle = esc(grade ? `【${grade}】${titleRaw} - ${SITE_NAME}` : `${titleRaw} - ${SITE_NAME}`);
+                const desc      = esc(extractText(d.explanation || d.body || ""));
+
+                // ▼ FIX 1: url 変数が未定義だったバグを修正
                 const jsonLd = JSON.stringify({
                     "@context": "https://schema.org",
                     "@type": "Article",
                     "headline": titleRaw,
                     "description": extractText(d.explanation || d.body || ""),
-                    "url": url,
+                    "url": postUrl, // ← 修正: url → postUrl
                     "datePublished": pubDate,
-                    "author": { "@type": "Person", "name": d.authorName || "匿名ユーザー" },
-                    "publisher": { "@type": "Organization", "name": "StudyOrange（スタディオレンジ）", "alternateName": ["StudyOrange", "スタディオレンジ", "スタディーオレンジ", "study orange", "studyorange", "オレンジスタディー"], "url": SITE },
+                    "author": {
+                        "@type": "Person",
+                        "name": d.authorName || "匿名ユーザー"
+                    },
+                    "publisher": {
+                        "@type": "Organization",
+                        "name": SITE_NAME,
+                        "url": SITE
+                    },
                     "image": ogImageUrl,
                     "keywords": (d.tags || []).join(", "),
                     "inLanguage": "ja"
@@ -285,33 +326,38 @@ exports.ssr = onRequest(
                 const ogp = {
                     title:  fullTitle,
                     desc:   desc,
-                    url:    url,
+                    url:    postUrl, // ← サイトマップと同じ形式に統一
                     image:  ogImageUrl,
                     jsonLd: jsonLd,
                 };
 
                 let injected = injectAtHead(baseHtml, ogp);
 
-                // ★ タイムラインを隠すCSS（真っ白な画面）+ postId埋め込み
-                const ssrScript = `<script>window.__INITIAL_POST_ID__ = ${JSON.stringify(postId)};</script>
-<style id="ssr-skeleton-style">
-  #timeline-wrapper,
-  #home-content,
-  [data-timeline],
-  .so-timeline-wrap { display: none !important; }
-</style>`;
+                // ▼ FIX 2: <base href="/"> を削除
+                //   相対パスのアセット（CSS/JS/画像）が壊れる可能性があるため除去
+                const ssrScript = `
+<script>
+  window.__INITIAL_POST_ID__    = ${JSON.stringify(postId)};
+  // #ssr-seo はアプリ初期化後に非表示にする
+  document.addEventListener("DOMContentLoaded", function() {
+    var el = document.getElementById("ssr-seo");
+    if (el) el.style.display = "none";
+  });
+</script>`;
 
                 injected = injected.replace(/<\/head>/i, `${ssrScript}\n</head>`);
 
-                // Googlebotには本文テキストも追加（SEO用）
-                if (isGoogleBot) {
-                    const bodyText = esc(extractText(d.explanation||d.body||"", 500));
-                    injected = injected.replace(/<body([^>]*)>/i,
-                        `<body$1><div id="ssr-seo" style="display:none"><h1>${esc(titleRaw)}</h1><p>${bodyText}</p></div>`);
-                }
+                // 全ユーザー・全クローラーに本文を初期表示（クローキング対策：条件分岐なし）
+                const bodyText = esc(extractText(d.explanation || d.body || "", 500));
+                injected = injected.replace(/<body([^>]*)>/i,
+                    `<body$1><div id="ssr-seo" style="font-family:sans-serif;padding:16px 20px;max-width:800px;margin:0 auto;color:#333;">` +
+                    `<h1 style="font-size:1.1rem;margin-bottom:8px;">${esc(titleRaw)}</h1>` +
+                    `<p style="color:#666;line-height:1.7;font-size:.95rem;">${bodyText}</p></div>`
+                );
 
+                // ▼ FIX 3: 投稿ページは短時間キャッシュ（毎リクエストでFunctionを起動しない）
                 res.set("Content-Type", "text/html; charset=utf-8");
-                res.set("Cache-Control", "no-cache, no-store");
+                res.set("Cache-Control", "public, max-age=600, s-maxage=600"); // 10分キャッシュ
                 return res.status(200).send(injected);
             }
 
@@ -328,6 +374,7 @@ exports.ssr = onRequest(
 
                 if (dictSnap.empty) {
                     res.set("Content-Type", "text/html; charset=utf-8");
+                    res.set("Cache-Control", "no-cache");
                     return res.status(200).send(baseHtml);
                 }
 
@@ -335,33 +382,92 @@ exports.ssr = onRequest(
                 const isEn       = d.articleType === "english";
                 const dispTitle  = isEn ? `${esc(d.title)}とは` : esc(d.title);
                 const fullTitle  = `${dispTitle} - Studytips 学習百科事典`;
-                const desc       = esc(extractText(d.content || ""));
-                const url        = `${SITE}/dictionary.html?word=${encodeURIComponent(d.title)}`;
+                const dictUrl    = `${SITE}/dictionary.html?word=${encodeURIComponent(d.title)}`;
                 const ogImageUrl = `${SITE}/api/ogimage?word=${encodeURIComponent(d.title)}`;
 
                 const injected = injectAtHead(baseHtml, {
                     title: fullTitle,
-                    desc:  desc,
-                    url:   url,
+                    desc:  esc(extractText(d.content || "")),
+                    url:   dictUrl,
                     image: ogImageUrl,
                 });
 
                 res.set("Content-Type", "text/html; charset=utf-8");
-                res.set("Cache-Control", "no-cache, no-store");
+                res.set("Cache-Control", "public, max-age=600, s-maxage=600");
                 return res.status(200).send(injected);
             }
 
         } catch(e) {
-            console.error("SSR Error:", e.message, e.stack);
+            console.error("[SSR] Error:", e.message, e.stack);
             const fallback = getBaseHtml();
-            return res.status(200).send(fallback || "Error");
+            res.set("Cache-Control", "no-cache");
+            return res.status(200).send(fallback || "Internal Error");
         }
     }
 );
 
 // ============================================================
-// ★ デバッグ用エンドポイント (/api/debug)
-// ブラウザで https://skyseed-7ea9c.web.app/api/debug にアクセスして確認
+// サイトマップ動的生成 (/sitemap.xml)
+// ============================================================
+exports.sitemap = onRequest(
+    { region: "asia-northeast1", cors: false },
+    async (req, res) => {
+        try {
+            const today = new Date().toISOString().slice(0, 10);
+
+            const postsSnap = await db
+                .collection(`artifacts/${APP_ROOM_ID}/public/data/problems`)
+                .orderBy("timestamp", "desc")
+                .limit(1000)
+                .get();
+
+            const dictSnap = await db
+                .collection(`artifacts/${APP_ROOM_ID}/public/data/dictionary`)
+                .limit(500)
+                .get();
+
+            const e = (loc, lastmod, changefreq, priority) =>
+                `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>\n`;
+
+            let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
+
+            // 静的ページ
+            xml += e(`${SITE}/`,               "2026-05-17", "daily",   "1.0");
+            xml += e(`${SITE}/dictionary.html`, "2026-05-17", "daily",   "0.9");
+            xml += e(`${SITE}/help.html`,       "2026-04-01", "monthly", "0.5");
+
+            // 投稿ページ（?post=ID 形式：SSRのカノニカルと統一）
+            postsSnap.docs.forEach(doc => {
+                const d = doc.data();
+                if (!doc.id || d.isPrivate) return;
+                const lastmod = d.timestamp?.toDate?.()?.toISOString?.()?.slice(0,10) ?? today;
+                // SSRのカノニカルURLと同じ形式に統一
+                xml += e(`${SITE}${buildPostUrl({id:doc.id,...d})}`, lastmod, "weekly", "0.7");
+            });
+
+            // 辞書ページ
+            dictSnap.docs.forEach(doc => {
+                const d = doc.data();
+                if (!doc.id || !d.title) return;
+                const lastmod = d.updatedAt?.toDate?.()?.toISOString?.()?.slice(0,10) ?? today;
+                xml += e(`${SITE}/dictionary.html?word=${encodeURIComponent(d.title)}`, lastmod, "weekly", "0.8");
+            });
+
+            xml += `</urlset>`;
+
+            res.set("Content-Type", "application/xml; charset=utf-8");
+            res.set("Cache-Control", "public, max-age=3600");
+            return res.status(200).send(xml);
+
+        } catch(e) {
+            console.error("Sitemap Error:", e.message, e.code, e.stack);
+            return res.status(500).send("Sitemap generation failed: " + e.message);
+        }
+    }
+);
+
+// ============================================================
+// デバッグ用エンドポイント (/api/debug)
 // ============================================================
 exports.debug = onRequest(
     { region: "asia-northeast1", cors: true },
@@ -386,7 +492,6 @@ exports.debug = onRequest(
             replacementResult = "ERROR: " + e.message;
         }
 
-        // shareMatch テスト
         const testPath = "/share/ZbVSP9qfY4Z86FgD8mx6";
         const shareMatchTest = testPath.match(/^\/share\/([^/?]+)/);
 
@@ -407,9 +512,7 @@ exports.debug = onRequest(
 );
 
 // ============================================================
-// ★ 追加：動的OGP画像生成 (/api/ogimage?post=ID or ?word=TITLE)
-// ============================================================
-// functions フォルダで: npm install canvas
+// 動的OGP画像生成 (/api/ogimage?post=ID or ?word=TITLE)
 // ============================================================
 exports.ogimage = onRequest(
     { region: "asia-northeast1", cors: true },
@@ -439,7 +542,6 @@ exports.ogimage = onRequest(
                 subText   = "Studytips 学習百科事典";
             }
 
-            // Canvas で画像生成
             const canvas = createCanvas(1200, 630);
             const ctx    = canvas.getContext("2d");
 
@@ -474,7 +576,7 @@ exports.ogimage = onRequest(
                 ctx.fillStyle = "#ffffff";
                 ctx.font      = "bold 26px sans-serif";
                 ctx.fillText(gradeText, 92, 95);
-                titleStartY = 200;
+                titleStartY   = 200;
             }
 
             // タイトル（20文字で折り返し）

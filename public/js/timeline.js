@@ -8,6 +8,7 @@ import {
 import { db }           from "./firebase.js";
 import { APP_ROOM_ID, TIMELINE_LIMIT } from "./config.js";
 import { getState, setState, registerUnsubscribe, persistFilters, persistStyleFilter } from "./store.js";
+import { buildPostUrl as clientBuildPostUrl } from "./url-utils.js";
 import { escHtml, formatDate, renderHashtagBadges } from "./utils.js";
 import { tryRenderMath } from "./ui.js";
 
@@ -20,8 +21,8 @@ let _cursor         = null;
 let _hasMore        = true;
 let _isLoading      = false;
 let _observerReady  = false;
-let _firstLoadDone  = false;   // 最初のデータ到着まで false
-let _currentUnsub   = null;    // フィルター切替で古いリスナーを止める
+let _firstLoadDone  = false;
+let _currentUnsub   = null;
 
 // ── タイムラインをトップにスクロール ──
 function _scrollToTop() {
@@ -69,13 +70,13 @@ function _scrollToTop() {
       background: #f97316 !important; color: #fff !important;
       box-shadow: 0 2px 6px rgba(249,115,22,.3) !important;
     }
+    /* ★ ④ hover時のふわっと演出を削除 */
     .so-card {
       background: #fff; border-radius: 14px; border: 1px solid #eaeaea;
-      overflow: hidden; cursor: pointer; transition: box-shadow .18s, transform .18s;
-      display: flex; flex-direction: column;
+      overflow: hidden; cursor: pointer; transition: box-shadow .18s;
+      display: flex; flex-direction: column; text-decoration: none; color: inherit;
     }
-    .so-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.09); transform: translateY(-1px); }
-    .so-card:active { transform: translateY(0); }
+    .so-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.09); }
     .so-card-body { padding: 14px 14px 10px; flex: 1; }
     .so-badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 9px; }
     .so-type-badge {
@@ -100,6 +101,12 @@ function _scrollToTop() {
     .so-card.resolved { border-left: 3px solid #22c55e; }
     .so-card-title  { font-size:.95rem; font-weight:700; color:#111; line-height:1.45; margin-bottom:6px; }
     .so-card-preview { font-size:.77rem; color:#777; line-height:1.55; margin-bottom:4px; }
+    /* ★ 科目バッジ */
+    .so-subject-badge {
+      display:inline-block; font-size:.58rem; font-weight:700;
+      padding:2px 7px; border-radius:20px;
+      background:#fff7ed; color:#c2410c; border:1px solid #fed7aa;
+    }
     .hashtag {
       display:inline-block; font-size:.63rem; color:#f97316;
       background:#fff7ed; border-radius:20px; padding:2px 7px; cursor:pointer; font-weight:600;
@@ -192,11 +199,10 @@ function _buildQuery(afterDoc) {
     : query(col, orderBy("timestamp","desc"), limit(PAGE_SIZE));
 }
 
-// ── 最初の読み込み（フィルター切替でも呼ぶ）──
+// ── 最初の読み込み ──
 export function initTimelineListener() {
   if (_currentUnsub) { _currentUnsub(); _currentUnsub = null; }
 
-  // スケルトンを即表示、データが届くまで維持
   _firstLoadDone = false;
   _showSkeleton();
 
@@ -213,7 +219,7 @@ export function initTimelineListener() {
       ? fresh
       : [...fresh, ..._postCache.slice(PAGE_SIZE)];
     setState({ allPostsCache: _postCache });
-    _firstLoadDone = true;  // データ到着で初めてレンダリング許可
+    _firstLoadDone = true;
     renderTimeline();
     _setupObserver();
     _setSentinelSpinner(false);
@@ -256,7 +262,7 @@ export function setStyleFilter(mode) {
   persistStyleFilter();
   updateStyleFilterUI();
   _scrollToTop();
-  initTimelineListener();  // 1から再読み込み
+  initTimelineListener();
 }
 
 export function saveFilterSettings() {
@@ -268,6 +274,8 @@ export function saveFilterSettings() {
   updateFilterUI();
   _scrollToTop();
   initTimelineListener();
+  // 問題集ツールバーの表示制御を通知
+  window._wbUpdateToolVisibility?.();
 }
 
 export function updateFilterUI() {
@@ -285,14 +293,33 @@ export function updateStyleFilterUI() {
   });
 }
 
-export function toggleSortMode() {
+// ★ ③ 偏差値ボタンのアイコンを削除
+export function cycleSortMode() {
   const { currentSortBy } = getState();
-  const next = currentSortBy === "timestamp" ? "likes" : "timestamp";
+  const modes = ["timestamp", "likes", "deviation"];
+  const next  = modes[(modes.indexOf(currentSortBy) + 1) % modes.length];
   setState({ currentSortBy: next });
+
   const btn = document.getElementById("sort-mode-btn");
-  if (btn) btn.innerHTML = next === "timestamp"
-    ? '<i class="fa-solid fa-clock"></i> 新着'
-    : '<i class="fa-solid fa-fire"></i> 人気';
+  if (btn) {
+    if (next === "timestamp") btn.innerHTML = '<i class="fa-solid fa-clock"></i> 新着';
+    else if (next === "likes") btn.innerHTML = '<i class="fa-solid fa-fire"></i> 人気';
+    else btn.innerHTML = '偏差値';
+  }
+  _scrollToTop();
+  renderTimeline();
+}
+
+export function toggleSortMode() { cycleSortMode(); }
+
+export function setSortMode(mode) {
+  setState({ currentSortBy: mode });
+  const btn = document.getElementById("sort-mode-btn");
+  if (btn) {
+    if (mode === "timestamp") btn.innerHTML = '<i class="fa-solid fa-clock"></i> 新着';
+    else if (mode === "likes") btn.innerHTML = '<i class="fa-solid fa-fire"></i> 人気';
+    else btn.innerHTML = '偏差値';
+  }
   _scrollToTop();
   renderTimeline();
 }
@@ -304,14 +331,13 @@ export function toggleSortOrder() {
   renderTimeline();
 }
 
-// ── 検索時にトップスクロール（main.js から呼ぶ）──
 export function scrollTimelineTop() { _scrollToTop(); }
 
 // ── タイムライン描画 ──
 export function renderTimeline() {
   const container = document.getElementById("timeline");
   if (!container) return;
-  if (!_firstLoadDone) return;  // データ未到着ならスケルトンのまま
+  if (!_firstLoadDone) return;
 
   const {
     allPostsCache, activeFilters, activeTypes, activeStyleFilter,
@@ -320,40 +346,58 @@ export function renderTimeline() {
   } = getState();
 
   let filtered = allPostsCache.filter(p => {
-    // ★ 非公開投稿はタイムラインに一切表示しない（本人・管理者も含む）
-    // 自分の非公開投稿はマイページの「投稿した記事」からのみ確認可能
     if (p.isPrivate) return false;
     if (!activeFilters.includes(p.category))                         return false;
     if (!activeTypes.includes(p.postType ?? "normal"))               return false;
     if (activeStyleFilter !== "all" && p.style !== activeStyleFilter) return false;
 
-    // ★ 質問のみ表示時の解決済み/未解決フィルター
     if (activeStyleFilter === "discuss" || p.style === "discuss") {
       const dsf = window._discussStatusFilter ?? "all";
       if (dsf === "resolved" && !p.isClosed) return false;
       if (dsf === "open"     &&  p.isClosed) return false;
     }
+
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
       if (q.startsWith("#")) {
         if (!(p.tags ?? []).some(t => t.toLowerCase().includes(q.slice(1)))) return false;
       } else {
-        const inTitle = (p.text ?? "").toLowerCase().includes(q);
-        const inTags  = (p.tags ?? []).some(t => t.toLowerCase().includes(q));
-        if (!inTitle && !inTags) return false;
+        const inTitle    = (p.text       ?? "").toLowerCase().includes(q);
+        const inTags     = (p.tags       ?? []).some(t => t.toLowerCase().includes(q));
+        const inSchool   = (p.schoolName  ?? "").toLowerCase().includes(q); // 過去問学校名
+        const inWorkbook = (p.workbookName?? "").toLowerCase().includes(q); // 問題集名
+        if (!inTitle && !inTags && !inSchool && !inWorkbook) return false;
       }
     }
+
     if (searchQNum    && String(p.questionNumber) !== searchQNum)    return false;
     if (searchPageNum && String(p.pageNumber)     !== searchPageNum) return false;
+
     const sfG = window._sfActiveGrades;
     if (sfG && sfG.length > 0 && !sfG.includes(p.category)) return false;
+
     const sfT = window._sfActiveTypes;
     if (sfT && sfT.length > 0 && !sfT.includes(p.postType ?? "normal")) return false;
+
+    // ★ 過去問 年度フィルター（postType=past_exam のときのみ適用）
+    const examYearFilter = window._examYearFilter;
+    if (examYearFilter && p.postType === "past_exam") {
+      if (String(p.examYear ?? "") !== examYearFilter) return false;
+    }
+
+    // ★ ② 科目フィルター：post.subjects フィールドを優先参照（見えないタグ）
     const sfS = window._sfActiveSubject;
     if (sfS) {
-      const txt = `${p.text} ${p.explanation ?? ""} ${(p.tags ?? []).join(" ")}`.toLowerCase();
-      if (!txt.includes(sfS)) return false;
+      if (Array.isArray(p.subjects) && p.subjects.length > 0) {
+        // edit.html で保存した subjects フィールドで完全一致照合
+        if (!p.subjects.includes(sfS)) return false;
+      } else {
+        // subjects フィールドがない旧投稿: タイトル・タグのみフォールバック
+        const txt = `${p.text ?? ""} ${(p.tags ?? []).join(" ")}`.toLowerCase();
+        if (!txt.includes(sfS.toLowerCase())) return false;
+      }
     }
+
     return true;
   });
 
@@ -363,9 +407,16 @@ export function renderTimeline() {
       const am = a.category === pref ? 0 : 1, bm = b.category === pref ? 0 : 1;
       if (am !== bm) return am - bm;
     }
-    let diff = currentSortBy === "likes"
-      ? (b.likes ?? 0) - (a.likes ?? 0)
-      : (b.timestamp?.seconds ?? 0) - (a.timestamp?.seconds ?? 0);
+    let diff;
+    if (currentSortBy === "likes") {
+      diff = (b.likes ?? 0) - (a.likes ?? 0);
+    } else if (currentSortBy === "deviation") {
+      const da = parseInt(a.deviationValue) || 0;
+      const db = parseInt(b.deviationValue) || 0;
+      diff = db - da;
+    } else {
+      diff = (b.timestamp?.seconds ?? 0) - (a.timestamp?.seconds ?? 0);
+    }
     return currentSortOrder === "asc" ? -diff : diff;
   });
 
@@ -386,11 +437,12 @@ export function renderTimeline() {
 
 function _createPostCard(post) {
   const { isAdmin, currentUser, isGuestMode } = getState();
-  const div = document.createElement("div");
-  div.id = `post-card-${post.id}`;
-  div.dataset.postId = post.id;
+  const a = document.createElement("a");
+  a.id = `post-card-${post.id}`;
+  a.dataset.postId = post.id; // Keep dataset for client-side logic
+  a.href = clientBuildPostUrl(post); // Use the new URL format
   const isClosed   = !!post.isClosed;
-  div.className    = "so-card" + (isClosed ? " resolved" : "");
+  a.className    = "so-card" + (isClosed ? " resolved" : "");
   const devVal     = post.difficultyLevel === "none" ? 0 : (parseInt(post.deviationValue) || 50);
   const isAmber    = devVal > 0 && devVal >= 65;
   const isLiked    = localStorage.getItem(`liked_${post.id}`) === "true";
@@ -405,6 +457,16 @@ function _createPostCard(post) {
     : `<div class="so-card-dev"><div class="so-dev-tri${isAmber?" amber":""}"></div><span class="so-dev-num${isAmber?" amber":""}">${devVal}</span></div>`;
   let preview = (post.explanation ?? "").replace(/<[^>]*>/g,"").replace(/\{\{[^}]+\}\}/g,"").trim().slice(0,60);
   if (preview.length >= 60) preview += "…";
+
+  // ★ ② 科目バッジ（subjects フィールドがある場合のみ表示）
+  const subjectsHtml = (Array.isArray(post.subjects) && post.subjects.length > 0)
+    ? `<div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:5px;">${
+        post.subjects.slice(0,3).map(s =>
+          `<span class="so-subject-badge">${escHtml(s)}</span>`
+        ).join("")
+      }${post.subjects.length > 3 ? `<span class="so-subject-badge">+${post.subjects.length - 3}</span>` : ""}</div>`
+    : "";
+
   const tagsHtml = (post.tags?.length)
     ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">${post.tags.map(t=>`<span class="hashtag" data-hashtag="${escHtml(t)}">#${escHtml(t)}</span>`).join("")}</div>` : "";
   const privateBadge  = post.isPrivate ? `<span class="so-type-badge" style="background:#555;color:#fff;"><i class="fa-solid fa-lock" style="font-size:.5rem;"></i> 非公開</span>` : "";
@@ -414,24 +476,25 @@ function _createPostCard(post) {
     ? `<span class="so-card-author" style="color:#166534;font-weight:700;"><i class="fa-solid fa-circle-check" style="font-size:.75rem;margin-right:3px;"></i>解決済み</span>`
     : `<span class="so-card-author" style="color:#aaa;font-weight:500;">${(post.commentCount||0)>0?`<i class="fa-regular fa-comment" style="font-size:.7rem;margin-right:3px;"></i>${post.commentCount}件の回答`:"回答待ち"}</span>`;
 
-  div.innerHTML = `
+  a.innerHTML = `
     <div class="so-card-body">
       <div class="so-badge-row">${typeBadge}<div class="so-badge-pair"><span class="so-grade-badge so-grade-${colorKey}">${gradeLabel}</span><span class="so-style-badge so-style-${colorKey}">${styleLabel}</span></div>${resolvedBadge}</div>
       <div class="so-card-title">${privateBadge}${escHtml(post.text)}</div>
       ${post.workbookName?`<div style="font-size:.6rem;color:#aaa;margin-bottom:4px;"><i class="fa-solid fa-book" style="margin-right:3px;"></i>${escHtml(post.workbookName)}</div>`:""}
       ${preview?`<div class="so-card-preview">${preview}</div>`:""}
+      ${subjectsHtml}
       ${tagsHtml}
     </div>
     <div class="so-card-divider"></div>
     <div class="so-card-foot">
-      ${post.style==="discuss"?discussFooter:`<a class="so-card-author" href="mypage.html?uid=${post.authorId}" onclick="event.stopPropagation();" style="text-decoration:none;color:inherit;cursor:pointer;" data-uid="${post.authorId}">${escHtml(post.authorName??"不明なユーザー")}${verifiedBadge}</a>`}
+      ${post.style==="discuss"?discussFooter:`<span class="so-card-author" onclick="event.preventDefault(); event.stopPropagation(); window.location.href='/mypage.html?uid=${post.authorId}'" style="text-decoration:none;color:inherit;cursor:pointer;" data-uid="${post.authorId}">${escHtml(post.authorName??"不明なユーザー")}${verifiedBadge}</span>`}
       ${devHtml}
       <button class="so-like-btn like-btn" data-post-id="${post.id}" ${isGuestMode?'data-guest="true"':""}>
         <span class="so-like-num${isLiked?" liked":""}" id="like-count-${post.id}">${post.likes??0}</span>
         <div class="so-like-dot${isLiked?" liked":""}"></div>
       </button>
     </div>`;
-  return div;
+  return a;
 }
 
 export function updateLikeUI(id, liked) {

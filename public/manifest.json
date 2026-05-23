@@ -2,7 +2,7 @@
   "name": "StudyOrange Plus",
   "short_name": "StudyOrange",
   "description": "応用・探究・議論のための学習ラボ",
-  "start_url": "/",
+  "start_url": "/post/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#FF6F00",

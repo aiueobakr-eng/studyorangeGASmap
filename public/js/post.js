@@ -6,9 +6,29 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 import { db }           from "./firebase.js";
 import { APP_ROOM_ID }  from "./config.js";
-import { getState }     from "./store.js";
-import { showToast }    from "./ui.js";
+import { showToast, tryRenderMath } from "./ui.js";
+import { getState } from "./store.js";
 import { compressImage } from "./utils.js";
+
+/**
+ * 入力されたテキスト内の数式パターン(x^2, 2/1等)を自動でKaTeX形式に変換する
+ */
+function autoFormatMath(text) {
+  if (!text) return "";
+  let formatted = text;
+
+  // 1. 指数: x^2 -> $x^{2}$ (英字1文字 + ^ + 数字)
+  // すでに $ で囲まれている場合は除外
+  formatted = formatted.replace(/(?<!\$)([a-zA-Z])\^(\d+)(?!\$)/g, '$$$1^{$2}$$');
+
+  // 2. 分数: 2/1 -> $\frac{2}{1}$ (数字 + / + 数字)
+  // 日付（2023/10/10）などを誤変換しないよう、前後に境界を設ける
+  formatted = formatted.replace(/(?<!\$)\b(\d+)\/(\d+)\b(?!\$)/g, '$$\\frac{$1}{$2}$$');
+
+  // 必要に応じて他のパターン（√など）もここに追加可能
+
+  return formatted;
+}
 
 /** 投稿フォームを開く */
 export function openPostForm() {
@@ -125,9 +145,16 @@ export function togglePreviewMode() {
 
   if (isPreview) {
     const title  = document.getElementById("problem-text")?.value.trim() || "（タイトルなし）";
-    const rawHtml = document.getElementById("explanation-text")?.innerHTML ?? "";
+    let contentHtml = document.getElementById("explanation-text")?.innerHTML ?? "";
+
+    // プレビュー表示前に数式を自動整形
+    contentHtml = autoFormatMath(contentHtml);
+
     const preview = document.getElementById("preview-content");
-    if (preview) preview.innerHTML = `<h1 class="text-xl font-bold mb-4">${title}</h1><div>${rawHtml}</div>`;
+    if (preview) {
+      preview.innerHTML = `<h1 class="text-xl font-bold mb-4">${title}</h1><div>${contentHtml}</div>`;
+      tryRenderMath(preview);
+    }
     if (wrapper) wrapper.style.transform = "translateX(-50%)";
     if (btn)     btn.textContent         = "編集に戻る";
   } else {

@@ -504,3 +504,116 @@ async function _initFCM() {
 window.addEventListener("load", function() {
   if (typeof Notification !== "undefined") { _updateBellUI(Notification.permission); _updateDDStatus(); }
 });
+
+// ============================================================
+// チャンネルごと通知設定モーダル
+// ============================================================
+var _NOTIF_CHANNELS = [
+  { key: "comment",  label: "コメント",          icon: "fa-comment",          desc: "自分の投稿にコメントがついた時" },
+  { key: "reply",    label: "返信",               icon: "fa-reply",            desc: "自分のコメントに返信がついた時" },
+  { key: "like",     label: "いいね",             icon: "fa-thumbs-up",        desc: "自分の投稿にいいねがついた時" },
+  { key: "follow",   label: "サブフォロー",       icon: "fa-rss",              desc: "誰かにサブフォローされた時" },
+  { key: "announce", label: "お知らせ",           icon: "fa-bullhorn",         desc: "運営からのお知らせ" },
+  { key: "system",   label: "システム通知",       icon: "fa-bell",             desc: "バン・警告など重要な通知" },
+];
+
+function _notifChannelKey(uid, channel) {
+  return "so_notif_ch_" + uid + "_" + channel;
+}
+function _getChannelPref(uid, channel) {
+  return localStorage.getItem(_notifChannelKey(uid, channel)) !== "0";
+}
+function _setChannelPref(uid, channel, val) {
+  localStorage.setItem(_notifChannelKey(uid, channel), val ? "1" : "0");
+}
+
+window._openNotifSettings = async function() {
+  document.getElementById("so-notif-settings-modal")?.remove();
+  var st = getState();
+  if (st.isGuestMode || !st.currentUser) { showToast("ログインが必要です","info"); return; }
+  var uid = st.currentUser.uid;
+
+  // 通知許可チェック
+  var permStatus = typeof Notification !== "undefined" ? Notification.permission : "unsupported";
+  var permHtml = "";
+  if (permStatus === "default") {
+    permHtml = `<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:12px 14px;margin-bottom:16px;display:flex;align-items:center;gap:10px;font-size:.82rem;color:#c2410c;">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <div>通知がまだ許可されていません。<button onclick="window._requestNotifPermission()" style="background:none;border:none;color:#f97316;font-weight:700;cursor:pointer;padding:0;font-family:inherit;">許可する</button></div>
+    </div>`;
+  } else if (permStatus === "denied") {
+    permHtml = `<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:.82rem;color:#dc2626;">
+      <i class="fa-solid fa-ban"></i> 通知がブロックされています。ブラウザ設定から許可してください。
+    </div>`;
+  } else if (permStatus === "granted") {
+    permHtml = `<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:.82rem;color:#15803d;display:flex;align-items:center;gap:8px;">
+      <i class="fa-solid fa-circle-check"></i> 通知が有効です
+    </div>`;
+  }
+
+  var ov = document.createElement("div");
+  ov.id = "so-notif-settings-modal";
+  ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10000;display:flex;align-items:flex-end;justify-content:center;";
+  ov.innerHTML = `
+    <div style="background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:20px;max-height:85vh;overflow-y:auto;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div style="font-size:1rem;font-weight:800;color:#111;display:flex;align-items:center;gap:8px;">
+          <i class="fa-solid fa-bell" style="color:#f97316;"></i> 通知設定
+        </div>
+        <button onclick="document.getElementById('so-notif-settings-modal').remove()"
+          style="background:none;border:none;font-size:1.1rem;color:#9ca3af;cursor:pointer;">✕</button>
+      </div>
+      ${permHtml}
+      <div style="font-size:.78rem;font-weight:700;color:#9ca3af;margin-bottom:12px;text-transform:uppercase;letter-spacing:.05em;">チャンネルごとの設定</div>
+      ${_NOTIF_CHANNELS.map(function(ch) {
+        var on = _getChannelPref(uid, ch.key);
+        return `<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f3f4f6;">
+          <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;">
+            <div style="width:36px;height:36px;background:#fff7ed;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <i class="fa-solid ${ch.icon}" style="color:#f97316;font-size:.9rem;"></i>
+            </div>
+            <div>
+              <div style="font-size:.88rem;font-weight:700;color:#111;">${ch.label}</div>
+              <div style="font-size:.72rem;color:#9ca3af;">${ch.desc}</div>
+            </div>
+          </div>
+          <label style="position:relative;display:inline-block;width:44px;height:24px;flex-shrink:0;margin-left:12px;">
+            <input type="checkbox" id="notif-ch-${ch.key}" ${on?"checked":""} onchange="window._onNotifChannelChange('${uid}','${ch.key}',this.checked)"
+              style="opacity:0;width:0;height:0;position:absolute;">
+            <span style="position:absolute;inset:0;background:${on?"#f97316":"#d1d5db"};border-radius:24px;transition:.2s;cursor:pointer;"
+              id="notif-ch-track-${ch.key}"
+              onclick="var cb=document.getElementById('notif-ch-${ch.key}');cb.checked=!cb.checked;cb.dispatchEvent(new Event('change'));"></span>
+            <span style="position:absolute;top:3px;left:${on?"22px":"3px"};width:18px;height:18px;background:#fff;border-radius:50%;transition:.2s;pointer-events:none;"
+              id="notif-ch-thumb-${ch.key}"></span>
+          </label>
+        </div>`;
+      }).join("")}
+      <div style="margin-top:16px;padding:12px;background:#f9fafb;border-radius:10px;font-size:.75rem;color:#9ca3af;line-height:1.6;">
+        ※ チャンネルをOFFにしても重要なシステム通知は届く場合があります。
+      </div>
+    </div>`;
+  ov.addEventListener("click", function(e) { if (e.target === ov) ov.remove(); });
+  document.body.appendChild(ov);
+};
+
+window._onNotifChannelChange = function(uid, channel, val) {
+  _setChannelPref(uid, channel, val);
+  var track = document.getElementById("notif-ch-track-" + channel);
+  var thumb = document.getElementById("notif-ch-thumb-" + channel);
+  if (track) track.style.background = val ? "#f97316" : "#d1d5db";
+  if (thumb) thumb.style.left = val ? "22px" : "3px";
+  showToast((val ? "🔔 " : "🔕 ") + channel + " 通知を" + (val ? "ON" : "OFF") + "にしました", "success");
+};
+
+window._requestNotifPermission = async function() {
+  var perm = await Notification.requestPermission();
+  _updateBellUI(perm);
+  _updateDDStatus();
+  if (perm === "granted") { await _initFCM(); showToast("🔔 通知を有効にしました","success"); document.getElementById("so-notif-settings-modal")?.remove(); window._openNotifSettings(); }
+  else showToast("通知が拒否されました","error");
+};
+
+// writeNotification 側でチャンネル設定を参照するヘルパー
+window._isNotifChannelEnabled = function(uid, channel) {
+  return _getChannelPref(uid, channel);
+};

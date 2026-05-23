@@ -1,0 +1,47 @@
+<!-- ================================================================
+  StudyOrange Plus — static <head> SEO スニペット
+  index.html / post/index.html の <head> 内に貼り付けてください
+  ================================================================ -->
+
+<!-- 基本 meta -->
+<meta name="description"
+  content="高校生開発者が運営する、頑張っている全ての学生向けの学習コミュニティ。数学・理科・英語など様々な科目の解説・問題を共有できます。">
+<meta name="keywords"
+  content="学習,数学,理科,英語,解説,高校生,中学生,小学生,StudyOrange">
+<meta name="author"    content="StudyOrange Plus">
+<meta name="robots"    content="index, follow">
+<meta name="theme-color" content="#f97316">
+
+<!-- OGP（動的に JS で上書きされる） -->
+<meta property="og:type"        content="website">
+<meta property="og:title"       content="StudyOrange Plus">
+<meta property="og:description" content="高校生開発者が運営する学習コミュニティ。">
+<meta property="og:url"         content="https://studyorange.net/">
+<meta property="og:image"       content="https://studyorange.net/img/ogp.png">
+<meta property="og:site_name"   content="StudyOrange Plus">
+<meta property="og:locale"      content="ja_JP">
+
+<!-- Twitter Card -->
+<meta name="twitter:card"        content="summary_large_image">
+<meta name="twitter:site"        content="@studyorange">
+<meta name="twitter:title"       content="StudyOrange Plus">
+<meta name="twitter:description" content="高校生開発者が運営する学習コミュニティ。">
+<meta name="twitter:image"       content="https://studyorange.net/img/ogp.png">
+
+<!-- canonical（動的に JS で上書きされる） -->
+<link rel="canonical" href="https://studyorange.net/">
+
+<!-- サイト全体の JSON-LD（WebSite） -->
+<script type="application/ld+json" id="ld-website">
+{
+  "@context": "https://schema.org",
+  "@type":    "WebSite",
+  "name":     "StudyOrange Plus",
+  "url":      "https://studyorange.net",
+  "potentialAction": {
+    "@type":       "SearchAction",
+    "target":      "https://studyorange.net/?q={search_term_string}",
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
