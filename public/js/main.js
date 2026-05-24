@@ -182,20 +182,29 @@ window.closeUserDropdown = () => {
 };
 
 window.resetSearch = () => {
+  const area = document.getElementById("search-message-area");
+  if (area) area.classList.add("hidden");
+  setState({ searchQuery: "", searchQNum: "", searchPageNum: "" });
+  const input = document.getElementById("search-input");
+  if (input) input.value = "";
+  renderTimeline();
   scrollTimelineTop();
 };
 
 window.executeSearch = () => {
   const input = document.getElementById("search-input");
   const val   = input?.value?.trim() || "";
-  if (!val) {
-    setState({ searchQuery: "", searchQNum: "", searchPageNum: "" });
-    if (input) input.value = "";
+
+  if (typeof window._performRealtimeSearch === "function") {
+    window._performRealtimeSearch(val);
+  } else {
+    if (!val) {
+      window.resetSearch();
+      return;
+    }
+    setState({ searchQuery: val.toLowerCase() });
     renderTimeline();
-    return;
   }
-  setState({ searchQuery: val.toLowerCase() });
-  renderTimeline();
 };
 
 loadPersistedFilters();

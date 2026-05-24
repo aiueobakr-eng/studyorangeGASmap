@@ -16,6 +16,9 @@
 
 import { getState, setState } from "./store.js";
 import { renderTimeline }     from "./timeline.js";
+import { collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { db } from "./firebase.js";
+import { APP_ROOM_ID } from "./config.js";
 
 // ── ユーティリティ ───────────────────────────────────────────────
 const esc = s =>
@@ -31,6 +34,13 @@ function normMath(s) {
 /** 数式クエリかどうか（数字＋演算子を含む） */
 function isMath(s) {
   return /[0-9]/.test(s) && /[+\-×÷*/=<>]/.test(s);
+}
+
+/** {{q|...}} または {{Q|...}} の中身を抽出（負荷軽減のため、まずここを検索対象にする） */
+function getProblemCommandText(html) {
+  if (!html) return "";
+  const matches = [...html.matchAll(/\{\{[qQ]\|([\s\S]*?)\}\}/g)];
+  return matches.length > 0 ? matches.map(m => m[1]).join(" ") : toPlain(html);
 }
 
 /** HTML・テンプレートコマンドを除いたプレーンテキスト */
@@ -86,11 +96,37 @@ function card(post, label, color) {
 }
 
 // ── allPostsCache を直接検索 ─────────────────────────────────────
-function searchPosts(rawQuery) {
-  // ★ ここが今回の修正の核心:
-  //    window._cachedPosts ではなく getState().allPostsCache を使う
-  const posts = getState().allPostsCache ?? [];
+// 全件検索用のキャッシュ
+let _globalSearchCache = null;
+let _isFetchingGlobal = false;
 
+/** 全投稿を1回だけ取得（数式検索用） */
+async function fetchAllPostsForSearch() {
+  if (_globalSearchCache) return _globalSearchCache;
+  if (_isFetchingGlobal) {
+    while (_isFetchingGlobal) await new Promise(r => setTimeout(r, 100));
+    return _globalSearchCache;
+  }
+
+  _isFetchingGlobal = true;
+  try {
+    // 非公開以外の全件を取得
+    const q = query(
+      collection(db, "artifacts", APP_ROOM_ID, "public", "data", "problems"),
+      where("isPrivate", "==", false)
+    );
+    const snap = await getDocs(q);
+    _globalSearchCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    return _globalSearchCache;
+  } catch (e) {
+    console.warn("[search] Fetch all failed:", e);
+    return getState().allPostsCache || [];
+  } finally {
+    _isFetchingGlobal = false;
+  }
+}
+
+function searchPosts(rawQuery, posts) {
   const exact      = rawQuery.trim();
   const normalized = normMath(exact);
   const leftSide   = normalized.includes("=")
@@ -103,8 +139,9 @@ function searchPosts(rawQuery) {
   for (const post of posts) {
     if (seen.has(post.id)) continue;
 
-    // タイトル + 本文プレーンテキストを結合して検索
-    const fullText = (post.text || "") + " " + toPlain(post.explanation || "");
+    // ★ 修正: 問題コマンド {{q|...}} の中身を優先的に抽出して検索対象にする
+    const qText = getProblemCommandText(post.explanation || "");
+    const fullText = (post.text || "") + " " + qText;
 
     // ① 完全一致: "1+1=" がそのまま含まれる
     if (fullText.includes(exact)) {
@@ -132,8 +169,11 @@ function searchPosts(rawQuery) {
 }
 
 // ── 数式検索結果を画面に表示 ────────────────────────────────────
-function showMathResult(rawQuery) {
-  const { exact, similar, total } = searchPosts(rawQuery);
+async function showMathResult(rawQuery) {
+  // リアルタイムで全件取得を開始
+  const allPosts = await fetchAllPostsForSearch();
+  
+  const { exact, similar, total } = searchPosts(rawQuery, allPosts);
 
   if (total === 0) {
     // まだ投稿が読み込まれていない（タイムライン未表示など）
@@ -175,7 +215,7 @@ function showMathResult(rawQuery) {
 }
 
 // ── 公開API（index.html の executeSearch から呼ばれる） ──────────
-window._performRealtimeSearch = function(rawQuery) {
+window._performRealtimeSearch = async function(rawQuery) {
   const q = rawQuery.trim();
   if (!q) {
     window.resetSearch?.();
@@ -190,7 +230,7 @@ window._performRealtimeSearch = function(rawQuery) {
       '<i class="fa-solid fa-magnifying-glass" style="color:#f97316;"></i>',
       "検索中…", ""
     );
-    setTimeout(() => showMathResult(q), 0);
+    await showMathResult(q);
 
   } else {
     // テキストクエリ: store の searchQuery を更新してタイムラインを絞り込む
