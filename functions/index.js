@@ -1,5 +1,6 @@
 const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https");
+const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { initializeApp } = require("firebase-admin/app");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { getMessaging } = require("firebase-admin/messaging");
@@ -239,35 +240,118 @@ exports.ssr = onRequest(
         };
 
         // ── ホームページ ──
-        if (!postId && !wordParam) {
-            const html = req.path.includes("dictionary") ? getDictHtml() : getBaseHtml();
-            if (!html) return res.status(500).send("Template not found");
+        // ── ホームページ / 一覧ページ ──
+if (!postId && !wordParam) {
+    const html = req.path.includes("dictionary") ? getDictHtml() : getBaseHtml();
+    if (!html) return res.status(500).send("Template not found");
 
-            if (!req.path.includes("dictionary")) {
-                const homeJsonLd = JSON.stringify({
-                    "@context": "https://schema.org",
-                    "@type": "WebSite",
-                    "name": SITE_NAME,
-                    "alternateName": ["StudyOrange","スタディオレンジ","スタディーオレンジ"],
-                    "url": SITE,
-                    "description": "塾いらない・勉強分からないを解決する無料の学習投稿サイト。小中高生が解説・問題・質問を投稿して学び合う広告なしのコミュニティ。",
-                    "potentialAction": {
-                        "@type": "SearchAction",
-                        "target": `${SITE}/?q={search_term_string}`,
-                        "query-input": "required name=search_term_string"
-                    }
-                });
-                const withLd = html.replace(/<\/head>/i,
-                    `  <script type="application/ld+json">${homeJsonLd}</script>\n</head>`);
-                res.set("Content-Type", "text/html; charset=utf-8");
-                res.set("Cache-Control", "public, max-age=300"); // 5分キャッシュ
-                return res.status(200).send(withLd);
-            }
+    // ★ /post への一覧SSR
+    if (req.path === "/post" || req.path === "/post.html") {
+        try {
+            const postsSnap = await db
+                .collection(`artifacts/${APP_ROOM_ID}/public/data/problems`)
+                .orderBy("timestamp", "desc")
+                .limit(200)
+                .get();
+
+            const posts = postsSnap.docs
+                .filter(doc => !doc.data().isPrivate)
+                .slice(0, 20);
+
+            const postsHTML = posts.map(doc => {
+                const d = doc.data();
+                const title   = esc(d.text || "無題");
+                const excerpt = esc(extractText(d.explanation || d.body || "", 120));
+                const grade   = { elementary:"小学生", junior:"中学生", high:"高校生" }[d.category] || "";
+                const postUrl = `${SITE}${buildPostUrl({ id: doc.id, ...d })}`;
+                const author  = esc(d.authorName || "匿名");
+                const dateStr = d.timestamp?.toDate?.()?.toLocaleDateString("ja-JP") ?? "";
+                const tags    = (d.tags || []).slice(0, 3)
+                    .map(t => `<span style="background:#FED7AA;color:#C2410C;padding:2px 8px;border-radius:4px;font-size:.8rem;margin-right:4px;">#${esc(t)}</span>`)
+                    .join("");
+
+                return `
+                <article style="border-bottom:1px solid #FED7AA;padding:16px 0;">
+                    ${grade ? `<span style="background:#F97316;color:#fff;font-size:.75rem;padding:2px 8px;border-radius:4px;margin-bottom:6px;display:inline-block;">${grade}</span>` : ""}
+                    <h2 style="margin:6px 0 8px;font-size:1.05rem;">
+                        <a href="${postUrl}" style="color:#1F2937;text-decoration:none;">${title}</a>
+                    </h2>
+                    <p style="color:#6B7280;font-size:.9rem;line-height:1.6;margin:0 0 8px;">${excerpt}</p>
+                    <div style="font-size:.8rem;color:#9CA3AF;">${tags}${author}・${dateStr}</div>
+                </article>`;
+            }).join("\n");
+
+            const listingJsonLd = JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "CollectionPage",
+                "name": `投稿一覧 - ${SITE_NAME}`,
+                "url": `${SITE}/post`,
+                "description": "小中高生による最新の勉強投稿一覧",
+            });
+
+            let injected = html
+                .replace(/<title>[^<]*<\/title>/gi, "")
+                .replace(/<\/head>/i,
+                    `<title>投稿一覧 - ${SITE_NAME}</title>
+<meta name="description" content="小中高生による最新の勉強投稿一覧。解説・問題・質問を投稿して学び合うコミュニティ。">
+<link rel="canonical" href="${SITE}/post">
+<script type="application/ld+json">${listingJsonLd}</script>
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    var el = document.getElementById("ssr-seo");
+    if (el) el.style.display = "none";
+  });
+</script>
+</head>`
+                );
+
+            injected = injected.replace(
+                /<body([^>]*)>/i,
+                `<body$1><div id="ssr-seo" style="font-family:sans-serif;padding:16px 20px;max-width:800px;margin:0 auto;color:#333;">
+  <h1 style="color:#F97316;font-size:1.3rem;margin-bottom:16px;">最新の投稿一覧</h1>
+  ${postsHTML}
+</div>`
+            );
 
             res.set("Content-Type", "text/html; charset=utf-8");
-            res.set("Cache-Control", "public, max-age=300");
+            res.set("Cache-Control", "public, max-age=300, s-maxage=300");
+            return res.status(200).send(injected);
+
+        } catch(e) {
+            console.error("[SSR listing] Error:", e.message);
+            res.set("Content-Type", "text/html; charset=utf-8");
             return res.status(200).send(html);
         }
+    }
+
+    // ── 既存のホームページ処理（以下はそのまま）──
+    if (!req.path.includes("dictionary")) {
+        const homeJsonLd = JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": SITE_NAME,
+            "alternateName": ["StudyOrange","スタディオレンジ","スタディーオレンジ"],
+            "url": SITE,
+            "description": "塾いらない・勉強分からないを解決する無料の学習投稿サイト。小中高生が解説・問題・質問を投稿して学び合う広告なしのコミュニティ。",
+            "potentialAction": {
+                "@type": "SearchAction",
+                "target": `${SITE}/?q={search_term_string}`,
+                "query-input": "required name=search_term_string"
+            }
+        });
+        let injected = html
+            .replace(/<title>[^<]*<\/title>/gi, "")
+            .replace(/<\/head>/i,
+                `<title>${SITE_NAME}</title>\n<meta name="description" content="塾いらない・勉強分からないを解決する無料の学習投稿サイト。小中高生が解説・問題・質問を投稿して学び合う広告なしのコミュニティ。">\n<link rel="canonical" href="${SITE}/post">\n  <script type="application/ld+json">${homeJsonLd}</script>\n</head>`);
+        res.set("Content-Type", "text/html; charset=utf-8");
+        res.set("Cache-Control", "public, max-age=300");
+        return res.status(200).send(injected);
+    }
+
+    res.set("Content-Type", "text/html; charset=utf-8");
+    res.set("Cache-Control", "public, max-age=300");
+    return res.status(200).send(html);
+}
 
         try {
             // ── 投稿ページ ──
@@ -407,61 +491,77 @@ exports.ssr = onRequest(
 );
 
 // ============================================================
-// サイトマップ動的生成 (/sitemap.xml)
+// サイトマップXML生成（共通）
 // ============================================================
+async function buildSitemapXml() {
+    const today = new Date().toISOString().slice(0, 10);
+
+    const [postsSnap, dictSnap] = await Promise.all([
+        db.collection(`artifacts/${APP_ROOM_ID}/public/data/problems`)
+          .orderBy("timestamp", "desc").limit(1000).get(),
+        db.collection(`artifacts/${APP_ROOM_ID}/public/data/dictionary`)
+          .limit(500).get(),
+    ]);
+
+    const e = (loc, lastmod, changefreq, priority) =>
+        `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>\n`;
+
+    let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
+    xml += e(`${SITE}/`,               "2026-05-17", "daily",   "1.0");
+    xml += e(`${SITE}/dictionary.html`, "2026-05-17", "daily",   "0.9");
+    xml += e(`${SITE}/help.html`,       "2026-04-01", "monthly", "0.5");
+
+    postsSnap.docs.forEach(doc => {
+        const d = doc.data();
+        if (!doc.id || d.isPrivate) return;
+        const lastmod = d.timestamp?.toDate?.()?.toISOString?.()?.slice(0,10) ?? today;
+        xml += e(encodeURI(`${SITE}${buildPostUrl({id:doc.id,...d})}`), lastmod, "weekly", "0.7");
+    });
+
+    dictSnap.docs.forEach(doc => {
+        const d = doc.data();
+        if (!doc.id || !d.title) return;
+        const lastmod = d.updatedAt?.toDate?.()?.toISOString?.()?.slice(0,10) ?? today;
+        xml += e(`${SITE}/dictionary.html?word=${encodeURIComponent(d.title)}`, lastmod, "weekly", "0.8");
+    });
+
+    xml += `</urlset>`;
+    return xml;
+}
+
 exports.sitemap = onRequest(
     { region: "asia-northeast1", cors: false },
     async (req, res) => {
         try {
-            const today = new Date().toISOString().slice(0, 10);
-
-            const postsSnap = await db
-                .collection(`artifacts/${APP_ROOM_ID}/public/data/problems`)
-                .orderBy("timestamp", "desc")
-                .limit(1000)
+            // まずキャッシュを読む（超高速）
+            const cacheSnap = await db
+                .doc(`artifacts/${APP_ROOM_ID}/public/data/system_cache/sitemap`)
                 .get();
 
-            const dictSnap = await db
-                .collection(`artifacts/${APP_ROOM_ID}/public/data/dictionary`)
-                .limit(500)
-                .get();
-
-            const e = (loc, lastmod, changefreq, priority) =>
-                `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>\n`;
-
-            let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
-
-            // 静的ページ
-            xml += e(`${SITE}/`,               "2026-05-17", "daily",   "1.0");
-            xml += e(`${SITE}/dictionary.html`, "2026-05-17", "daily",   "0.9");
-            xml += e(`${SITE}/help.html`,       "2026-04-01", "monthly", "0.5");
-
-            // 投稿ページ（?post=ID 形式：SSRのカノニカルと統一）
-            postsSnap.docs.forEach(doc => {
-                const d = doc.data();
-                if (!doc.id || d.isPrivate) return;
-                const lastmod = d.timestamp?.toDate?.()?.toISOString?.()?.slice(0,10) ?? today;
-                // SSRのカノニカルURLと同じ形式に統一
-                xml += e(`${SITE}${buildPostUrl({id:doc.id,...d})}`, lastmod, "weekly", "0.7");
-            });
-
-            // 辞書ページ
-            dictSnap.docs.forEach(doc => {
-                const d = doc.data();
-                if (!doc.id || !d.title) return;
-                const lastmod = d.updatedAt?.toDate?.()?.toISOString?.()?.slice(0,10) ?? today;
-                xml += e(`${SITE}/dictionary.html?word=${encodeURIComponent(d.title)}`, lastmod, "weekly", "0.8");
-            });
-
-            xml += `</urlset>`;
+            const xml = cacheSnap.exists
+                ? cacheSnap.data().xml
+                : await buildSitemapXml(); // キャッシュ未生成時のフォールバック
 
             res.set("Content-Type", "application/xml; charset=utf-8");
             res.set("Cache-Control", "public, max-age=3600");
             return res.status(200).send(xml);
-
         } catch(e) {
-            console.error("Sitemap Error:", e.message, e.code, e.stack);
-            return res.status(500).send("Sitemap generation failed: " + e.message);
+            console.error("Sitemap Error:", e.message);
+            return res.status(500).send("Sitemap generation failed");
+        }
+    }
+);
+
+exports.generateSitemapCache = onSchedule(
+    { schedule: "every 24 hours", region: "asia-northeast1" },
+    async () => {
+        try {
+            const xml = await buildSitemapXml();
+            await db.doc(`artifacts/${APP_ROOM_ID}/public/data/system_cache/sitemap`)
+                    .set({ xml, generatedAt: FieldValue.serverTimestamp() });
+            console.log("Sitemap cache updated. Length:", xml.length);
+        } catch(e) {
+            console.error("Sitemap cache generation failed:", e.message);
         }
     }
 );

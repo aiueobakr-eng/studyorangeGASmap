@@ -240,7 +240,6 @@ window.renderSeoFooter = renderSeoFooter;
     body.dark-mode #detail-view.discuss-mode .fb-card{background:#1e2535 !important;}
     body.dark-mode #detail-view.discuss-mode .fb-comments-wrap{background:#171D27 !important;}
     body.dark-mode #detail-view.discuss-mode .fb-sort-tabs{background:#171D27 !important;}
-    #detail-content-text span[style*="background-color"],
     #detail-content-text sup { font-size: 0.65em; vertical-align: super; line-height: 1; }
     #detail-content-text sub { font-size: 0.65em; vertical-align: sub; line-height: 1; }
     #detail-content-text font[style*="background-color"],

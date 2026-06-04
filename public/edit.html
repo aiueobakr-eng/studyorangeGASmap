@@ -1557,7 +1557,7 @@ window.submitPost=async()=>{
     if(!currentUser){showToast('ログインが必要です','error');return}
     const isEdit=!!document.getElementById('edit-post-id').value;
     if(!isEdit){
-        try{const today=new Date().toISOString().slice(0,10);const lr=doc(db,'artifacts',APP_ROOM_ID,'public','data','daily_limits',currentUser.uid);const ls=await getDoc(lr);const ld=ls.exists()?ls.data():null;if((ld&&ld.date===today)?(ld.count||0):0>=7){showToast('1日の投稿上限（7件）に達しました','error');return}}catch{}
+        try{const today=new Date().toISOString().slice(0,10);const lr=doc(db,'artifacts',APP_ROOM_ID,'public', 'data','daily_limits',currentUser.uid);const ls=await getDoc(lr);const ld=ls.exists()?ls.data():null;if(((ld&&ld.date===today)?(ld.count||0):0)>=7){showToast('1日の投稿上限（7件）に達しました','error');return}}catch{}
     }
     const style=document.querySelector('input[name="postStyle"]:checked')?.value||'note';
     const cat=document.querySelector('input[name="category"]:checked')?.value||'high';
@@ -1737,7 +1737,7 @@ window.closePostForm=()=>{
     const title=document.getElementById('problem-text').value;
     const body=document.getElementById('explanation-text').innerHTML;
     if((title||(body&&body!=='<br>'))&&!document.getElementById('edit-post-id').value){if(!confirm('編集中の内容はキャッシュに保存されます。よろしいですか？'))return}
-    window.location.href='index.html';
+    window.location.href='/post/';
 };
 window.addEventListener('popstate',()=>{const ps=document.getElementById('post-form-screen');if(ps&&!ps.classList.contains('hidden'))closePostForm()});
 
