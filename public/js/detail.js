@@ -22,7 +22,7 @@ import { buildPostUrl as clientBuildPostUrl } from "./url-utils.js"; // Import c
 // ============================================================
 // ★ SEO — メタタグ・構造化データ管理
 // ============================================================
-const SO_SITE_NAME  = "StudyOrange Plus";
+const SO_SITE_NAME  = "StudyOrange Plus (スタディオレンジ)";
 const SO_SITE_URL   = "https://skyseed-7ea9c.web.app";
 const SO_OGP_IMAGE  = SO_SITE_URL + "/img/ogp.png";
 const SO_ABOUT_URL  = SO_SITE_URL + "/about.html";

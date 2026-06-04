@@ -228,7 +228,7 @@ window.__POST_CANONICAL_URL__ = ${JSON.stringify(postUrl)};
 
 // ── StudyOrange SSR Cloud Function ─────────────────────────
 const SITE      = "https://skyseed-7ea9c.web.app";
-const SITE_NAME = "StudyOrange";
+const SITE_NAME = "StudyOrange (スタディオレンジ)";
 const APP_ROOM_ID = "study-orange-default";
 
 const PATH_META = {
@@ -406,7 +406,7 @@ const ssrRoutesHandler = async (req, res) => {
     let pageTitle, pageDesc;
     if (gradeInfo && subjectLabel) {
         pageTitle = `${gradeInfo.label}の${subjectLabel} テスト対策・問題解説一覧 | ${SITE_NAME}`;
-        pageDesc  = `${gradeInfo.label}向けの${subjectLabel}問題解説・テスト対策を無料公開。StudyOrangeで${subjectLabel}の定期テスト対策・受験勉強に役立つ解説を学ぼう。`;
+        pageDesc  = `${gradeInfo.label}向けの${subjectLabel}問題解説・テスト対策を無料公開。スタディオレンジ（StudyOrange）で${subjectLabel}の定期テスト対策・受験勉強に役立つ解説を学ぼう。`;
     } else {
         const meta = PATH_META[matchedKey];
         pageTitle = `${meta.title} | ${SITE_NAME}`;
@@ -555,7 +555,7 @@ const ssrRoutesHandler = async (req, res) => {
     const leadKey = `${gradeSlug||""}:${effectiveSubjectSlug||""}`;
     const leadKey2 = `${gradeSlug||""}:`;
     const leadKey3 = `:${effectiveSubjectSlug||""}`;
-    const leadText = LEAD_TEXT[leadKey] || LEAD_TEXT[leadKey2] || LEAD_TEXT[leadKey3] || "";
+    let leadText = LEAD_TEXT[leadKey] || LEAD_TEXT[leadKey2] || LEAD_TEXT[leadKey3] || "";
 
     const html = `<!DOCTYPE html>
 <html lang="ja">
