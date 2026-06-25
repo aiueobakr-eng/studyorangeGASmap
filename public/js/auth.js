@@ -115,7 +115,9 @@ async function _applyUser(user, callbacks) {
   } catch (_) { setState({ isAdmin: false }); }
   const nameEl = document.getElementById("current-user-name");
   if (nameEl) {
-    nameEl.textContent = user.displayName ?? "未設定";
+    const _userSnap = await getDoc(doc(db, "artifacts", APP_ROOM_ID, "public", "data", "users", user.uid));
+    const _fsName = _userSnap.exists() ? _userSnap.data().displayName : null;
+    nameEl.textContent = _fsName ?? user.displayName ?? "未設定";
     nameEl.className = "text-xs font-bold text-gray-700 bg-gray-100 px-3 py-1.5 rounded-full cursor-pointer hover:bg-gray-200 transition-colors";
   }
   if (user.displayName) {

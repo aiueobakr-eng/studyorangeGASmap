@@ -1586,7 +1586,7 @@ window.submitPost=async()=>{
     const publishYear=document.getElementById('publish-year-input')?.value.trim()||null;
     if(currentPostMode==='past_exam'&&!schoolName){showToast('学校名を入力してください','error');openPostSettings();return}
     if(currentPostMode==='workbook'&&(!workbookName||!pageNumber||!questionNumber)){showToast('問題集の情報を入力してください','error');openPostSettings();return}
-    const btn=document.getElementById('submit-btn');btn.disabled=true;btn.textContent='AI審査中...';
+    const btn=document.getElementById('submit-btn');btn.disabled=true;btn.textContent='AI審査中...';let _newRef=null;
     try{
         const editPostId=document.getElementById('edit-post-id').value;
         const plainText=(text+'\n'+explanation.replace(/<[^>]*>/g,'')).substring(0,1000);
@@ -1613,13 +1613,13 @@ window.submitPost=async()=>{
                 {...baseData,images:selectedImages,isEdited:true,editedAt:serverTimestamp()});
             showToast('投稿を上書き保存しました','success');
         }else{
-            await addDoc(collection(db,'artifacts',APP_ROOM_ID,'public','data','problems'),
+            _newRef = await addDoc(collection(db,'artifacts',APP_ROOM_ID,'public','data','problems'),
                 {...baseData,images:selectedImages,authorId:currentUser.uid,authorName:currentUser.displayName,
                  authorLang:navigator.language,authorRegion:guessRegion(),isAdmin,adminRank:5,likes:0,timestamp:serverTimestamp()});
-            showToast('投稿しました','success');
+            showToast('投稿しました 🎉','success');
             try{const today=new Date().toISOString().slice(0,10);const lr=doc(db,'artifacts',APP_ROOM_ID,'public','data','daily_limits',currentUser.uid);const ls=await getDoc(lr);const ld=ls.exists()?ls.data():null;const cnt=(ld&&ld.date===today)?(ld.count||0):0;await setDoc(lr,{date:today,count:cnt+1,uid:currentUser.uid},{merge:false})}catch{}
         }
-        clearDraft();closePostForm();
+        clearDraft();openShareModal(_newRef.id, text);
     }catch(err){showToast('送信エラー: '+err.message,'error')}
     finally{btn.disabled=false;btn.textContent=isEdit?'上書きする':'公開する'}
 };
@@ -1728,6 +1728,134 @@ const clearDraft=()=>{
     _updatePostRangeDisplay();
 };
 
+
+// === ★ シェア機能 ===
+let _sharePostId = null;
+let _sharePostTitle = '';
+let _shareAuthorName = '';
+
+// コピー文: [投稿者名 + prefix, シェア文テンプレート]
+// {name}=投稿者名, {title}=投稿タイトル
+const _SHARE_COPIES = [
+    { modal: '{name}の完璧な解説書を\n見て天才になろう！',   share: '📚 {name}の完璧な解説書\n「{title}」\nこれ見たら絶対わかる！\n#StudyOrange #勉強' },
+    { modal: '{name}の神解説で\nサクッと理解しよう！',       share: '📚 {name}の神解説\n「{title}」\nサクッと理解できちゃう👀\n#StudyOrange #勉強' },
+    { modal: '{name}の永久保存版解説、\n今すぐチェック！',   share: '📚 永久保存版\n「{title}」by {name}\n受験生は絶対見て🔥\n#StudyOrange #勉強' },
+    { modal: '{name}のわかりやすすぎる\n解説を見てみよう！', share: '📚 わかりやすすぎ注意\n「{title}」by {name}\nStudyOrangeで公開中！\n#StudyOrange #勉強' },
+    { modal: '{name}の天才的な解説で\n苦手を克服しよう！',   share: '📚 {name}の天才的な解説\n「{title}」\n苦手な人ほど見てほしい✨\n#StudyOrange #勉強' },
+    { modal: '{name}の神ノートが\n今すぐ読める！',           share: '📚 神ノート公開中\n「{title}」by {name}\nStudyOrangeで今すぐ読める！\n#StudyOrange #勉強' },
+    { modal: '{name}の最強まとめで\n一気に理解しよう！',     share: '📚 最強まとめ\n「{title}」by {name}\n一気に理解できる解説🎯\n#StudyOrange #勉強' },
+    { modal: '{name}の伝説の解説、\n見ないと損するよ！',     share: '📚 伝説の解説\n「{title}」by {name}\n見ないと絶対損する😤\n#StudyOrange #勉強' },
+];
+
+function _getRandomCopy() {
+    return _SHARE_COPIES[Math.floor(Math.random() * _SHARE_COPIES.length)];
+}
+
+function _fillTemplate(template, name, title) {
+    return template.replace(/\{name\}/g, name).replace(/\{title\}/g, title);
+}
+
+function _getShareText(authorName, copyObj, title) {
+    return _fillTemplate(copyObj.share, authorName, title);
+}
+
+window.openShareModal = (postId, title) => {
+    _sharePostId = postId;
+    _sharePostTitle = title || '無題の投稿';
+    _shareAuthorName = (currentUser && currentUser.displayName) ? currentUser.displayName : 'あなた';
+
+    const titleEl = document.getElementById('share-post-title');
+    if (titleEl) titleEl.textContent = _sharePostTitle;
+
+    const copyObj = _getRandomCopy();
+    const copyEl = document.getElementById('share-copy-text');
+    if (copyEl) {
+        // 改行コードを<br>に変換して表示
+        copyEl.innerHTML = _fillTemplate(copyObj.modal, _shareAuthorName, _sharePostTitle).replace(/\n/g, '<br>');
+        copyEl.dataset.copyIdx = _SHARE_COPIES.indexOf(copyObj);
+    }
+
+    const wsWrap = document.getElementById('web-share-btn-wrap');
+    if (wsWrap) wsWrap.style.display = navigator.share ? '' : 'none';
+
+    const btn = document.getElementById('copy-link-btn');
+    if (btn) btn.innerHTML = '<i class="fa-solid fa-link text-gray-600 text-lg"></i><span class="text-gray-700 text-[11px] font-bold">リンクコピー</span>';
+
+    const modal = document.getElementById('share-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+};
+
+window.closeShareModal = () => {
+    const modal = document.getElementById('share-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    window.location.href = '/post/';
+};
+
+function _getShareUrl(postId) {
+    return 'https://skyseed-7ea9c.web.app/post/' + encodeURIComponent(postId);
+}
+
+function _getCurrentShareText() {
+    const copyEl = document.getElementById('share-copy-text');
+    const idx = copyEl ? parseInt(copyEl.dataset.copyIdx) : -1;
+    const copyObj = (!isNaN(idx) && idx >= 0 && _SHARE_COPIES[idx]) ? _SHARE_COPIES[idx] : _getRandomCopy();
+    return _getShareText(_shareAuthorName, copyObj, _sharePostTitle);
+}
+
+window.webShare = async () => {
+    if (!navigator.share) return;
+    try {
+        await navigator.share({
+            title: 'StudyOrange',
+            text: _getCurrentShareText(),
+            url: _getShareUrl(_sharePostId)
+        });
+    } catch (e) {
+        if (e.name !== 'AbortError') showToast('シェアに失敗しました', 'error');
+    }
+};
+
+window.shareToX = () => {
+    const text = encodeURIComponent(_getCurrentShareText());
+    const url = encodeURIComponent(_getShareUrl(_sharePostId));
+    window.open('https://twitter.com/intent/tweet?text=' + text + '&url=' + url, '_blank');
+};
+
+window.shareToLINE = () => {
+    const text = encodeURIComponent(_getCurrentShareText());
+    const url = encodeURIComponent(_getShareUrl(_sharePostId));
+    window.open('https://line.me/R/share?text=' + text + '%0A' + url, '_blank');
+};
+
+window.copyPostLink = async () => {
+    const url = _getShareUrl(_sharePostId);
+    const btn = document.getElementById('copy-link-btn');
+    try {
+        await navigator.clipboard.writeText(url);
+    } catch {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+    }
+    if (btn) {
+        btn.innerHTML = '<i class="fa-solid fa-check text-green-500 text-lg"></i><span class="text-green-600 text-[11px] font-bold">コピー完了！</span>';
+        btn.classList.add('bg-green-50');
+        btn.classList.remove('bg-gray-100');
+        setTimeout(() => {
+            btn.innerHTML = '<i class="fa-solid fa-link text-gray-600 text-lg"></i><span class="text-gray-700 text-[11px] font-bold">リンクコピー</span>';
+            btn.classList.remove('bg-green-50');
+            btn.classList.add('bg-gray-100');
+        }, 2000);
+    }
+};
+
 // === パネル / 閉じる ===
 window.openPostSettings=()=>document.getElementById('post-settings-modal').classList.remove('hidden');
 window.closePostSettings=()=>document.getElementById('post-settings-modal').classList.add('hidden');
@@ -1751,5 +1879,59 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 if('serviceWorker'in navigator)navigator.serviceWorker.register('/firebase-messaging-sw.js').catch(()=>{});
 </script>
+
+<!-- ★ シェアモーダル -->
+<div id="share-modal" class="fixed inset-0 z-[200] bg-black/60 hidden items-end justify-center backdrop-blur-sm" onclick="if(event.target===this)closeShareModal()">
+  <div class="bg-white w-full max-w-lg rounded-t-3xl shadow-2xl animate-slide-up" style="padding-bottom:env(safe-area-inset-bottom,16px)">
+    <div class="flex justify-center pt-3 pb-1">
+      <div class="w-10 h-1 bg-gray-200 rounded-full"></div>
+    </div>
+    <div class="px-6 pt-2 pb-3 border-b border-gray-100">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center flex-shrink-0">
+          <i class="fa-solid fa-rocket text-orange-500"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="font-bold text-gray-900 text-base">🎉 投稿完了！</div>
+          <div id="share-copy-text" class="text-xs text-orange-500 font-bold mt-1 leading-snug"></div>
+        </div>
+        <button onclick="closeShareModal()" class="text-gray-300 hover:text-gray-500 w-8 h-8 flex items-center justify-center rounded-full flex-shrink-0">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+    <div class="mx-5 mt-3 mb-3 bg-orange-50 border border-orange-100 rounded-2xl px-4 py-3 flex items-center gap-3">
+      <img src="/icon.png" alt="" class="w-8 h-8 rounded-full flex-shrink-0">
+      <div class="min-w-0">
+        <div id="share-post-title" class="font-bold text-gray-800 text-sm truncate"></div>
+        <div class="text-[11px] text-orange-400 font-bold mt-0.5">StudyOrange</div>
+      </div>
+    </div>
+    <div class="px-5 mb-3" id="web-share-btn-wrap">
+      <button onclick="webShare()" class="w-full py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition-all shadow-sm" style="background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;">
+        <i class="fa-solid fa-share-nodes"></i> シェアする
+      </button>
+    </div>
+    <div class="px-5 pb-2 grid grid-cols-3 gap-2">
+      <button onclick="shareToX()" class="flex flex-col items-center gap-2 py-3.5 bg-black hover:bg-gray-900 active:scale-95 rounded-2xl transition-all shadow-sm">
+        <svg class="w-5 h-5 fill-white" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        <span class="text-white text-[11px] font-bold">X</span>
+      </button>
+      <button onclick="shareToLINE()" class="flex flex-col items-center gap-2 py-3.5 rounded-2xl transition-all shadow-sm active:scale-95" style="background:#06C755;">
+        <svg class="w-5 h-5 fill-white" viewBox="0 0 24 24"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.065-.022.134-.032.199-.032.211 0 .391.09.51.25l2.444 3.317V8.108c0-.345.282-.63.631-.63.345 0 .627.285.627.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>
+        <span class="text-white text-[11px] font-bold">LINE</span>
+      </button>
+      <button id="copy-link-btn" onclick="copyPostLink()" class="flex flex-col items-center gap-2 py-3.5 bg-gray-100 hover:bg-gray-200 active:scale-95 rounded-2xl transition-all shadow-sm">
+        <i class="fa-solid fa-link text-gray-600 text-lg"></i>
+        <span class="text-gray-700 text-[11px] font-bold">リンクコピー</span>
+      </button>
+    </div>
+    <div class="px-5 pt-1 pb-5">
+      <button onclick="closeShareModal()" class="w-full py-2.5 text-gray-300 text-sm font-bold hover:text-gray-500 rounded-xl transition-colors">
+        また今度
+      </button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
