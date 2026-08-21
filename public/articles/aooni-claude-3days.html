@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>【開発日記】青鬼のゲームをClaudeで3日で作ってみた！実際の手順を公開</title>
+<meta name="description" content="ホラーゲーム「青鬼」風のブラウザゲームを、AIのClaudeと一緒に3日間で開発してみました。実際にどんな流れで作ったのか、つまずいたポイントも含めて正直に解説します！">
+<link rel="canonical" href="https://skyseed-7ea9c.web.app/articles/aooni-claude-3days">
+<meta property="og:type" content="article">
+<meta property="og:title" content="【開発日記】青鬼のゲームをClaudeで3日で作ってみた！">
+<meta property="og:description" content="ホラーゲーム「青鬼」風のブラウザゲームを、AIのClaudeと一緒に3日間で開発してみました。">
+<meta property="og:url" content="https://skyseed-7ea9c.web.app/articles/aooni-claude-3days">
+<meta property="og:image" content="https://skyseed-7ea9c.web.app/images/aooni-claude-3days.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="【開発日記】青鬼のゲームをClaudeで3日で作ってみた！">
+<meta name="twitter:description" content="ホラーゲーム「青鬼」風のブラウザゲームを、AIのClaudeと一緒に3日間で開発してみました。">
+<meta name="article:author" content="StudyOrange編集部">
+<meta name="article:published_time" content="2026-07-18T00:00:00.000Z">
+<meta name="article:modified_time" content="2026-07-18T00:00:00.000Z">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "【開発日記】青鬼のゲームをClaudeで3日で作ってみた！",
+  "description": "ホラーゲーム「青鬼」風のブラウザゲームを、AIのClaudeと一緒に3日間で開発してみました。",
+  "author": {"@type": "Organization", "name": "StudyOrange編集部"},
+  "datePublished": "2026-07-18T00:00:00.000Z",
+  "dateModified": "2026-07-18T00:00:00.000Z",
+  "image": "https://skyseed-7ea9c.web.app/images/aooni-claude-3days.png",
+  "mainEntityOfPage": "https://skyseed-7ea9c.web.app/articles/aooni-claude-3days"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "ホーム", "item": "https://skyseed-7ea9c.web.app/"},
+    {"@type": "ListItem", "position": 2, "name": "ブログ", "item": "https://skyseed-7ea9c.web.app/blog"},
+    {"@type": "ListItem", "position": 3, "name": "青鬼のゲームをClaudeで3日で作ってみた！", "item": "https://skyseed-7ea9c.web.app/articles/aooni-claude-3days"}
+  ]
+}
+</script>
+<style>
+  body{font-family:"Hiragino Sans","Yu Gothic",sans-serif;max-width:760px;margin:0 auto;padding:24px;line-height:1.8;color:#222}
+  h1{font-size:1.6rem;line-height:1.4}
+  h2{font-size:1.3rem;border-left:6px solid #ff8c1a;padding-left:10px;margin-top:2.2em}
+  h3{font-size:1.1rem;color:#ff7a00;margin-top:1.6em}
+  .meta{color:#888;font-size:.85rem;margin-bottom:1.5em}
+  .tags a{display:inline-block;background:#fff1e0;color:#ff7a00;border-radius:16px;padding:4px 12px;margin:4px 6px 0 0;font-size:.8rem;text-decoration:none}
+  .related{display:grid;grid-template-columns:1fr;gap:12px;margin-top:1em}
+  .related a{text-decoration:none;color:#222;border:1px solid #eee;border-radius:8px;padding:10px;display:block}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "ホーム",
+      "item": "https://skyseed-7ea9c.web.app/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "ブログ一覧",
+      "item": "https://skyseed-7ea9c.web.app/articles.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "【開発日記】青鬼のゲームをClaudeで3日で作ってみた！",
+      "item": "https://skyseed-7ea9c.web.app/articles/aooni-claude-3days.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<nav aria-label="パンくずリスト" style="max-width:760px;margin:0 auto;padding:16px 24px 0;font-size:.82rem;color:#999;">
+  <a href="/" style="color:#999;text-decoration:none;">ホーム</a>
+  <span style="margin:0 6px;">&gt;</span>
+  <a href="/articles.html" style="color:#999;text-decoration:none;">ブログ一覧</a>
+  <span style="margin:0 6px;">&gt;</span>
+  <span style="color:#555;">【開発日記】青鬼のゲームをClaudeで3日で作ってみた！</span>
+</nav>
+<article>
+<p class="meta">著者: StudyOrange編集部 ｜ 公開日: 2026年7月18日 ｜ 読了時間: 約5分</p>
+<h1>【開発日記】青鬼のゲームをClaudeで3日で作ってみた！実際の手順を公開</h1>
+
+<p>「AIを使えばゲームって本当に作れるの？」その疑問を確かめるべく、今回はホラーゲームの定番「青鬼」をイメージしたブラウザゲームを、AnthropicのClaudeと一緒に3日間で作ってみました。実際の開発の流れと、つまずいたポイントを正直に振り返ります。</p>
+
+<h2>なぜ今、AIとのゲーム開発が注目されているのか</h2>
+<p>近年、ChatGPTやClaudeのような対話型AIを使った「バイブコーディング」と呼ばれる開発スタイルが個人開発者の間で広がっています。これまでゲーム開発はエンジンの習得だけで数週間かかることも珍しくありませんでしたが、AIに自然言語で指示を出しながら組み上げていく方法なら、企画から動くプロトタイプまでの距離が大幅に短縮されます。もちろんAIがすべてを代わりにやってくれるわけではなく、「何を作りたいか」を明確に言語化する力と、出てきたコードを検証・修正する力は変わらず必要です。今回の3日間の記録は、その両方がどれくらい求められるのかを実感する機会にもなりました。</p>
+
+<h2>1日目：企画とコア機能の実装</h2>
+<h3>まずはゲームの骨組みを決める</h3>
+<p>初日はプレイヤーが校舎内を歩き回り、追ってくる敵から逃げるという最低限の骨組みだけを作ることに集中しました。Claudeに「HTMLとJavaScriptだけで動く、上から見た2Dマップの移動処理を作って」と伝えたところ、キャラクターの移動と壁の当たり判定まで一気に組み上がりました。</p>
+
+<h3>つまずきポイント：当たり判定のズレ</h3>
+<p>マップの壁データと実際の見た目にズレが生じ、キャラクターが壁をすり抜けてしまう問題が発生。座標系のずれをClaudeと一緒にログを見ながら特定し、修正しました。</p>
+
+<h2>2日目：敵AIと恐怖演出の追加</h2>
+<p>2日目は「青鬼」らしさの核となる、敵の追跡ロジックと恐怖演出に着手しました。プレイヤーとの距離に応じて敵の移動速度を変化させることで、緊張感のある追いかけっこを実現しています。</p>
+
+<h3>音と画面演出でホラー感を底上げ</h3>
+<p>足音のSEや、敵が近づくにつれて画面が赤く点滅する演出をClaudeに提案してもらい、ホラー感を大幅に強化できました。コードだけでなく「怖さの演出アイデア」まで相談できたのは想像以上に助かりました。</p>
+
+<h3>AIに演出を相談するときのコツ</h3>
+<p>「怖い演出を作って」とだけ伝えると、抽象的な提案しか返ってこないことが多いです。今回は「プレイヤーとの距離」「時間経過」「直前のプレイヤーの行動」など、具体的にどの変数を使って演出を変化させたいかを添えて依頼したところ、実装可能な形の提案が返ってくるようになりました。AIとの開発では、抽象的な要望よりも「何をトリガーに、何が起こるか」を具体化して伝える方が、手戻りが少なくなります。</p>
+
+<h2>3日目：バグ修正と公開</h2>
+<p>最終日はスマホでの操作性の調整と、細かいバグの修正に費やしました。特にiOS Safariでタッチ操作がうまく反応しない問題があり、タッチイベントの実装を見直すことで解決しました。</p>
+
+<h2>3日間やってみて感じたこと</h2>
+<p>ゼロからすべて自分で書くのに比べて、圧倒的に試行錯誤のサイクルが早く回せたのが一番の収穫でした。特に「こういう演出をしたい」という曖昧なイメージを言葉にするだけで、具体的な実装案が返ってくるのは大きな武器になります。もちろん最終的な調整や動作確認は自分の目と手で行う必要がありますが、アイデアを形にするスピードは間違いなく上がりました。</p>
+
+<h2>AI開発ならではの落とし穴</h2>
+<p>良いことばかりではありませんでした。特に感じたのは「動くコードがそのまま良い設計とは限らない」という点です。AIは目の前の要望を満たすコードを素早く出してくれますが、機能を継ぎ足していくうちにファイル構成が煩雑になりやすく、2日目の終わりには一度コードを整理し直す時間を取る必要がありました。スピード重視で作る場合でも、区切りごとに「読みやすい状態に戻す」工程を挟むことが、結果的に3日間という短期間で完成させる近道になったと感じています。</p>
+
+<h2>これから同じことに挑戦する人へ</h2>
+<p>もしこれからAIと一緒にゲーム開発を試してみたいなら、最初から完璧を目指さず、「動くだけの最小構成」を初日で必ず作りきることをおすすめします。動くものが手元にあると、その後の相談も「ここを直したい」と具体的に進められるため、AIとのやり取りの精度が一気に上がります。完成品▲https://aooniweb.web.app/</p>
+
+<div class="tags">
+タグ：
+<a href="/blog/tags/自作ゲーム">自作ゲーム</a>
+<a href="/blog/tags/claude">Claude</a>
+<a href="/blog/tags/青鬼">青鬼</a>
+<a href="/blog/tags/開発日記">開発日記</a>
+<a href="/blog/tags/ホラーゲーム">ホラーゲーム</a>
+</div>
+
+<h2>関連記事</h2>
+<div class="related">
+<a href="/articles/minecraft-mod-tsukurikata">マインクラフトのMODの作り方！（簡単）</a>
+<a href="/articles/dev-recommend-books">開発者おすすめの参考書3選！</a>
+<a href="/articles/fortnite-kakin-riyuu">Fortniteはなぜ課金したくなる？</a>
+</div>
+
+<div style="max-width:560px;margin:2.5em auto 0;background:#1a1a1a;border-radius:16px;padding:20px 24px;font-family:inherit;">
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;">
+    <div style="width:52px;height:52px;border-radius:12px;background:#2a2a2a;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">
+      <img src="/images/icon.png" alt="StudyOrange" style="width:100%;height:100%;object-fit:cover;">
+    </div>
+    <div>
+      <p style="font-size:16px;font-weight:500;color:#fff;margin:0 0 4px;">もっと学びたくなったら</p>
+      <p style="font-size:13px;color:#a0a0a0;margin:0;line-height:1.5;">スタディオレンジで、この続きを無料で学べます。</p>
+    </div>
+  </div>
+  <a href="https://skyseed-7ea9c.web.app/post" style="display:block;width:100%;background:#FF8C1A;color:#1a1a1a;font-size:15px;font-weight:500;text-align:center;padding:13px 0;border-radius:10px;text-decoration:none;box-sizing:border-box;">
+    スタディオレンジを見てみる
+  </a>
+</div>
+
+</article>
+</body>
+</html>

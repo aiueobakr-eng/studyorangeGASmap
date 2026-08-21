@@ -90,7 +90,8 @@ export async function submitPost() {
         text:        title,
         explanation: content,
         authorId:    currentUser.uid,
-        authorName:  currentUser.displayName,
+        authorUid:   currentUser.uid,
+        authorName:  getState().fsDisplayName ?? currentUser.displayName,
         category:    "high",   // デフォルト
         style:       "note",
         likes:       0,

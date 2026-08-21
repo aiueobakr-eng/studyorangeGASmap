@@ -1613,8 +1613,9 @@ window.submitPost=async()=>{
                 {...baseData,images:selectedImages,isEdited:true,editedAt:serverTimestamp()});
             showToast('投稿を上書き保存しました','success');
         }else{
+            const _authorName = window._fsDisplayName ?? currentUser.displayName;
             _newRef = await addDoc(collection(db,'artifacts',APP_ROOM_ID,'public','data','problems'),
-                {...baseData,images:selectedImages,authorId:currentUser.uid,authorName:currentUser.displayName,
+                {...baseData,images:selectedImages,authorId:currentUser.uid,authorUid:currentUser.uid,authorName:_authorName,
                  authorLang:navigator.language,authorRegion:guessRegion(),isAdmin,adminRank:5,likes:0,timestamp:serverTimestamp()});
             showToast('投稿しました 🎉','success');
             try{const today=new Date().toISOString().slice(0,10);const lr=doc(db,'artifacts',APP_ROOM_ID,'public','data','daily_limits',currentUser.uid);const ls=await getDoc(lr);const ld=ls.exists()?ls.data():null;const cnt=(ld&&ld.date===today)?(ld.count||0):0;await setDoc(lr,{date:today,count:cnt+1,uid:currentUser.uid},{merge:false})}catch{}
@@ -1762,7 +1763,7 @@ function _getShareText(authorName, copyObj, title) {
 window.openShareModal = (postId, title) => {
     _sharePostId = postId;
     _sharePostTitle = title || '無題の投稿';
-    _shareAuthorName = (currentUser && currentUser.displayName) ? currentUser.displayName : 'あなた';
+    _shareAuthorName = (currentUser && currentUser.displayName) ? currentUser.displayName : "あなた";
 
     const titleEl = document.getElementById('share-post-title');
     if (titleEl) titleEl.textContent = _sharePostTitle;

@@ -91,6 +91,15 @@
         ]
       },
       {
+        "source": "/sitemap.xml",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=3600, s-maxage=3600"
+          }
+        ]
+      },
+      {
         "source": "**/*.mp4",
         "headers": [
           {
@@ -116,7 +125,8 @@
   "functions": {
     "source": "functions",
     "predeploy": [
-      "node copy-template.js"
+      "node copy-template.js",
+      "node functions/generate-articles-list.js"
     ]
   },
   "firestore": {

@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>【闇】城崩しオンラインって本当にオンライン？徹底検証してみた | スタディオレンジ</title>
+<meta name="description" content="UUUMのゲーム「城崩しオンライン」は本当にオンライン対戦なのか？時間停止バグや2台同時マッチング検証など、実際にプレイして徹底的に調べてみました。">
+<link rel="canonical" href="https://studyorange.example.com/articles/sirokuzusionline-yami.html">
+
+<!-- OGP -->
+<meta property="og:type" content="article">
+<meta property="og:title" content="【闇】城崩しオンラインって本当にオンライン？徹底検証してみた">
+<meta property="og:description" content="UUUMのゲーム「城崩しオンライン」は本当にオンライン対戦なのか？時間停止バグや2台同時マッチング検証など、実際にプレイして徹底的に調べてみました。">
+<meta property="og:url" content="https://studyorange.example.com/articles/sirokuzusionline-yami.html">
+<meta property="og:image" content="images/siroku1.png">
+<meta property="og:site_name" content="スタディオレンジ">
+<meta property="og:locale" content="ja_JP">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="【闇】城崩しオンラインって本当にオンライン？徹底検証してみた">
+<meta name="twitter:description" content="UUUMのゲーム「城崩しオンライン」は本当にオンライン対戦なのか？時間停止バグや2台同時マッチング検証など、実際にプレイして徹底的に調べてみました。">
+<meta name="twitter:image" content="images/siroku1.png">
+
+<!-- JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://studyorange.example.com/articles/sirokuzusionline-yami.html"
+  },
+  "headline": "【闇】城崩しオンラインって本当にオンライン？徹底検証してみた",
+  "image": {
+    "@type": "ImageObject",
+    "url": "images/siroku1.png"
+  },
+  "author": { "@type": "Organization", "name": "スタディオレンジ" },
+  "publisher": {
+    "@type": "Organization",
+    "name": "スタディオレンジ",
+    "logo": { "@type": "ImageObject", "url": "https://studyorange.example.com/logo.png" }
+  },
+  "description": "UUUMのゲーム「城崩しオンライン」は本当にオンライン対戦なのか？時間停止バグや2台同時マッチング検証など、実際にプレイして徹底的に調べてみました。"
+}
+</script>
+
+<style>
+  :root{
+    --key-color:#19448e;
+    --bg:#fff;
+    --text:#333;
+    --sub-bg:#f7f8fa;
+    --border:#e3e6ea;
+  }
+  *{box-sizing:border-box;}
+  html{overflow-x:hidden;}
+  body{
+    font-family:"Yu Gothic","游ゴシック","Hiragino Kaku Gothic ProN",sans-serif;
+    color:var(--text);
+    background:var(--bg);
+    line-height:1.8;
+    margin:0;
+    padding:0;
+    overflow-x:hidden;
+  }
+  img, video{ max-width:100%; height:auto; }
+
+  .wrap{max-width:760px;margin:0 auto;padding:16px;}
+
+  header.site-header{
+    border-bottom:3px solid var(--key-color);
+    padding:14px 16px;
+  }
+  header.site-header .site-name{
+    font-weight:bold;
+    font-size:20px;
+    color:var(--key-color);
+    text-decoration:none;
+  }
+  header.site-header .tagline{
+    font-size:12px;
+    color:#888;
+  }
+
+  .breadcrumb{
+    font-size:12px;
+    color:#888;
+    margin:12px 0;
+  }
+  .breadcrumb a{color:#888;text-decoration:none;}
+
+  .cat-label{
+    display:inline-block;
+    background:var(--key-color);
+    color:#fff;
+    font-size:12px;
+    padding:2px 10px;
+    border-radius:2px;
+    margin-bottom:10px;
+  }
+
+  h1.entry-title{
+    font-size:26px;
+    line-height:1.5;
+    margin:8px 0 4px;
+  }
+  .date-tags{
+    font-size:13px;
+    color:#999;
+    margin-bottom:16px;
+  }
+
+  .eye-catch{
+    width:100%;
+    border-radius:6px;
+    overflow:hidden;
+    margin-bottom:20px;
+  }
+  .eye-catch img{width:100%;display:block;}
+
+  /* 共有ボタン(上) */
+  .sns-share{
+    display:flex;
+    gap:8px;
+    margin:16px 0 24px;
+    flex-wrap:wrap;
+  }
+  .share-button{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:8px 14px;
+    border-radius:4px;
+    color:#fff;
+    text-decoration:none;
+    font-size:13px;
+    font-weight:bold;
+    border:none;
+    cursor:pointer;
+  }
+  .share-x{background:#000;}
+  .share-line{background:#06C755;}
+  .share-copy{background:#777;}
+  .share-copy.copied{background:var(--key-color);}
+
+  .toc{
+    background:var(--sub-bg);
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:16px 20px;
+    margin:24px 0;
+  }
+  .toc-title{font-weight:bold;margin:0 0 8px;}
+  .toc ol{margin:0;padding-left:1.2em;}
+  .toc a{color:var(--key-color);text-decoration:none;}
+  .toc a:hover{text-decoration:underline;}
+
+  .entry-content h2{
+    font-size:21px;
+    border-left:6px solid var(--key-color);
+    padding-left:10px;
+    margin:36px 0 16px;
+  }
+  .entry-content h3{
+    font-size:18px;
+    color:var(--key-color);
+    margin:28px 0 12px;
+  }
+  .entry-content img{
+    max-width:100%;
+    display:block;
+    margin:16px auto;
+    border-radius:6px;
+  }
+  .entry-content video{
+    max-width:100%;
+    display:block;
+    margin:16px auto;
+    border-radius:6px;
+    background:#000;
+  }
+  .entry-content .video-frame{
+    position:relative;
+    width:100%;
+    padding-top:56.25%;
+    margin:16px 0;
+    border-radius:6px;
+    overflow:hidden;
+  }
+  .entry-content .video-frame iframe{
+    position:absolute;
+    top:0;left:0;width:100%;height:100%;border:0;
+  }
+  .entry-content figcaption{
+    text-align:center;
+    font-size:13px;
+    color:#888;
+    margin-top:-8px;
+  }
+
+  .conclusion-box{
+    background:var(--sub-bg);
+    border:2px solid var(--key-color);
+    border-radius:8px;
+    padding:20px;
+    margin:28px 0;
+    font-weight:bold;
+    text-align:center;
+    font-size:18px;
+  }
+
+  .cta-box{
+    background:#fffaf0;
+    border:1px dashed #e0a030;
+    border-radius:8px;
+    padding:20px;
+    margin:40px 0 20px;
+    text-align:center;
+  }
+  .cta-box p{margin:0 0 12px;}
+  .cta-box a.btn{
+    display:inline-block;
+    background:var(--key-color);
+    color:#fff;
+    text-decoration:none;
+    font-weight:bold;
+    padding:12px 28px;
+    border-radius:30px;
+  }
+
+  footer.site-footer{
+    text-align:center;
+    font-size:12px;
+    color:#999;
+    border-top:1px solid var(--border);
+    margin-top:40px;
+    padding:20px 0;
+  }
+</style>
+</head>
+
+<body>
+
+<header class="site-header">
+  <div class="wrap" style="padding:0;">
+    <a href="/" class="site-name">スタディオレンジ</a>
+    <div class="tagline">無料で学べる学習プラットフォーム</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <nav class="breadcrumb">
+    <a href="/">ホーム</a> &gt; <a href="/category/game/">ゲーム</a> &gt; 城崩しオンライン検証
+  </nav>
+
+  <article>
+    <span class="cat-label">ゲーム検証</span>
+    <h1 class="entry-title">【闇】城崩しオンラインって本当にオンライン？</h1>
+    <div class="date-tags">
+      <time datetime="2026-07-19">2026.07.19</time>
+    </div>
+
+    <figure class="eye-catch">
+      <img src="images/siroku1.png" alt="城崩しオンライン アイキャッチ画像">
+    </figure>
+
+    <!-- 共有ボタン(上部) -->
+    <div class="sns-share">
+      <a class="share-button share-x" target="_blank" rel="noopener noreferrer"
+         href="https://twitter.com/intent/tweet?text=%E3%80%90%E9%97%87%E3%80%91%E5%9F%8E%E5%B4%A9%E3%81%97%E3%82%AA%E3%83%B3%E3%83%A9%E3%82%A4%E3%83%B3%E3%81%A3%E3%81%A6%E6%9C%AC%E5%BD%93%E3%81%AB%E3%82%AA%E3%83%B3%E3%83%A9%E3%82%A4%E3%83%B3%EF%BC%9F&url=https%3A%2F%2Fstudyorange.example.com%2Farticles%2Fsirokuzusionline-yami.html">
+        X(旧Twitter)</a>
+      <a class="share-button share-line" target="_blank" rel="noopener noreferrer"
+         href="https://social-plugins.line.me/lineit/share?url=https%3A%2F%2Fstudyorange.example.com%2Farticles%2Fsirokuzusionline-yami.html">
+        LINE</a>
+      <button class="share-button share-copy" id="copyLinkBtn" type="button">リンクをコピー</button>
+    </div>
+
+    <!-- 目次 -->
+    <div class="toc">
+      <p class="toc-title">目次</p>
+      <ol>
+        <li><a href="#toc1">ホーム画面をチェック</a></li>
+        <li><a href="#toc2">ランキングを見てみる</a></li>
+        <li><a href="#toc3">マッチングしてみる</a></li>
+        <li><a href="#toc4">いよいよ検証スタート</a></li>
+        <li><a href="#toc5">それでも確信は持てない</a></li>
+        <li><a href="#toc6">もしかしてレベル制限があるのでは？</a></li>
+        <li><a href="#toc7">結論</a></li>
+        <li><a href="#toc8">おまけ：時間停止バグを試してみた</a></li>
+      </ol>
+    </div>
+
+    <div class="entry-content">
+      <figure>
+        <img src="images/siroku0.png" alt="やあみんなで有名な人">
+        <figcaption>やあみんなで有名な人</figcaption>
+      </figure>
+      <p>やあ、みんな俺だ！</p>
+
+      <p>良い子のみんな大好きなUUUMのゲームを紹介するぜ！</p>
+
+      <p>なんと、今日紹介するのは──<strong>城崩しオンライン</strong>！？</p>
+
+      <p>……いや、オフラインやろ！？</p>
+
+      <p>「青鬼オンライン」の件もそうだけど、殆どのオフラインゲームにオンラインという名前を入れる悪癖があるUUUM君。</p>
+
+      <p>ということで今回は、城崩しオンラインが本当にオンラインなのかを確認していくぞ！（一応）</p>
+
+      <p>このゲームをざっくり説明すると、どうやら登録者137万人の超有名YouTuber・ぷりっつが考案したゲームらしい。</p>
+
+      <p>まぁとりあえず遊んでみよう。</p>
+
+      <h2 id="toc1">ホーム画面をチェック</h2>
+
+      <figure>
+        <img src="images/siroku2.png" alt="城崩しオンライン ホーム画面">
+        <figcaption>ホーム画面</figcaption>
+      </figure>
+
+      <p>ホームは結構よくあるゲームのデザインだな。FortniteとかApexとかで見るようなやつだ。</p>
+
+      <h2 id="toc2">ランキングを見てみる</h2>
+
+      <figure>
+        <img src="images/siroku3.png" alt="城崩しオンライン ランキング画面">
+        <figcaption>ランキング画面</figcaption>
+      </figure>
+
+      <p>ランキングがあるらしいが、ここ最近だとほとんどの人が遊んでいないみたいだ。</p>
+
+      <p>なんと43位までしかない！ざっと数えたところ、43位が26人で計68人しかいない。トップ100なのに（笑）</p>
+
+      <h2 id="toc3">マッチングしてみる</h2>
+
+      <figure>
+        <img src="images/siroku4.png" alt="城崩しオンライン マッチ画面">
+        <figcaption>マッチ画面</figcaption>
+      </figure>
+      <figure>
+        <img src="images/siroku8.png" alt="見覚えのある広告の配置">
+        <figcaption>見覚えのある広告の配置（青鬼online...）</figcaption>
+      </figure>
+      <p>早速マッチしよう。</p>
+
+      <p>ん？？？なんだこれ、マッチ前に広告が入るぞ？既視感...</p>
+      <p>それにマッチングなんて何秒かかるか不確実なのに、なんでこんなにタイミングよく人が入ってくるんだ？？</p>
+
+      <p>バトルが始まった。まずは武器回収だな。</p>
+
+      <figure>
+        <img src="images/siroku5.png" alt="至近距離での遭遇">
+        <figcaption>至近距離での遭遇</figcaption>
+      </figure>
+
+      <p>ん？その距離は……ガチ恋距離やん❤️❤️❤️</p>
+
+      <p>キャー、見てるこっちも恥ずかしい\(//∇//)\</p>
+      <figure>
+        <img src="images/siroku7.png" alt="お陀仏...">
+        <figcaption>お陀仏...</figcaption>
+      </figure>
+
+      <p>と、まぁ死んでしまったが、この後なんとか勝った。</p>
+
+      <h2 id="toc4">いよいよ検証スタート</h2>
+
+      <p>まず、ボットかどうかを確かめるためのとっておきのバグがある。動画の通りにすると、なんと時間が止まってしまうバグを見つけてしまった……</p>
+
+      <div class="video-frame">
+        <iframe src="https://www.youtube.com/embed/AfAf8XDDzy8" title="時間停止バグの様子" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <p style="text-align:center;font-size:13px;color:#888;margin-top:-8px;">時間停止バグの様子</p>
+
+      <p>いや、おかしいだろ！！！</p>
+
+      <p>これ、ボットだから止まってるやつやん！！！（人間だったら120%動けるはずで、これは後で細かく検証する）</p>
+
+      <p>あっさりボットの存在がバレてしまった。</p>
+
+      <p>YouTubeで調べたところ、城崩しオンラインのチーターの動画も見つかった。</p>
+
+      <div class="video-frame">
+        <iframe src="https://www.youtube.com/embed/BOykiaghbc4" title="城崩しオンライン チーター動画" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe>
+      </div>
+
+      <p>チーターの動画を見ても分かる通り、本来「本当にオンライン」ならプレイヤーの停止はほぼ不可能なはずだ。プレイヤーの動きを決める変数を第三者が簡単に書き換えられるようなものではない（運営側がそういうデータを用意していない限り）。</p>
+
+      <p>だが、これが起きているということは、何かしらのボットが存在していて、そのボットの動きを封じるデータも存在している。つまり、ボットの存在はもはや否定できない。</p>
+
+      <p>＝オフラインである可能性が濃厚、ということだ。</p>
+
+      <h2 id="toc5">それでも確信は持てない</h2>
+
+      <p>とはいえ、まだ確信し切れない。ボットがいるだけで、実際はオンラインでもプレイできている可能性も否めないからだ。最近のFortniteのようなゲームにもボットは存在する。このゲームもその一種かもしれない。</p>
+
+      <p>ということで、今度はもう一台端末（iPad）を用意して、同時にマッチングしたら同じマッチに入れるかを検証する！（プライベートマッチだと確実に同じ部屋になってしまうので、今回はランダムマッチで挑戦する）</p>
+
+      <p>これでダメなら、120%オフラインであることの証明になる。</p>
+
+      <h3>レッツ検証</h3>
+      <div class="video-frame">
+        <iframe src="https://www.youtube.com/embed/wnI4L-It2H8" title="2台同時マッチング検証" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <p style="text-align:center;font-size:13px;color:#888;margin-top:-8px;">2台同時マッチング検証</p>
+
+      <p>同時に押してみた。</p>
+
+      <p>さて、どうだろうか……これは……一緒にマッチングしないのかよ……全員ボットなのか。</p>
+
+      <p>こうなるとオンラインですらないやん。オンラインとは？（哲学）になってしまう。</p>
+
+      <h2 id="toc6">もしかしてレベル制限があるのでは？</h2>
+
+      <p>しかし、しかし、しかし。私はこう考えた。</p>
+
+      <p>「同じレベルの人間としかマッチングしないのでは？」</p>
+
+      <p>最近のゲームでも、同じランク帯の人同士でマッチングされるような設計は多い。だから、きっとこのゲームもそういう親切設計に違いない！そう考えた私は、もう一台の端末のレベルも同じ「ゴールド」に揃えた。</p>
+
+      <p>果たして結果は……</p>
+
+      <div class="video-frame">
+        <iframe src="https://www.youtube.com/embed/9ViiMaEPU7I" title="同ランク検証" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <p style="text-align:center;font-size:13px;color:#888;margin-top:-8px;">同ランク検証</p>
+
+      <p>……</p>
+      <p>………</p>
+      <p>いや、だめやんけ！！！</p>
+
+      <h2 id="toc7">結論</h2>
+
+      <div class="conclusion-box">
+        城崩しオンラインはオフラインだった！
+      </div>
+
+      <p>チーターの件もそうだけど、明らかに怪しいんじゃ！</p>
+
+      <p>城崩しオフラインに改名しましょうよ、運営さん。</p>
+
+      <h2 id="toc8">おまけ：時間停止バグを試してみた</h2>
+
+      <p>最後に、プライベートマッチで先ほどの時間停止バグ（通称・ザ・ワールド）を使ってみた。</p>
+
+      <div class="video-frame">
+        <iframe src="https://www.youtube.com/embed/JExLvYNenp8" title="ザ・ワールド発動" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <p style="text-align:center;font-size:13px;color:#888;margin-top:-8px;">ザ・ワールド発動</p>
+
+      <p>ザ・ワールド発動！（片方の端末だけで先ほどのバグを発動させると起動する）</p>
+
+      <p>すごい。全てが止まっている。</p>
+
+      <p>あれ、プレゼントボックスは時間が止まってると出せないのか。</p>
+
+      <div class="video-frame">
+        <iframe src="https://www.youtube.com/embed/vMoV6NVwp2Y" title="おらおらシーン" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <p style="text-align:center;font-size:13px;color:#888;margin-top:-8px;">おらおらシーン</p>
+
+      <p>おらおらおらおら👊👊👊👊</p>
+
+      <div class="video-frame">
+        <iframe src="https://www.youtube.com/embed/YJKNnxTDMZc" title="反撃シーン" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <p style="text-align:center;font-size:13px;color:#888;margin-top:-8px;">反撃シーン</p>
+
+      <p>貴様、なぜ動ける！？</p>
+
+      <p>え、待ってくれ。いやだ、死にたくない。ｱｱｱ////アｱｱｱアア////アｱｱｱア//ｱｱｱア！！</p>
+
+      <p>どうしてこんなことになったのか、私にはわかりません。</p>
+
+      <p>これをあなたが読んだなら、その時、私は死んでいるでしょう。……死体があるかないかの違いはあるでしょうが。</p>
+
+      <p>これを読んだあなた。どうか真相を暴いてください。それだけが私の望みです。(ひぐらしネタ)</p>
+
+      <figure>
+        <img src="images/siroku6.png" alt="大正コソコソ話">
+        <figcaption>大正コソコソ話</figcaption>
+      </figure>
+
+      <p>コソコソ炭治郎：城崩しオフラインの最終アップデートって、実は2021年で終わってるんですよ（サ終も近い）。</p>
+
+      <p>この記事をショート動画化してみました！</p>
+
+      <div class="video-frame">
+        <iframe src="https://www.youtube.com/embed/BOykiaghbc4" title="ショート動画" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe>
+      </div>
+
+    </div>
+
+    <!-- 共有ボタン(下部) -->
+    <div class="sns-share">
+      <a class="share-button share-x" target="_blank" rel="noopener noreferrer"
+         href="https://twitter.com/intent/tweet?text=%E3%80%90%E9%97%87%E3%80%91%E5%9F%8E%E5%B4%A9%E3%81%97%E3%82%AA%E3%83%B3%E3%83%A9%E3%82%A4%E3%83%B3%E3%81%A3%E3%81%A6%E6%9C%AC%E5%BD%93%E3%81%AB%E3%82%AA%E3%83%B3%E3%83%A9%E3%82%A4%E3%83%B3%EF%BC%9F&url=https%3A%2F%2Fstudyorange.example.com%2Farticles%2Fsirokuzusionline-yami.html">
+        X(旧Twitter)</a>
+      <a class="share-button share-line" target="_blank" rel="noopener noreferrer"
+         href="https://social-plugins.line.me/lineit/share?url=https%3A%2F%2Fstudyorange.example.com%2Farticles%2Fsirokuzusionline-yami.html">
+        LINE</a>
+      <button class="share-button share-copy" type="button" onclick="copyShareLink(this)">リンクをコピー</button>
+    </div>
+
+    <!-- 案件・ネタ募集フォーム -->
+    <div class="cta-box">
+      <p>案件・タイアップのご依頼や、記事にしてほしいネタの募集はこちらからお願いします！</p>
+      <a class="btn" href="https://forms.gle/5t1yc6AXLzxb1b4r5" target="_blank" rel="noopener noreferrer">お問い合わせフォームへ</a>
+    </div>
+
+  </article>
+
+</div>
+
+<footer class="site-footer">
+  © 2026 スタディオレンジ
+</footer>
+
+<script>
+function copyShareLink(btn){
+  var url = window.location.href;
+  navigator.clipboard.writeText(url).then(function(){
+    var original = btn.textContent;
+    btn.textContent = "コピーしました！";
+    btn.classList.add("copied");
+    setTimeout(function(){
+      btn.textContent = original;
+      btn.classList.remove("copied");
+    }, 1500);
+  }).catch(function(){
+    alert(url);
+  });
+}
+document.getElementById("copyLinkBtn").addEventListener("click", function(){
+  copyShareLink(this);
+});
+</script>
+
+</body>
+</html>

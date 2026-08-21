@@ -3,9 +3,9 @@ const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https")
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { initializeApp } = require("firebase-admin/app");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
-const { getMessaging } = require("firebase-admin/messaging");
+const fs = require("fs");
 const path = require("path");
-const fs   = require("fs");
+const { getMessaging } = require("firebase-admin/messaging");
 const { createCanvas } = require("canvas");
 
 initializeApp();
@@ -495,36 +495,39 @@ if (!postId && !wordParam) {
 // ============================================================
 async function buildSitemapXml() {
     const today = new Date().toISOString().slice(0, 10);
-
     const [postsSnap, dictSnap] = await Promise.all([
         db.collection(`artifacts/${APP_ROOM_ID}/public/data/problems`)
           .orderBy("timestamp", "desc").limit(1000).get(),
         db.collection(`artifacts/${APP_ROOM_ID}/public/data/dictionary`)
           .limit(500).get(),
     ]);
-
     const e = (loc, lastmod, changefreq, priority) =>
         `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>\n`;
-
     let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
     xml += e(`${SITE}/`,               "2026-05-17", "daily",   "1.0");
     xml += e(`${SITE}/dictionary.html`, "2026-05-17", "daily",   "0.9");
     xml += e(`${SITE}/help.html`,       "2026-04-01", "monthly", "0.5");
-
     postsSnap.docs.forEach(doc => {
         const d = doc.data();
         if (!doc.id || d.isPrivate) return;
         const lastmod = d.timestamp?.toDate?.()?.toISOString?.()?.slice(0,10) ?? today;
         xml += e(encodeURI(`${SITE}${buildPostUrl({id:doc.id,...d})}`), lastmod, "weekly", "0.7");
     });
-
     dictSnap.docs.forEach(doc => {
         const d = doc.data();
         if (!doc.id || !d.title) return;
         const lastmod = d.updatedAt?.toDate?.()?.toISOString?.()?.slice(0,10) ?? today;
         xml += e(`${SITE}/dictionary.html?word=${encodeURIComponent(d.title)}`, lastmod, "weekly", "0.8");
     });
-
+    try {
+        const listPath = path.join(__dirname, "articles-list.json");
+        const articles = JSON.parse(fs.readFileSync(listPath, "utf8"));
+        articles.forEach(a => {
+            xml += e(`${SITE}/articles/${a.slug}.html`, a.lastmod || today, "monthly", "0.6");
+        });
+    } catch (err) {
+        console.error("articles-list.json read failed:", err.message);
+    }
     xml += `</urlset>`;
     return xml;
 }

@@ -372,7 +372,7 @@ window.submitDiscussAnswer = async (postId) => {
     try {
         await addDoc(
             collection(db, "artifacts", APP_ROOM_ID, "public", "data", "problems", postId, "comments"),
-            { text, authorId: currentUser.uid, authorName: currentUser.displayName ?? "匿名",
+            { text, authorId: currentUser.uid, authorName: getState().fsDisplayName ?? currentUser.displayName ?? "匿名",
               timestamp: serverTimestamp(), type: "answer" }
         );
         await updateDoc(

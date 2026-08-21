@@ -1,0 +1,406 @@
+[
+  {
+    "slug": "ai-wa-naze-kaiwa-dekiru",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "akumu-miru-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "anki-dake-ouyou-kikanai",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "aooni-claude-3days",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "app-update-hinpan-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "arigatou-de-ningenkankei-kawaru",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "arinomama-jibun-kowai-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "blackhole-hikari-nigasanai",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "chiisana-seikoutaiken-jishin",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "chikyuu-jiten-kizukanai",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "dansha-ri-kokoro-karuku",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "dejavu-genshou-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "denshi-shoseki-kami-nakunaranai",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "dev-recommend-books",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "fortnite-kakin-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "gacha-shikumi-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "gentei-hoshikunaru-shinri",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "hataraku-koto-jinsei-juuyou",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "hito-ni-kanpeki-wo-motomenai",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "hitomae-kinchou-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "hokkyoku-nankyoku-samsa-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "homerareru-sunao-yorokobenai",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "horror-eiga-ga-kowai-noni-mitai-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "hoshi-matataku-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "houritsu-mamoru-hitsuyou",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "ijime-ga-nakunaranai-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "ikiyasuku-naru-houhou",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "inu-kotoba-hannou-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "isshuukan-7ka-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "jiko-kadaihyouka-shinri",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "jikoukoutei-otona-sodateru",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "jishin-okoru-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "kaminari-oto-timing",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "kanpekishugi-kurushimeru-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "kazan-funka-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "kekkon-seido-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "koori-mizu-ni-uku-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "koureika-shakai-kadai",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "kouyou-akaki-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "kujira-umi-de-kokyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "kyouryuu-zetsumetsu-tori-ikinokoru",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "mindfulness-chuumoku-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "minecraft-mod-tsukurikata",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "minshushugi-umareta-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "mitai-mono-dake-miru-shinri",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "mitsubachi-rokkakukei-su",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "mizubunho-kikoku-hitsuyou",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "moji-umareta-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "mokuhyou-kaku-to-kanau-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "monogatari-kanjou-iri-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "mure-hanndanryoku-nibiru",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "natsukashii-nioi-kioku-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "naze-benkyou-shinakerebanaranai",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "naze-uso-wo-tsuku",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "nezu-nai-to-shinu-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "niji-7shoku-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "ningen-kenohasukunai-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "nobel-sho-umareta-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "okane-dake-shiawase-narenai",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "okane-shikumi-umareta",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "okoru-to-warewosureru-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "oshikatsu-necchuu-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "renaissance-tenkanten-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "rule-shakai-hitsuyou",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "sabaku-kion-sa-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "sabetsu-nakunaranai-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "senkyo-iku-taisetsu-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "sensou-kurikaesu-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "sentakushi-oosugiru-erabenai",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "shimekiri-chokuzen-shuuchuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "shimon-hitori-hitori-chigau",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "shingouki-akakiao-no-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "shinkokyuu-ochitsuku-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "shiomizu-kooriniku-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "shitto-kanjou-umareru-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "shokuba-ningenkankei-tsukareru",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "shoushika-susumu-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "shuuchuuryoku-45fun-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "shuukyou-ga-umareta-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "shuukyou-sensou-okoru-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "sirokuzusionline-yami",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "songai-kaihi-shinri",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "suimin-busoku-seiseki-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "sumaho-chikaku-shuuchuuryoku-ochiru",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "taifuu-onaji-houkou-kaiten",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "tetsugaku-naze-toitsuzukeru",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "toushi-risk-return-balance",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "tsuki-wa-naze-michikake-suru",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "uchuu-wa-shinkuu-nazehikaru",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "umi-wa-naze-aoi",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "undou-kibun-agaru-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "uwasa-hayaku-hiromaru-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "virus-seibutsu-mubiseibutsu-aida",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "volunteer-taisetsu-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "vr-yoi-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "wataridori-mayowanai-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "yakusoku-mamoru-shinrai",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "yaruki-tsuzukanai-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "yuki-wa-naze-shiroi",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "yume-wo-miru-riyuu",
+    "lastmod": "2026-07-19"
+  },
+  {
+    "slug": "yuuyake-wa-naze-akai",
+    "lastmod": "2026-07-19"
+  }
+]

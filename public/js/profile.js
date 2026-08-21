@@ -59,7 +59,7 @@ export async function updateDisplayName(newName) {
 
     // 3. 過去の投稿の authorName を一括更新
     const postsRef = collection(db, "artifacts", APP_ROOM_ID, "public", "data", "posts");
-    const q = query(postsRef, where("authorUid", "==", uid));
+    const q = query(postsRef, where("authorId", "==", uid));
     const snaps = await getDocs(q);
 
     if (!snaps.empty) {

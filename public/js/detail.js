@@ -529,7 +529,7 @@ window._submitThreadReply = async () => {
   try {
     await addDoc(
       collection(db, "artifacts", APP_ROOM_ID, "public", "data", `comments_${postId}`),
-      { text, authorName: currentUser.displayName ?? "匿名", authorId: currentUser.uid,
+      { text, authorName: getState().fsDisplayName ?? currentUser.displayName ?? "匿名", authorId: currentUser.uid,
         isAdmin: !!isAdmin, likes: 0, timestamp: serverTimestamp(),
         replyTo: _threadReplyToName, replyToId: _threadReplyToId }
     );
@@ -927,7 +927,7 @@ window._submitTopComment = async postId => {
   try {
     await addDoc(
       collection(db, "artifacts", APP_ROOM_ID, "public", "data", "comments_" + postId),
-      { text, authorName: currentUser.displayName ?? "匿名", authorId: currentUser.uid, isAdmin: !!isAdmin, likes: 0, timestamp: serverTimestamp() }
+      { text, authorName: getState().fsDisplayName ?? currentUser.displayName ?? "匿名", authorId: currentUser.uid, isAdmin: !!isAdmin, likes: 0, timestamp: serverTimestamp() }
     );
     await updateDoc(
       doc(db, "artifacts", APP_ROOM_ID, "public", "data", "problems", postId),
@@ -975,7 +975,7 @@ async function submitAnswer(postId) {
   try {
     await addDoc(
       collection(db, "artifacts", APP_ROOM_ID, "public", "data", "comments_" + postId),
-      { text, authorName: currentUser.displayName ?? "匿名", authorId: currentUser.uid, isAdmin: !!isAdmin, likes: 0, timestamp: serverTimestamp() }
+      { text, authorName: getState().fsDisplayName ?? currentUser.displayName ?? "匿名", authorId: currentUser.uid, isAdmin: !!isAdmin, likes: 0, timestamp: serverTimestamp() }
     );
     await updateDoc(
       doc(db, "artifacts", APP_ROOM_ID, "public", "data", "problems", postId),
@@ -1004,7 +1004,7 @@ async function _submitAiComment(postId, text, currentUser, isAdmin) {
     showToast("コメントを送信しました", "success");
     const ref = await addDoc(
       collection(db, "artifacts", APP_ROOM_ID, "public", "data", "comments_" + postId),
-      { text, authorName: currentUser.displayName ?? "匿名", authorId: currentUser.uid, isAdmin, likes: 0, timestamp: serverTimestamp() }
+      { text, authorName: getState().fsDisplayName ?? currentUser.displayName ?? "匿名", authorId: currentUser.uid, isAdmin, likes: 0, timestamp: serverTimestamp() }
     );
     userCommentId = ref.id;
     await updateDoc(doc(db, "artifacts", APP_ROOM_ID, "public", "data", "problems", postId), { commentCount: increment(1) }).catch(() => {});
@@ -2068,8 +2068,8 @@ window._submitDiscussReply = async (postId, replyToId) => {
   if (sub) { sub.disabled = true; sub.textContent = "送信中..."; }
   try {
     const ref = await addDoc(collection(db,"artifacts",APP_ROOM_ID,"public","data","problems",postId,"comments"),
-      { text, authorId: currentUser.uid, authorName: currentUser.displayName??"匿名", timestamp: serverTimestamp(), replyToId, likes: 0, insights: 0, type: "reply" });
-    const newReply = { id: ref.id, text, authorId: currentUser.uid, authorName: currentUser.displayName??"匿名", timestamp: { seconds: Math.floor(Date.now()/1000), toDate: () => new Date() }, replyToId, likes: 0, insights: 0 };
+      { text, authorId: currentUser.uid, authorName: getState().fsDisplayName ?? currentUser.displayName ?? "匿名", timestamp: serverTimestamp(), replyToId, likes: 0, insights: 0, type: "reply" });
+    const newReply = { id: ref.id, text, authorId: currentUser.uid, authorName: getState().fsDisplayName ?? currentUser.displayName ?? "匿名", timestamp: { seconds: Math.floor(Date.now()/1000), toDate: () => new Date() }, replyToId, likes: 0, insights: 0 };
     _discussComments.push(newReply);
     if (ta) { ta.value = ""; ta.style.height = "auto"; }
     const listEl  = document.getElementById(`frl-${replyToId}`);
@@ -2098,9 +2098,9 @@ window._submitDiscussAnswer = async postId => {
   if (btn) { btn.disabled = true; btn.textContent = "投稿中..."; }
   try {
     const ref = await addDoc(collection(db,"artifacts",APP_ROOM_ID,"public","data","problems",postId,"comments"),
-      { text, authorId: currentUser.uid, authorName: currentUser.displayName??"匿名", timestamp: serverTimestamp(), likes: 0, insights: 0, type: "answer" });
+      { text, authorId: currentUser.uid, authorName: getState().fsDisplayName ?? currentUser.displayName ?? "匿名", timestamp: serverTimestamp(), likes: 0, insights: 0, type: "answer" });
     await updateDoc(doc(db,"artifacts",APP_ROOM_ID,"public","data","problems",postId), { commentCount: increment(1) });
-    _discussComments.push({ id: ref.id, text, authorId: currentUser.uid, authorName: currentUser.displayName??"匿名", timestamp: { seconds: Math.floor(Date.now()/1000), toDate: () => new Date() }, likes: 0, insights: 0 });
+    _discussComments.push({ id: ref.id, text, authorId: currentUser.uid, authorName: getState().fsDisplayName ?? currentUser.displayName ?? "匿名", timestamp: { seconds: Math.floor(Date.now()/1000), toDate: () => new Date() }, likes: 0, insights: 0 });
     if (input) { input.value = ""; input.style.height = "auto"; }
     showToast("回答を投稿しました！","success");
     const cc   = _discussComments.filter(c => !c.replyToId).length;
