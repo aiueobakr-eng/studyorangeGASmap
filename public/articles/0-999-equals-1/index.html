@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0.999…は本当に1？「ほぼ同じ」ではなく完全に同じ理由</title>
+<meta name="description" content="0.999…は1より少しだけ小さい？実は数学では0.999…＝1です。中学生でも追える3つの説明で、無限小数の不思議を解き明かします。">
+<link rel="canonical" href="https://skyseed-7ea9c.web.app/articles/0-999-equals-1">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="StudyOrange">
+<meta property="og:title" content="0.999…は本当に1？『ほぼ同じ』ではなく完全に同じ理由">
+<meta property="og:description" content="直感では違って見える。でも数学では同じ数。あなたはこの証明に納得できますか？">
+<meta property="og:url" content="https://skyseed-7ea9c.web.app/articles/0-999-equals-1">
+<meta property="og:image" content="https://skyseed-7ea9c.web.app/images/0-999-equals-1.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="0.999…は本当に1？">
+<meta name="twitter:description" content="『限りなく近い』ではなく、完全に同じ。3つの方法で証明します。">
+<meta name="twitter:image" content="https://skyseed-7ea9c.web.app/images/0-999-equals-1.png">
+<meta name="article:author" content="StudyOrange編集部">
+<meta name="article:published_time" content="2026-08-21T00:00:00+09:00">
+<meta name="article:modified_time" content="2026-08-21T00:00:00+09:00">
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"LearningResource",
+  "headline":"0.999…は本当に1？「ほぼ同じ」ではなく完全に同じ理由",
+  "description":"0.999…＝1になる理由を、中学生でも追える3つの説明で解説します。",
+  "learningResourceType":"解説記事",
+  "educationalLevel":"中学生・高校生",
+  "about":{"@type":"Thing","name":"無限小数"},
+  "author":{"@type":"Organization","name":"StudyOrange編集部"},
+  "datePublished":"2026-08-21T00:00:00+09:00",
+  "dateModified":"2026-08-21T00:00:00+09:00",
+  "image":"https://skyseed-7ea9c.web.app/images/0-999-equals-1.png",
+  "mainEntityOfPage":"https://skyseed-7ea9c.web.app/articles/0-999-equals-1",
+  "inLanguage":"ja"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BreadcrumbList",
+  "itemListElement":[
+    {"@type":"ListItem","position":1,"name":"ホーム","item":"https://skyseed-7ea9c.web.app/"},
+    {"@type":"ListItem","position":2,"name":"開発者メッセージ","item":"https://skyseed-7ea9c.web.app/articles"},
+    {"@type":"ListItem","position":3,"name":"0.999…は本当に1？","item":"https://skyseed-7ea9c.web.app/articles/0-999-equals-1"}
+  ]
+}
+</script>
+<style>
+  *{box-sizing:border-box} body{font-family:"Hiragino Sans","Yu Gothic",sans-serif;max-width:780px;margin:0 auto;padding:20px;line-height:1.9;color:#202124;background:#fff}
+  nav{font-size:.82rem;color:#999;margin:6px 0 18px} nav a{color:#777;text-decoration:none}
+  .hero{width:100%;aspect-ratio:1200/630;object-fit:cover;border-radius:18px;display:block;box-shadow:0 12px 35px rgba(20,20,60,.18)}
+  h1{font-size:clamp(1.65rem,5vw,2.35rem);line-height:1.38;margin:24px 0 10px;letter-spacing:-.03em}
+  h2{font-size:1.35rem;border-left:6px solid #ff8c1a;padding-left:12px;margin-top:2.4em;line-height:1.5}
+  h3{font-size:1.08rem;color:#d96500;margin-top:1.7em}.meta{color:#888;font-size:.82rem}.lead{font-size:1.05rem;background:#fff6eb;border:1px solid #ffd7aa;border-radius:14px;padding:18px;margin:22px 0}
+  .equation{font-family:Georgia,"Times New Roman",serif;text-align:center;font-size:clamp(1.65rem,7vw,2.8rem);padding:22px 10px;margin:18px 0;background:linear-gradient(135deg,#17122f,#28205b);color:#fff;border-radius:16px;letter-spacing:.02em}
+  .proof{border:1px solid #eee;border-radius:14px;padding:18px;margin:18px 0;background:#fff}.proof strong{color:#e56f00}.step{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;margin:12px 0}.num{width:30px;height:30px;border-radius:50%;background:#ff8c1a;color:#fff;display:grid;place-items:center;font-weight:700;line-height:1}
+  .aha{background:linear-gradient(135deg,#fff4e6,#fffaf4);border:2px solid #ffb45e;border-radius:16px;padding:18px;margin:24px 0}.aha b{color:#c95600}
+  .challenge{background:#17122f;color:#fff;border-radius:18px;padding:22px;margin:30px 0;text-align:center}.challenge p{margin:6px 0}.challenge .big{font-size:1.3rem;font-weight:800;color:#ffb24a}
+  .share{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:28px 0}.share a,.share button{border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}.x{background:#111;color:#fff}.line{background:#06c755;color:#fff}.copy{background:#fff1df;color:#bd5700}
+  .tags a{display:inline-block;background:#fff1e0;color:#d96500;border-radius:16px;padding:4px 12px;margin:4px 6px 0 0;font-size:.8rem;text-decoration:none}.related{display:grid;gap:10px}.related a{border:1px solid #eee;border-radius:10px;padding:12px;text-decoration:none;color:#222}.cta{margin:2.5em auto 0;background:#1a1a1a;border-radius:16px;padding:22px;color:#fff}.cta a{display:block;background:#ff8c1a;color:#1a1a1a;text-align:center;padding:13px;border-radius:10px;text-decoration:none;font-weight:700}
+  @media(max-width:520px){body{padding:14px}.share a,.share button{flex:1;text-align:center}}
+</style>
+</head>
+<body>
+<nav aria-label="パンくずリスト"><a href="/">ホーム</a> &gt; <a href="/articles.html">開発者メッセージ</a> &gt; 0.999…は本当に1？</nav>
+<article>
+  <img class="hero" src="/images/0-999-equals-1.png" alt="0.999…は1なのかを問いかける数学イメージ" width="1200" height="630">
+  <h1>0.999…は本当に1？<br>「ほぼ同じ」ではなく完全に同じ理由</h1>
+  <p class="meta">StudyOrange編集部 ｜ 2026年8月21日 ｜ 読了時間：約4分</p>
+  <p class="lead">0.9、0.99、0.999……。9を増やすほど1へ近づくのは分かります。でも、どこまで行っても1には届かない気がしませんか？ 実は数学では、<strong>0.999…と1は完全に同じ数</strong>です。</p>
+
+  <div class="equation">0.999… = 1</div>
+
+  <h2>証明1：10倍して引いてみる</h2>
+  <div class="proof">
+    <div class="step"><span class="num">1</span><div><strong>x＝0.999…</strong>と置きます。</div></div>
+    <div class="step"><span class="num">2</span><div>両辺を10倍すると、<strong>10x＝9.999…</strong>です。</div></div>
+    <div class="step"><span class="num">3</span><div>上の式から最初の式を引くと、右側の「.999…」がきれいに消えます。<br><strong>10x − x＝9.999… − 0.999…</strong></div></div>
+    <div class="step"><span class="num">4</span><div><strong>9x＝9</strong>なので、両辺を9で割ると<strong>x＝1</strong>。つまり、0.999…＝1です。</div></div>
+  </div>
+
+  <h2>証明2：3分の1から考える</h2>
+  <p>1÷3を小数で書くと、0.333…です。この両方を3倍してみます。</p>
+  <div class="equation">1/3 = 0.333…<br>↓ 3倍<br>1 = 0.999…</div>
+  <p>左側は1。右側は0.999…。同じ数を3倍した結果なので、両者も同じ数になります。</p>
+
+  <h2>「限りなく近い」だけではないの？</h2>
+  <p>ここが一番引っかかるところです。0.9や0.99のように9が有限個なら、確かに1との差があります。</p>
+  <ul>
+    <li>1 − 0.9 ＝ 0.1</li>
+    <li>1 − 0.99 ＝ 0.01</li>
+    <li>1 − 0.999 ＝ 0.001</li>
+  </ul>
+  <p>しかし「…」は、9が途中で止まらず無限に続くという意味です。差も0.1、0.01、0.001……と限りなく小さくなります。最後に残る正の数はありません。差が0なら、二つは同じ数です。</p>
+
+  <div class="aha"><b>ポイント</b><br>0.999…は「1のすぐ手前で止まった数」ではありません。無限小数には最後の9がないので、止まる瞬間そのものがないのです。</div>
+
+  <h2>同じ数に二つの書き方があっていい</h2>
+  <p>「同じ数なのに見た目が違うのはおかしい」と感じるかもしれません。でも、1と2/2が同じ数であるように、一つの数に複数の表し方があっても問題ありません。</p>
+  <p>実は1だけでなく、0.24999…＝0.25、2.999…＝3も成り立ちます。有限小数で終わる数には、9が無限に続くもう一つの表し方があるのです。</p>
+
+  <div class="challenge">
+    <p class="big">あなたは納得できましたか？</p>
+    <p>最初に見たとき驚いた人へ、この数学の不思議を共有してみてください。</p>
+  </div>
+
+  <div class="share" aria-label="記事を共有">
+    <a class="x" href="https://twitter.com/intent/tweet?text=0.999%E2%80%A6%E3%81%AF%E6%9C%AC%E5%BD%93%E3%81%AB1%EF%BC%9F%E3%80%8C%E3%81%BB%E3%81%BC%E5%90%8C%E3%81%98%E3%80%8D%E3%81%A7%E3%81%AF%E3%81%AA%E3%81%8F%E5%AE%8C%E5%85%A8%E3%81%AB%E5%90%8C%E3%81%98%E7%90%86%E7%94%B1&url=https%3A%2F%2Fskyseed-7ea9c.web.app%2Farticles%2F0-999-equals-1" target="_blank" rel="noopener noreferrer">Xで共有</a>
+    <a class="line" href="https://social-plugins.line.me/lineit/share?url=https%3A%2F%2Fskyseed-7ea9c.web.app%2Farticles%2F0-999-equals-1" target="_blank" rel="noopener noreferrer">LINEで送る</a>
+    <button class="copy" type="button" onclick="navigator.clipboard.writeText(location.href).then(()=>{this.textContent='コピーしました！'})">URLをコピー</button>
+  </div>
+
+  <div class="tags">タグ：<a href="/articles.html">数学</a><a href="/articles.html">無限小数</a><a href="/articles.html">数学の不思議</a></div>
+
+  <h2>関連記事</h2>
+  <div class="related">
+    <a href="/articles/anki-dake-ouyou-kikanai.html">なぜ暗記だけでは応用が効かないのか？</a>
+    <a href="/articles/mitsubachi-rokkakukei-su.html">なぜミツバチは六角形の巣を作るのか？</a>
+    <a href="/articles/naze-benkyou-shinakerebanaranai.html">なぜ勉強しなければならないのか？</a>
+  </div>
+
+  <div class="cta"><p><strong>数学の「なぜ？」をもっと見つけよう</strong></p><p style="color:#aaa;font-size:.9rem">StudyOrangeでは、小中高生の解説や質問を無料で読めます。</p><a href="/high/math/">数学の投稿を見てみる</a></div>
+</article>
+</body>
+</html>
