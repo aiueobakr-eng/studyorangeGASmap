@@ -141,14 +141,21 @@ async function handleNewRoutes(req, res, opts) {
         if (!snap.exists || snap.data().isPrivate) {
             res.set("Content-Type", "text/html; charset=utf-8");
             res.set("Cache-Control", "no-cache");
-            res.status(200).send(base);
+            const notFoundHtml = base
+                .replace(/<title>[^<]*<\/title>/gi, "")
+                .replace(/<link\s+[^>]*rel=["']canonical["'][^>]*>/gi, "")
+                .replace(/<meta\s+[^>]*name=["']robots["'][^>]*>/gi, "")
+                .replace(/<\/head>/i,
+                    `<title>投稿が見つかりません - ${SITE_NAME}</title>\n<meta name="robots" content="noindex, follow">\n</head>`);
+            res.status(404).send(notFoundHtml);
             return true;
         }
 
         const d          = snap.data();
         const titleRaw   = d.text || "";
         const subjectLbl = SUBJECT_LABEL[subject] || subject || "";
-        const postUrl    = `${SITE}/${grade}/${subject || "general"}/${titleSeg}`;
+        // 要求されたslugが異なっても、正規URLは投稿データから一意に生成する
+        const postUrl    = `${SITE}${buildPostUrl({ id: postId, ...d })}`;
         const ogImage    = `${SITE}/api/ogimage?post=${postId}`;
         const pubDate    = d.timestamp?.toDate?.().toISOString()
                            ?? new Date().toISOString();
@@ -206,14 +213,14 @@ window.__POST_CANONICAL_URL__ = ${JSON.stringify(postUrl)};
 <\/script>
 <\/head>`);
 
-        const bodyText = _esc(_extractText(d.explanation || d.body || "", 500));
+        const bodyText = _esc(_extractText(d.explanation || d.body || "", 3000));
         html = html.replace(/<body([^>]*)>/i,
             `<body$1>` +
-            `<div id="ssr-seo" style="display:none;">` +
+            `<main id="ssr-seo" style="font-family:sans-serif;padding:24px 20px;max-width:800px;margin:0 auto;color:#333;">` +
             `<h1 style="font-size:1.1rem;margin-bottom:8px;">${_esc(titleRaw)}</h1>` +
             `<p style="color:#666;line-height:1.7;">${bodyText}</p>` +
             breadcrumbHtml +
-            `</div>`
+            `</main>`
         );
 
         res.set("Content-Type", "text/html; charset=utf-8");

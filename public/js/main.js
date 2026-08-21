@@ -15,7 +15,7 @@ import { openMyArticlePage, closeMyArticlePage } from "./myarticle.js";
 import { initTimelineListener, setStyleFilter, toggleSortMode, toggleSortOrder,
          renderTimeline, updateStyleFilterUI, updateFilterUI, saveFilterSettings, updateLikeUI,
          scrollTimelineTop, setSortMode, cycleSortMode } from "./timeline.js";
-import { buildPostUrl as clientBuildPostUrl } from "./url-utils.js";
+import { buildPostUrl as clientBuildPostUrl, extractPostIdFromUrl } from "./url-utils.js";
 import { getState, setState, loadPersistedFilters } from "./store.js";
 import { showToast } from "./ui.js";
 
@@ -214,7 +214,8 @@ updateStyleFilterUI();
 const _shareMatch    = location.pathname.match(/^\/share\/([^/?]+)/);
 const _initialPostId = window.__INITIAL_POST_ID__
                      || new URLSearchParams(location.search).get("post")
-                     || (_shareMatch ? _shareMatch[1] : null);
+                     || (_shareMatch ? _shareMatch[1] : null)
+                     || extractPostIdFromUrl(location.pathname);
 const _fromMyarticle = new URLSearchParams(location.search).get("from") === "myarticle";
 
 if (_fromMyarticle) {

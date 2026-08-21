@@ -213,7 +213,10 @@ exports.ssr = onRequest(
 
         // /share/{postId} または /post/{postId} 形式のURLに対応 (先頭の / 有無に関わらずマッチさせる)
         const shareMatch = fullPath.match(/^\/(?:share|post)\/([^/?]+)/);
-        const postId     = req.query.post || (shareMatch ? shareMatch[1] : null);
+        const cleanMatch = fullPath.match(/^\/other\/[^/]+\/.*-([A-Za-z0-9]{15,24})\/?$/);
+        const postId     = req.query.post
+            || (shareMatch ? shareMatch[1] : null)
+            || (cleanMatch ? cleanMatch[1] : null);
         const wordParam  = req.query.word;
 
         console.log(`[SSR] path=${req.path} postId=${postId} word=${wordParam}`);
@@ -342,7 +345,7 @@ if (!postId && !wordParam) {
         let injected = html
             .replace(/<title>[^<]*<\/title>/gi, "")
             .replace(/<\/head>/i,
-                `<title>${SITE_NAME}</title>\n<meta name="description" content="塾いらない・勉強分からないを解決する無料の学習投稿サイト。小中高生が解説・問題・質問を投稿して学び合う広告なしのコミュニティ。">\n<link rel="canonical" href="${SITE}/post">\n  <script type="application/ld+json">${homeJsonLd}</script>\n</head>`);
+                `<title>${SITE_NAME}</title>\n<meta name="description" content="塾いらない・勉強分からないを解決する無料の学習投稿サイト。小中高生が解説・問題・質問を投稿して学び合う広告なしのコミュニティ。">\n<link rel="canonical" href="${SITE}/">\n  <script type="application/ld+json">${homeJsonLd}</script>\n</head>`);
         res.set("Content-Type", "text/html; charset=utf-8");
         res.set("Cache-Control", "public, max-age=300");
         return res.status(200).send(injected);
@@ -363,18 +366,24 @@ if (!postId && !wordParam) {
                     .doc(`artifacts/${APP_ROOM_ID}/public/data/problems/${postId}`)
                     .get();
 
-                // 存在しない・非公開の場合はそのままテンプレートを返す
+                // 存在しない・非公開の投稿は、検索結果に残さない正しい404を返す
                 if (!snap.exists || snap.data().isPrivate) {
                     res.set("Content-Type", "text/html; charset=utf-8");
                     res.set("Cache-Control", "no-cache");
-                    return res.status(200).send(baseHtml);
+                    const notFoundHtml = baseHtml
+                        .replace(/<title>[^<]*<\/title>/gi, "")
+                        .replace(/<link\s+[^>]*rel=["']canonical["'][^>]*>/gi, "")
+                        .replace(/<meta\s+[^>]*name=["']robots["'][^>]*>/gi, "")
+                        .replace(/<\/head>/i,
+                            `<title>投稿が見つかりません - ${SITE_NAME}</title>\n<meta name="robots" content="noindex, follow">\n</head>`);
+                    return res.status(404).send(notFoundHtml);
                 }
 
                 const d = snap.data();
 
                 // ── ▼ FIX 1: postUrl を先に定義し jsonLd・ogp で共通使用 ──
-                // サイトマップと合わせて ?post=ID 形式に統一
-                const postUrl    = `${SITE}${buildPostUrl(d)}`;
+                // 投稿データにはFirestoreのドキュメントIDが含まれないため明示的に渡す
+                const postUrl    = `${SITE}${buildPostUrl({ id: postId, ...d })}`;
                 const ogImageUrl = `${SITE}/api/ogimage?post=${postId}`;
                 const pubDate    = d.timestamp
                     ? d.timestamp.toDate().toISOString()

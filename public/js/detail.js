@@ -1441,7 +1441,12 @@ export async function openDetail(postId, commentIdOverride) {
   const urlParams = new URLSearchParams(location.search);
   const targetCommentId = commentIdOverride ?? urlParams.get("comment") ?? null;
   const { listUid, listId } = getPlaylistContext();
-  const playlistSuffix = (listUid && listId) ? `&listUid=${listUid}&listId=${listId}` : "";
+  const detailParams = new URLSearchParams();
+  if (targetCommentId) detailParams.set("comment", targetCommentId);
+  if (listUid && listId) {
+    detailParams.set("listUid", listUid);
+    detailParams.set("listId", listId);
+  }
   // The actual URL will be updated by updatePageSEO after post data is loaded.
   const tm = document.getElementById("comment-thread-modal");
   if (tm) { tm.classList.remove("open"); tm.style.display = "none"; }
@@ -1483,7 +1488,8 @@ export async function openDetail(postId, commentIdOverride) {
   }
   // Update history state with the new URL format after post data is available
   const newPostUrl = clientBuildPostUrl(post);
-  window.history.pushState({}, "", `${newPostUrl}${targetCommentId ? `&comment=${targetCommentId}` : ""}${playlistSuffix}`);
+  const detailQuery = detailParams.toString();
+  window.history.pushState({}, "", `${newPostUrl}${detailQuery ? `?${detailQuery}` : ""}`);
   updatePageSEO?.(post); // This will set canonical and OGP meta tags
   window._detailPostId = postId;
   if (post.style === "discuss") {
