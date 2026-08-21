@@ -55,9 +55,9 @@ export function updatePageSEO(post) {
     const ogTitle = document.getElementById("og-title");
     if (ogTitle) ogTitle.setAttribute("content", `${post.text} — StudyOrange Plus`);
     const ogUrl = document.getElementById("og-url");
-    if (ogUrl) ogUrl.setAttribute("content", `https://skyseed-7ea9c.web.app/?post=${post.id}`);
+    if (ogUrl) ogUrl.setAttribute("content", `https://skyseed-7ea9c.web.app/post/${encodeURIComponent(post.id)}`);
     const canon = document.getElementById("canonical-link") || document.querySelector('link[rel="canonical"]');
-    if (canon) canon.href = `https://skyseed-7ea9c.web.app/?post=${post.id}`;
+    if (canon) canon.href = `https://skyseed-7ea9c.web.app/post/${encodeURIComponent(post.id)}`;
   } else {
     document.title = "StudyOrange Plus - 探究と議論の学習ラボ";
     const metaDesc = document.getElementById("meta-description");

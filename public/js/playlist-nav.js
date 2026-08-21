@@ -1,7 +1,7 @@
 // ============================================================
 // playlist-nav.js — プレイリスト経由ナビゲーション
 // ============================================================
-// URL形式: /?post={postId}&listUid={uid}&listId={lid}
+// URL形式: /post/{postId}?listUid={uid}&listId={lid}
 // ============================================================
 import {
   collection, getDocs, query, orderBy, getDoc, doc,
@@ -61,7 +61,7 @@ export function getItems()       { return _items; }
 export function getCurrentIndex(){ return _curIndex; }
 
 function _navUrl(postId) {
-  return `/?post=${postId}&listUid=${_listUid}&listId=${_listId}`;
+  return `/post/${encodeURIComponent(postId)}?listUid=${encodeURIComponent(_listUid)}&listId=${encodeURIComponent(_listId)}`;
 }
 
 // ── ナビUI の挿入 ─────────────────────────────────────────

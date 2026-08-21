@@ -709,8 +709,8 @@ window._doReportComment = async (commentId, postId, reason) => {
         action: "reportComment", reason,
         commentText:  comment?.text      ?? "",
         authorName:   comment?.authorName ?? "",
-        postUrl:      location.origin + "/post/?post=" + postId,
-        commentUrl:   location.origin + "/post/?post=" + postId + "&comment=" + commentId,
+        postUrl:      location.origin + "/post/" + encodeURIComponent(postId),
+        commentUrl:   location.origin + "/post/" + encodeURIComponent(postId) + "?comment=" + encodeURIComponent(commentId),
         commentId,
         reporterUid:  currentUser.uid,
         reporterName: currentUser.displayName ?? "不明",
@@ -726,7 +726,7 @@ window.shareComment = async commentId => {
   const post = getState().allPostsCache?.find(p => p.id === postId);
   const url = post 
     ? location.origin + clientBuildPostUrl(post) + (commentId ? `?comment=${commentId}` : "")
-    : location.origin + "/post/?post=" + postId + (commentId ? "&comment=" + commentId : "");
+    : location.origin + "/post/" + encodeURIComponent(postId) + (commentId ? "?comment=" + encodeURIComponent(commentId) : "");
   if (navigator.share) { try { await navigator.share({ url }); } catch(e) {} }
   else { try { await navigator.clipboard.writeText(url); showToast("URLをコピーしました", "success"); } catch(e) { showToast(url, "info"); } }
 };
@@ -1565,7 +1565,7 @@ async function _renderRelatedPosts(post) {
     wrap.innerHTML = `<div class="so-related-wrap">
       <div class="so-related-header"><i class="fa-solid fa-thumbtack"></i> 関連する投稿</div>
       <div class="so-related-list">${related.map(p =>
-        `<a class="so-related-item" href="/?post=${p.id}" onclick="event.preventDefault(); window.openDetail('${p.id}')" style="text-decoration:none; display:block;">
+        `<a class="so-related-item" href="${clientBuildPostUrl(p)}" onclick="event.preventDefault(); window.openDetail('${p.id}')" style="text-decoration:none; display:block;">
           <div class="so-related-title">${escHtml(p.text)}</div>
           <div class="so-related-meta">
             <span>${escHtml(p.authorName||"")}</span>
@@ -2241,7 +2241,7 @@ function _processCommands(html, post, isLastPage = true) {
   const unused = images.filter((_,i) => !usedIdx.has(i));
   if (unused.length > 0 && isLastPage) content += unused.map(img => { const src=typeof img==="string"?img:img.src;return`<img src="${src}" style="max-width:100%;height:auto;border-radius:8px;margin:8px 0;border:1px solid #f0f0f0;display:block;cursor:zoom-in;" onclick="window._openImageModal('${src}')" loading="lazy">`; }).join("");
   if (!document.getElementById("so-img-modal")) { const m=document.createElement("div");m.id="so-img-modal";m.style.cssText="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.9);align-items:center;justify-content:center;cursor:pointer;";m.onclick=()=>{m.style.display="none";document.body.style.overflow="";};m.innerHTML='<img id="so-img-modal-img" style="max-width:95vw;max-height:90vh;border-radius:8px;object-fit:contain;">';document.body.appendChild(m); }
-  content = content.replace(/\{\{url_preview:([^}]+)\}\}/g, (_, pid) => { const p=getState().allPostsCache?.find(x=>x.id===pid);if(p)return`<a style="display:block;margin:6px 0;border:2px solid #3B82F6;border-radius:12px;overflow:hidden;cursor:pointer;background:#EFF6FF;text-decoration:none;" href="/?post=${pid}" onclick="event.preventDefault();openDetail('${pid}')"><div style="padding:8px 12px;"><div style="font-size:.82rem;font-weight:700;color:#1D4ED8;">${escHtml(p.text)}</div></div></a>`;return`<div style="border:2px solid #3B82F6;border-radius:8px;padding:8px 12px;margin:6px 0;background:#EFF6FF;font-size:.8rem;color:#1D4ED8;">🔗 投稿リンク</div>`; });
+  content = content.replace(/\{\{url_preview:([^}]+)\}\}/g, (_, pid) => { const p=getState().allPostsCache?.find(x=>x.id===pid);if(p)return`<a style="display:block;margin:6px 0;border:2px solid #3B82F6;border-radius:12px;overflow:hidden;cursor:pointer;background:#EFF6FF;text-decoration:none;" href="${clientBuildPostUrl(p)}" onclick="event.preventDefault();openDetail('${pid}')"><div style="padding:8px 12px;"><div style="font-size:.82rem;font-weight:700;color:#1D4ED8;">${escHtml(p.text)}</div></div></a>`;return`<div style="border:2px solid #3B82F6;border-radius:8px;padding:8px 12px;margin:6px 0;background:#EFF6FF;font-size:.8rem;color:#1D4ED8;">🔗 投稿リンク</div>`; });
   const ytR = /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:watch\?.*v=|embed\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})[^\s<]*/gi;
   content = content.replace(ytR, (_, id) => `<div style="max-width:480px;margin:16px auto;"><div style="position:relative;padding-bottom:56.25%;height:0;"><iframe style="position:absolute;top:0;left:0;width:100%;height:100%;border-radius:8px;" src="https://www.youtube.com/embed/${id}" frameborder="0" allowfullscreen></iframe></div></div>`);
   content = content.replace(/\{\{転送元([a-zA-Z0-9_]+):([^}]+)\}\}/g, (_, id, txt) => `<span onclick="window._scrollToTarget('target-${id}')" style="color:#2563eb;font-weight:700;text-decoration:underline;cursor:pointer;">${txt.trim()}</span>`);
@@ -2497,7 +2497,7 @@ window._doSubmitAppeal = async (type, targetId) => {
     if (type === "ban") {
       try { await updateDoc(doc(db, "artifacts", APP_ROOM_ID, "public", "data", "ban_records", currentUser.uid), { status: "appealing", appealText: text, appealAt: serverTimestamp() }); } catch(_) {}
     }
-    const postUrl = type === "post" ? `${location.origin}/?post=${targetId}` : "N/A (Account BAN)";
+    const postUrl = type === "post" ? `${location.origin}/post/${encodeURIComponent(targetId)}` : "N/A (Account BAN)";
     try {
       await fetch(APPEAL_GAS_URL, {
         method: "POST",

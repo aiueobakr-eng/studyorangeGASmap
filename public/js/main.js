@@ -770,7 +770,7 @@ window.submitReport = async () => {
         reason,
         postText:    post?.text    ?? "(取得失敗)",
         authorName:  post?.authorName ?? "(取得失敗)",
-        postUrl:     post ? `${origin}${clientBuildPostUrl(post)}` : `${origin}/?post=${_reportTargetId}`,
+        postUrl:     post ? `${origin}${clientBuildPostUrl(post)}` : `${origin}/post/${encodeURIComponent(_reportTargetId)}`,
         postId:      _reportTargetId,
         reporterUid,
         reporterName,
@@ -784,7 +784,7 @@ window.submitReport = async () => {
         reason,
         commentText: comment?.text     ?? "(取得失敗)",
         authorName:  comment?.authorName ?? "(取得失敗)",
-        postUrl:     parentPost ? `${origin}${clientBuildPostUrl(parentPost)}` : `${origin}/?post=${parentPostId}`,
+        postUrl:     parentPost ? `${origin}${clientBuildPostUrl(parentPost)}` : `${origin}/post/${encodeURIComponent(parentPostId)}`,
         commentId:   _reportTargetId,
         reporterUid,
         reporterName,
@@ -818,7 +818,7 @@ document.addEventListener("click", e => {
 window.sharePost = async (postId, title) => {
   const { allPostsCache } = getState();
   const post = allPostsCache?.find(p => p.id === postId);
-  const url = post ? window.location.origin + clientBuildPostUrl(post) : window.location.origin + "/?post=" + postId; // Fallback to old format if post not found
+  const url = post ? window.location.origin + clientBuildPostUrl(post) : window.location.origin + "/post/" + encodeURIComponent(postId);
   if (navigator.share) {
     try { await navigator.share({ title: title || "StudyOrange", url }); } catch(_) {}
   } else {

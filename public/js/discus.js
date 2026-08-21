@@ -126,7 +126,7 @@ export async function _openDiscussPost(postId, isPopState = false) {
 
     // ── 履歴管理（detail.js と同期） ──────────────────
     if (!isPopState) {
-        const newUrl = `/?post=${postId}${targetCommentId ? `&comment=${targetCommentId}` : ""}`;
+        const newUrl = `/post/${encodeURIComponent(postId)}${targetCommentId ? `?comment=${encodeURIComponent(targetCommentId)}` : ""}`;
         if (urlParams.get("post") === postId) {
             window.history.replaceState({ postId }, "", newUrl);
         } else {

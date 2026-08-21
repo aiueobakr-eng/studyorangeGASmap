@@ -78,7 +78,7 @@ function card(post, label, color) {
     : "";
 
   return `
-    <div onclick="if(window.openDetail)window.openDetail('${post.id}');else location.href='/?post=${post.id}'"
+    <div onclick="if(window.openDetail)window.openDetail('${post.id}');else location.href='/post/${encodeURIComponent(post.id)}'"
       style="margin-top:8px;padding:12px 14px;background:#f9fafb;border-radius:10px;
              border:1px solid #e5e7eb;cursor:pointer;"
       onmouseover="this.style.boxShadow='0 2px 8px rgba(0,0,0,.09)'"

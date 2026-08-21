@@ -10,7 +10,7 @@
       const isPwa = window.matchMedia('(display-mode: standalone)').matches;
       // 投稿IDがある場合、またはPWAとしてルート("/")を開いた場合はアプリページへリダイレクト
       if (postId || (isPwa && window.location.pathname === '/')) {
-        const target = postId ? '/post/?post=' + postId : '/post/';
+        const target = postId ? '/post/' + encodeURIComponent(postId) : '/post/';
         window.location.replace(target);
       }
     })();
@@ -318,7 +318,7 @@
       <p style="font-size:.85rem;line-height:1.75;color:#555;margin-bottom:10px;">
         もし、お金の多さがあなたの幸せを決定づけるものだとしたら、世界で一番お金を持っている人は、世界で一番幸せな人であるはずです。では、イーロン・マスクは世界で最も幸せな人物と言えるでしょうか？その彼でさえ「決して幸せではない」という趣旨の発言をSNSでしたことがあります。富の頂点を極めた人が必ずしも幸福感に満ちているわけではない——この事実が私たちに大切なことを教えてくれます…
       </p>
-      <a href="https://skyseed-7ea9c.web.app/post/?post=KwL2qP8bm4rPB3ux18op"
+      <a href="https://skyseed-7ea9c.web.app/post/KwL2qP8bm4rPB3ux18op"
          style="font-size:.82rem;color:#f97316;font-weight:700;">続きを読む →</a>
     </article>
 
@@ -335,7 +335,7 @@
       <p style="font-size:.85rem;line-height:1.75;color:#555;margin-bottom:10px;">
         二次関数などの関数では、点が無限にあってそれが線を表していました。一次関数では直線が、二次関数では放物線が作られます。では「円の方程式」とは何か——円の形を作る方程式です。座標を変えたい時は (X-2)²+(y-3)²=4 のようにかっこ内の数値を調整すると、任意の位置に任意の半径の円が作れます。この式なら座標が(2,3)で半径2の円になります…
       </p>
-      <a href="https://skyseed-7ea9c.web.app/post/?post=UeDNgwAt1hilErGPmSmZ"
+      <a href="https://skyseed-7ea9c.web.app/post/UeDNgwAt1hilErGPmSmZ"
          style="font-size:.82rem;color:#f97316;font-weight:700;">続きを読む →</a>
     </article>
 
@@ -351,7 +351,7 @@
       <p style="font-size:.85rem;line-height:1.75;color:#555;margin-bottom:10px;">
         中学生の方々へ——中学数学では小学校の算数と比べて難易度が上がります。連立方程式など中1で完結するものと、一次関数のように中2の二次関数の基礎となるものが主にあります。中2・3の内容は入試で最も出やすい単元なので重点的に学習を。英語は中1の基礎が全てのベースになるため、be動詞・一般動詞・疑問文の作り方を早めに完璧にしておくのが近道です…
       </p>
-      <a href="https://skyseed-7ea9c.web.app/post/?post=wEJHzzS7KXAjYjtre0vZ"
+      <a href="https://skyseed-7ea9c.web.app/post/wEJHzzS7KXAjYjtre0vZ"
          style="font-size:.82rem;color:#f97316;font-weight:700;">続きを読む →</a>
     </article>
   </section>
